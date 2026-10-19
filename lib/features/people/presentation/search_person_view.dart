@@ -8,6 +8,7 @@ import 'package:denuanime/features/people/domain/entities/people_model.dart';
 import 'package:denuanime/features/people/presentation/common/person_card_search_item.dart';
 import 'package:denuanime/features/people/presentation/person_details_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -161,19 +162,34 @@ class _SearchPersonViewState extends State<SearchPersonView> {
       return const Center(child: Text("No person found"));
     }
 
-    return ListView.builder(
-      physics: const BouncingScrollPhysics(),
-      itemCount: people.length,
-      itemBuilder: (context, index) {
-        final person = people[index];
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: [
+        CupertinoSliverRefreshControl(
+          refreshTriggerPullDistance: 180,
 
-        return PersonCardSearchItem(
-          peopleModel: person,
-          onClick: () {
-            _onNavigateToPeopleDetails(person.mal_id ?? -1);
+          onRefresh: () async {
+            if (_previousSearches.isNotEmpty) {
+              _searchPeople(_previousSearches.last);
+            }
           },
-        );
-      },
+        ),
+        SliverList.builder(
+          itemCount: people.length,
+          itemBuilder: (context, index) {
+            final person = people[index];
+
+            return PersonCardSearchItem(
+              peopleModel: person,
+              onClick: () {
+                _onNavigateToPeopleDetails(person.mal_id ?? -1);
+              },
+            );
+          },
+        ),
+      ],
     );
   }
 }

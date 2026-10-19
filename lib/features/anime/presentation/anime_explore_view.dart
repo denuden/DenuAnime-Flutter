@@ -10,6 +10,7 @@ import 'package:denuanime/features/common/presentation/filter_anime_bottom_sheet
 import 'package:denuanime/features/common/presentation/skeleton/serach_anime_item_skeleton.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -147,35 +148,49 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
             ),
 
             //? data list
-            AsyncData(:final value) => Expanded(
-              child: GridView.builder(
-                controller: _scrollController,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 8,
-                  mainAxisExtent: 350,
-                  crossAxisSpacing: 4,
-                ),
-                itemCount:
-                    value.length +
-                    (state.isLoadingMore
-                        ? 2
-                        : 0), //to show the circular progress indicator
-                itemBuilder: (context, index) {
-                  if (index >= value.length) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  final data = value[index];
-                  return AnimeGridItem(
-                    data: data,
-                    onNavigateToAnimeDetails: _onNavigateToAnimeDetails,
-                    onAddtoFavorites: (isFav) {
-                      onAddToFavorites(data, isFav);
-                    },
-                  );
-                },
+            AsyncData(:final value) => CustomScrollView(
+              controller: _scrollController,
+              // bouncing is what makes pull-to-refresh work, also on Android
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
               ),
+              slivers: [
+                CupertinoSliverRefreshControl(
+                  refreshTriggerPullDistance: 180,
+                  onRefresh: () async {
+                    context.read<AnimeCubit>().searchAnime(_requestHolder!);
+                  },
+                ),
+
+                SliverGrid.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 4,
+                    mainAxisExtent: 350,
+                  ),
+                  itemCount: value.length,
+                  itemBuilder: (context, index) {
+                    final data = value[index];
+                    return AnimeGridItem(
+                      data: data,
+                      onNavigateToAnimeDetails: _onNavigateToAnimeDetails,
+                      onAddtoFavorites: (isFav) {
+                        onAddToFavorites(data, isFav);
+                      },
+                    );
+                  },
+                ),
+
+                //* load-more spinner, under the grid
+                if (state.isLoadingMore)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ),
+              ],
             ),
           };
         },
