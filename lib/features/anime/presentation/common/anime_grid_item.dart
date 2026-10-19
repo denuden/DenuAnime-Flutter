@@ -1,11 +1,14 @@
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_favorite_button.dart';
+import 'package:denuanime/features/anime/presentation/common/anime_status_chip.dart';
+import 'package:denuanime/features/anime/presentation/common/more_options.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 
 class AnimeGridItem extends StatelessWidget {
   final AnimeDetailsModel data;
+  final bool shouldShowOptions;
   final void Function(int) onNavigateToAnimeDetails;
   final void Function(bool) onAddtoFavorites;
 
@@ -14,6 +17,7 @@ class AnimeGridItem extends StatelessWidget {
     required this.data,
     required this.onNavigateToAnimeDetails,
     required this.onAddtoFavorites,
+    this.shouldShowOptions = false,
   });
 
   @override
@@ -52,8 +56,8 @@ class AnimeGridItem extends StatelessWidget {
 
             //* ======= favorites button
             Positioned(
-              right: 8,
-              top: 8,
+              right: 0,
+              top: 0,
               child: FavoriteButton(
                 anime: data,
                 onPressed: (isFav) {
@@ -62,14 +66,27 @@ class AnimeGridItem extends StatelessWidget {
               ),
             ),
 
+            //* ========== more vert options
+            Positioned(
+              left: 0,
+              top: 0,
+              child: MoreOptions(
+                malId: data.mal_id ?? -1,
+                shouldShowOptions: shouldShowOptions,
+              ),
+            ),
+
             //* ======= Anime titles
             Positioned(
               left: 8,
               right: 8,
-              bottom: 12,
+              bottom: 8,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  //* ======== status
+                  AnimeStatusChip(animeDetailsModel: data),
+                  const SizedBox(height: 12),
                   Text(
                     (data.title_english ?? data.title) ?? 'No english title',
                     style: Theme.of(context).textTheme.titleSmall,

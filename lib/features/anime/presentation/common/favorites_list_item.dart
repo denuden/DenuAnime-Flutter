@@ -1,5 +1,6 @@
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_favorite_button.dart';
+import 'package:denuanime/features/anime/presentation/common/anime_status_chip.dart';
 import 'package:denuanime/features/anime/presentation/common/more_options.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:denuanime/theme/dark_mode.dart';
@@ -47,7 +48,7 @@ class FavoritesListItem extends StatelessWidget {
                   ).textTheme.titleSmall?.copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 8),
-
+                //* ------ status chip
                 Row(
                   children: [
                     const Icon(Icons.star, color: primary, size: 24),
@@ -59,67 +60,7 @@ class FavoritesListItem extends StatelessWidget {
                       ).textTheme.titleSmall?.copyWith(color: primaryDark),
                     ),
                     const SizedBox(width: 16),
-
-                    if (animeDetailsModel.watch_state == "finished")
-                      Chip(
-                        materialTapTargetSize: MaterialTapTargetSize
-                            .shrinkWrap, // drops the 48px tap area
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        labelPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-
-                        color: const WidgetStatePropertyAll(white),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(16),
-                        ),
-                        label: Row(
-                          children: [
-                            const Icon(
-                              Icons.check,
-                              color: background,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              "Watched",
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: background,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                    if (animeDetailsModel.watch_state == "unfinished")
-                      Chip(
-                        materialTapTargetSize: MaterialTapTargetSize
-                            .shrinkWrap, // drops the 48px tap area
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        labelPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-
-                        color: const WidgetStatePropertyAll(Colors.transparent),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(16),
-                        ),
-                        label: Row(
-                          children: [
-                            const Icon(Icons.schedule, size: 18),
-                            const SizedBox(width: 4),
-                            Text(
-                              "Up Next",
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                          ],
-                        ),
-                      ),
+                    AnimeStatusChip(animeDetailsModel: animeDetailsModel),
                   ],
                 ),
                 const SizedBox(height: 12),

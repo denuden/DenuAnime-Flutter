@@ -23,164 +23,172 @@ class AnimeCarouselItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 500,
-      child: Stack(
-        children: [
-          //* picture
-          CustomImageNetwork(
-            animeDetails.images?.jpg?.large_image_url ?? '',
-            height: 600,
-          ),
-
-          //* gradient
-          Container(
-            height: 600,
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: AlignmentGeometry.topCenter,
-                end: AlignmentGeometry.bottomCenter,
-                colors: [Colors.black12, Colors.black87],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showDetails = shouldShowDetails && constraints.maxWidth >= 200;
+        return SizedBox(
+          height: 500,
+          child: Stack(
+            children: [
+              //* picture
+              CustomImageNetwork(
+                animeDetails.images?.jpg?.large_image_url ?? '',
+                height: 600,
               ),
-            ),
-          ),
 
-          //* Details
-          if (shouldShowDetails)
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Align(
-                    alignment: AlignmentGeometry.topLeft,
-                    child: Text(
-                      (animeDetails.title_english ?? animeDetails.title) ??
-                          'No english title',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                      ),
-                      maxLines: 4,
-                    ),
+              //* gradient
+              Container(
+                height: 600,
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentGeometry.topCenter,
+                    end: AlignmentGeometry.bottomCenter,
+                    colors: [Colors.black12, Colors.black87],
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                ),
+              ),
+
+              //* Details
+              if (showDetails)
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Flexible(
+                      Align(
+                        alignment: AlignmentGeometry.topLeft,
                         child: Text(
-                          "${animeDetails.episodes ?? 'Unknown'} eps",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          (animeDetails.title_english ?? animeDetails.title) ??
+                              'No english title',
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                          maxLines: 4,
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              "${animeDetails.episodes ?? 'Unknown'} eps",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
 
-                      Flexible(
-                        child: Text(
-                          animeDetails.status ?? "Unknown",
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          Flexible(
+                            child: Text(
+                              animeDetails.status ?? "Unknown",
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+
+                          Flexible(
+                            child: Text(
+                              "${animeDetails.year ?? '0000'}, ${animeDetails.season ?? '---'}",
+                              textAlign: TextAlign.end,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-
-                      Flexible(
-                        child: Text(
-                          "${animeDetails.year ?? '0000'}, ${animeDetails.season ?? '---'}",
-                          textAlign: TextAlign.end,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              "Score: ${animeDetails.score ?? '---'}",
+                              style: Theme.of(context).textTheme.bodySmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              "Rank ${animeDetails.rank ?? '---'}",
+                              style: Theme.of(context).textTheme.bodySmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              animeDetails.rating ?? 'Unknown Rating',
+                              style: Theme.of(context).textTheme.bodySmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                ),
+
+              //* Tap layer: covers the card, splash renders over image + text
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(onTap: onTap),
+                ),
+              ),
+
+              //*Chips for genre
+              if (showDetails)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          "Score: ${animeDetails.score ?? '---'}",
-                          style: Theme.of(context).textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      Expanded(
+                        child: Wrap(
+                          spacing: 4,
+                          runSpacing: -8,
+                          children: List.generate(
+                            animeDetails.genres?.length ?? 0,
+                            (index) => FilterChip(
+                              backgroundColor: primaryDark,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(8),
+                                side: const BorderSide(
+                                  color: Colors.transparent,
+                                ),
+                              ),
+                              padding: EdgeInsets.zero,
+                              label: Text(
+                                animeDetails.genres?[index].name ?? "---",
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: white, fontSize: 10),
+                              ),
+                              onSelected: (value) {},
+                            ),
+                          ),
                         ),
                       ),
-                      Flexible(
-                        child: Text(
-                          "Rank ${animeDetails.rank ?? '---'}",
-                          style: Theme.of(context).textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          animeDetails.rating ?? 'Unknown Rating',
-                          style: Theme.of(context).textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+
+                      FavoriteButton(
+                        anime: animeDetails,
+                        onPressed: (isFav) {
+                          onFavorites(isFav);
+                        },
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-
-          //* Tap layer: covers the card, splash renders over image + text
-          Positioned.fill(
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(onTap: onTap),
-            ),
+                ),
+            ],
           ),
-
-          //*Chips for genre
-          if (shouldShowDetails)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 4,
-                      runSpacing: -8,
-                      children: List.generate(
-                        animeDetails.genres?.length ?? 0,
-                        (index) => FilterChip(
-                          backgroundColor: primaryDark,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadiusGeometry.circular(8),
-                            side: const BorderSide(color: Colors.transparent),
-                          ),
-                          padding: EdgeInsets.zero,
-                          label: Text(
-                            animeDetails.genres?[index].name ?? "---",
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: white, fontSize: 10),
-                          ),
-                          onSelected: (value) {},
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  FavoriteButton(
-                    anime: animeDetails,
-                    onPressed: (isFav) {
-                      onFavorites(isFav);
-                    },
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

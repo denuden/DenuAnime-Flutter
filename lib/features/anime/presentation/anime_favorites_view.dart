@@ -5,6 +5,7 @@ import 'package:denuanime/features/anime/domain/entities/anime_details_model.dar
 import 'package:denuanime/features/anime/presentation/anime_details_view.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_grid_item.dart';
 import 'package:denuanime/features/anime/presentation/common/favorites_list_item.dart';
+import 'package:denuanime/features/anime/presentation/common/more_options.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/material.dart';
@@ -16,12 +17,12 @@ class AnimeFavoritesView extends StatefulWidget {
   const AnimeFavoritesView({super.key, required this.drawer});
 
   @override
-  State<AnimeFavoritesView> createState() => _AnimeFavoritesViewState();
+  State<AnimeFavoritesView> createState() => _AnimeFavoritesView();
 }
 
 enum ScreenView { list, grid }
 
-class _AnimeFavoritesViewState extends State<AnimeFavoritesView> {
+class _AnimeFavoritesView extends State<AnimeFavoritesView> {
   //? =========== Variables
   ScreenView screenView = .grid;
   int _selectedIndex = 0;
@@ -43,6 +44,21 @@ class _AnimeFavoritesViewState extends State<AnimeFavoritesView> {
         isFav: isFav,
       ),
     );
+  }
+
+  List<AnimeDetailsModel> _applyFilter(List<AnimeDetailsModel> list) {
+    return switch (_selectedIndex) {
+      1 => [...list]..sort((a, b) => (b.score ?? 0).compareTo(a.score ?? 0)),
+      2 =>
+        [...list]..sort(
+          (a, b) => (a.title ?? '').toLowerCase().compareTo(
+            (b.title ?? '').toLowerCase(),
+          ),
+        ),
+      3 => list.where((a) => a.watch_state == Options.finished.name).toList(),
+      4 => list.where((a) => a.watch_state == Options.unfinished.name).toList(),
+      _ => list, // 0: Recently Added
+    };
   }
 
   @override
@@ -271,47 +287,76 @@ class _AnimeFavoritesViewState extends State<AnimeFavoritesView> {
                     ),
                   ),
 
-                  AsyncData(:final value) => Expanded(
-                    child: switch (screenView) {
-                      ScreenView.list => ListView.builder(
-                        itemCount: value.length,
-                        physics: const BouncingScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final data = value[index];
-                          return FavoritesListItem(
-                            animeDetailsModel: data,
-                            onPressedFavorite: (isFav) =>
-                                onAddToFavorites(data, isFav),
-                          );
-                        },
-                      ),
-                      ScreenView.grid => GridView.builder(
-                        physics: const BouncingScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 8,
-                              mainAxisExtent: 350,
-                              crossAxisSpacing: 4,
-                            ),
-                        itemCount: value.length,
-                        itemBuilder: (context, index) {
-                          final data = value[index];
-                          return AnimeGridItem(
-                            data: data,
-                            onNavigateToAnimeDetails: _onNavigateToAnimeDetails,
-                            onAddtoFavorites: (isFav) =>
-                                onAddToFavorites(data, isFav),
-                          );
-                        },
-                      ),
-                    },
+                  AsyncData(:final value) => _buildFavorites(
+                    _applyFilter(value),
                   ),
                 };
               },
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildFavorites(List<AnimeDetailsModel> all) {
+    final visible = _applyFilter(all);
+    final isGrid = screenView == ScreenView.grid;
+
+    const listRowHeight = 168.0; //? image 160 + bottom padding 8 in list
+    const gridItemHeight =
+        350.0; //?item height indicated in anime_grid_item.dart
+    const gridRowHeight = gridItemHeight + 8; // + mainAxisSpacing
+    const gap = 4.0; // crossAxisSpacing
+
+    if (visible.isEmpty) {
+      return const Expanded(child: Center(child: Text("Nothing here yet")));
+    }
+
+    return Expanded(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final colWidth = (constraints.maxWidth - gap) / 2;
+          final rows = isGrid ? (visible.length / 2).ceil() : visible.length;
+          final totalHeight = rows * (isGrid ? gridRowHeight : listRowHeight);
+
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: SizedBox(
+              height: totalHeight,
+              child: Stack(
+                children: [
+                  for (final (i, anime) in visible.indexed)
+                    AnimatedPositioned(
+                      key: ValueKey('${screenView.name}-${anime.mal_id}'),
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeInOutCubic,
+                      top: isGrid
+                          ? (i ~/ 2) * gridRowHeight
+                          : i * listRowHeight,
+                      left: isGrid ? (i % 2) * (colWidth + gap) : 0,
+                      width: isGrid ? colWidth : constraints.maxWidth,
+                      height: isGrid ? gridItemHeight : listRowHeight,
+                      child: isGrid
+                          ? AnimeGridItem(
+                              data: anime,
+                              onNavigateToAnimeDetails:
+                                  _onNavigateToAnimeDetails,
+                              onAddtoFavorites: (isFav) =>
+                                  onAddToFavorites(anime, isFav),
+                              shouldShowOptions: true,
+                            )
+                          : FavoritesListItem(
+                              animeDetailsModel: anime,
+                              onPressedFavorite: (isFav) =>
+                                  onAddToFavorites(anime, isFav),
+                            ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
