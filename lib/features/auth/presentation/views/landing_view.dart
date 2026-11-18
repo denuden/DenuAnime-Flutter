@@ -48,7 +48,13 @@ class _LandingViewState extends State<LandingView> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Image.asset("assets/full.png", height: 224),
+                    ClipRRect(
+                      borderRadius: BorderRadiusGeometry.circular(300),
+                      child: Image.asset(
+                        "assets/full_transparent.png",
+                        height: 224,
+                      ),
+                    ),
                     const SizedBox(height: 16),
 
                     Chip(

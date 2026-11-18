@@ -44,6 +44,8 @@ flutter:
     - assets/splash_branding.png
     - assets/splash_logo_only.png
     - assets/full.png
+    - assets/full_transparent.png
+    - assets/full_circle.png
     - assets/icons/ic_facebook.png
     - assets/icons/ic_google.png
     - assets/icons/ic_certificate.svg

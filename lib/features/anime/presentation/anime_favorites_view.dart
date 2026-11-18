@@ -1,8 +1,11 @@
 import 'package:denuanime/features/anime/data/request/favorite_anime_request.dart';
+import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_state.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
+import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/anime/presentation/anime_details_view.dart';
+import 'package:denuanime/features/anime/presentation/anime_explore_view.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_grid_item.dart';
 import 'package:denuanime/features/anime/presentation/common/favorites_list_item.dart';
 import 'package:denuanime/features/anime/presentation/common/more_options.dart';
@@ -59,6 +62,17 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
       4 => list.where((a) => a.watch_state == Options.unfinished.name).toList(),
       _ => list, // 0: Recently Added
     };
+  }
+
+  void _onNavigateToExplore() {
+    Navigator.of(context).push(
+      MaterialPageRoute<AnimeExploreView>(
+        builder: (context) => BlocProvider(
+          create: (context) => AnimeCubit(animeRepo: context.read<AnimeRepo>()),
+          child: const AnimeExploreView(),
+        ),
+      ),
+    );
   }
 
   @override
@@ -242,48 +256,63 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
                     ),
                   ),
 
-                  AsyncData(:final value) when value.isEmpty => Center(
-                    child: Column(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: BoxBorder.all(color: primary, width: 1),
-                          ),
-                          child: const Padding(
-                            padding: EdgeInsetsGeometry.all(24),
-                            child: Icon(Icons.favorite_outline, color: primary),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          "No favorites yet",
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 16),
-
-                        Text(
-                          "Tap the heart on any anime to keep it here. Your list syncs to your account.",
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: () {},
-                          child: Row(
-                            children: [
-                              const Icon(Icons.explore, color: background),
-                              Text(
-                                "Explore Anime",
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(
-                                      color: background,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                  AsyncData(:final value) when value.isEmpty => Expanded(
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: BoxBorder.all(color: primary, width: 1),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsetsGeometry.all(24),
+                              child: Icon(
+                                Icons.favorite_outline,
+                                color: primary,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          Text(
+                            "No favorites yet",
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 16),
+
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                            ),
+                            child: Text(
+                              "Tap the heart on any anime to keep it here. Your list syncs to your account.",
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                            ),
+                            icon: const Icon(Icons.explore, color: background),
+                            onPressed: () {
+                              _onNavigateToExplore();
+                            },
+                            label: Text(
+                              "Explore Anime",
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: background,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
