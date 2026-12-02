@@ -54,11 +54,11 @@ class PersonCardLanguageItem extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TextButton(
-                          onPressed: () {
-                            onClickWebProfile(
-                              voiceActorModel.person?.url ?? '',
-                            );
-                          },
+                          onPressed: (voiceActorModel.person?.url ?? '').isEmpty
+                              ? null
+                              : () => onClickWebProfile(
+                                  voiceActorModel.person!.url!,
+                                ),
                           child: Text(
                             "Web Profile",
                             style: Theme.of(context).textTheme.bodySmall

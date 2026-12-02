@@ -34,7 +34,7 @@ class FavoritesListItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "${animeDetailsModel.season ?? '---'} ${animeDetailsModel.year}"
+                  "${animeDetailsModel.season ?? '---'} ${animeDetailsModel.year ?? ''}"
                       .toUpperCase(),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: primaryDark,
@@ -43,29 +43,44 @@ class FavoritesListItem extends StatelessWidget {
                 ),
                 Text(
                   animeDetailsModel.title ?? 'Unknown Title',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 8),
                 //* ------ status chip
-                Row(
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(Icons.star, color: primary, size: 24),
-                    const SizedBox(width: 4),
-                    Text(
-                      "${animeDetailsModel.score ?? 0.0}",
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleSmall?.copyWith(color: primaryDark),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star, color: primary, size: 24),
+                        const SizedBox(width: 4),
+                        Text(
+                          "${animeDetailsModel.score ?? '--'}",
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall?.copyWith(color: primaryDark),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 16),
                     AnimeStatusChip(animeDetailsModel: animeDetailsModel),
                   ],
                 ),
-                const SizedBox(height: 12),
 
-                Text("Added ${animeDetailsModel.added_at}"),
+                if (animeDetailsModel.added_at != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    "Added ${animeDetailsModel.added_at}",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ),
           ),

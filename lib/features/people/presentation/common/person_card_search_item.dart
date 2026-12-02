@@ -1,3 +1,4 @@
+import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:denuanime/features/people/domain/entities/people_model.dart';
 import 'package:flutter/material.dart';
@@ -67,24 +68,25 @@ class PersonCardSearchItem extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     peopleModel.name ?? '---',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(
                       context,
                     ).textTheme.titleSmall?.copyWith(fontSize: 18),
                   ),
                   Text(
                     "${peopleModel.given_name ?? '---'} ${peopleModel.family_name ?? '---'}",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
               ),
             ),
 
-            IconButton(
-              onPressed: () {},
-              icon: const Icon(
-                Icons.keyboard_arrow_right_rounded,
-                color: Colors.white54,
-              ),
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.sm),
+              child: Icon(Icons.keyboard_arrow_right_rounded, color: textHint),
             ),
           ],
         ),

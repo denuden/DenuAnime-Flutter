@@ -235,20 +235,20 @@ class _LoginViewState extends State<LoginView> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 64,
-                        height: 64,
-                        child: Card(
-                          child: Center(
-                            //* same size for every icon
-                            child: Image.asset(
-                              'assets/icons/ic_facebook.png',
-                              width: 28,
-                              height: 28,
-                            ),
-                          ),
-                        ),
-                      ),
+                      // SizedBox(
+                      //   width: 64,
+                      //   height: 64,
+                      //   child: Card(
+                      //     child: Center(
+                      //       //* same size for every icon
+                      //       child: Image.asset(
+                      //         'assets/icons/ic_facebook.png',
+                      //         width: 28,
+                      //         height: 28,
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                       SizedBox(
                         width: 64,
                         height: 64,

@@ -57,25 +57,7 @@ class AnimeHorizontalCardItem extends StatelessWidget {
                         onTap: () {
                           final url = model.entry?.trailer?.url;
                           if (url == null || url.isEmpty) {
-                            final messenger = ScaffoldMessenger.of(context);
-                            messenger.hideCurrentSnackBar();
-                            messenger.showSnackBar(
-                              SnackBar(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    12,
-                                  ),
-                                ),
-                                backgroundColor: error,
-                                content: Text(
-                                  'No trailer found',
-                                  style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(color: inversePrimary),
-                                ),
-                                behavior: SnackBarBehavior.floating,
-                                duration: const Duration(seconds: 3),
-                              ),
-                            );
+                            _showError(context, 'No trailer found');
                           } else {
                             Navigator.push(
                               context,
@@ -89,7 +71,7 @@ class AnimeHorizontalCardItem extends StatelessWidget {
                         },
                         borderRadius: BorderRadius.circular(50),
                         child: const Padding(
-                          padding: EdgeInsets.all(6.0),
+                          padding: EdgeInsets.all(12.0),
                           child: Icon(
                             Icons.play_arrow_rounded,
                             size: 24,
@@ -150,56 +132,24 @@ class AnimeHorizontalCardItem extends StatelessWidget {
 
                     //? ==== meta data
                     const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
                       children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.remove_red_eye_outlined,
-                              size: 16,
-                              color: primaryLight,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              formatShorthandNumber(
-                                model.entry?.trailer?.views ?? 0,
-                              ),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
+                        _stat(
+                          context,
+                          Icons.remove_red_eye_outlined,
+                          model.entry?.trailer?.views,
                         ),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.thumb_up_alt_outlined,
-                              size: 16,
-                              color: primaryLight,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              formatShorthandNumber(
-                                model.entry?.trailer?.likes ?? 0,
-                              ),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
+                        _stat(
+                          context,
+                          Icons.thumb_up_alt_outlined,
+                          model.entry?.trailer?.likes,
                         ),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.comment_outlined,
-                              size: 16,
-                              color: primaryLight,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              formatShorthandNumber(
-                                model.entry?.trailer?.comment_count ?? 0,
-                              ),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
+                        _stat(
+                          context,
+                          Icons.comment_outlined,
+                          model.entry?.trailer?.comment_count,
                         ),
                       ],
                     ),
@@ -243,89 +193,83 @@ class AnimeHorizontalCardItem extends StatelessWidget {
                     //? watch buttons
                     Row(
                       children: [
-                        TextButton(
-                          style: const ButtonStyle(
-                            padding: WidgetStatePropertyAll(
-                              EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-                            ),
-                            minimumSize: WidgetStatePropertyAll(Size.zero),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          onPressed: () async {
-                            final youtubeId = model.entry?.trailer?.youtube_id;
-
-                            if (youtubeId == null || youtubeId.isEmpty) {
-                              final messenger = ScaffoldMessenger.of(context);
-                              messenger.hideCurrentSnackBar();
-                              messenger.showSnackBar(
-                                SnackBar(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadiusGeometry.circular(
-                                      12,
-                                    ),
-                                  ),
-                                  backgroundColor: error,
-                                  content: Text(
-                                    'No trailer found',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(color: inversePrimary),
-                                  ),
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 3),
+                        Flexible(
+                          child: TextButton(
+                            style: const ButtonStyle(
+                              padding: WidgetStatePropertyAll(
+                                EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 16,
                                 ),
-                              );
-                              return;
-                            }
-                            final youtubeAppUri = Uri.parse(
-                              'youtube://watch?v=$youtubeId',
-                            );
+                              ),
+                              minimumSize: WidgetStatePropertyAll(Size.zero),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onPressed: () async {
+                              final youtubeId =
+                                  model.entry?.trailer?.youtube_id;
 
-                            final youtubeWebUri = Uri.parse(
-                              model.entry?.trailer?.url ?? '',
-                            );
-                            // debugPrint(
-                            //   (await canLaunchUrl(youtubeWebUri)).toString(),
-                            // );
-                            // debugPrint(
-                            //   (await canLaunchUrl(youtubeAppUri)).toString(),
-                            // );
-                            // await launchUrl(
-                            //   youtubeWebUri,
-                            //   mode: LaunchMode.platformDefault,
-                            // );
-                            // return;
-                            if (await canLaunchUrl(youtubeAppUri)) {
-                              await launchUrl(
-                                youtubeAppUri,
-                                mode: LaunchMode.externalNonBrowserApplication,
+                              if (youtubeId == null || youtubeId.isEmpty) {
+                                _showError(context, 'No trailer found');
+                                return;
+                              }
+                              final youtubeAppUri = Uri.parse(
+                                'youtube://watch?v=$youtubeId',
                               );
-                            } else if (await canLaunchUrl(youtubeWebUri)) {
-                              await launchUrl(
-                                youtubeWebUri,
-                                mode: LaunchMode.platformDefault,
+
+                              final youtubeWebUri = Uri.parse(
+                                model.entry?.trailer?.url ?? '',
                               );
-                            }
-                          },
-                          child: Row(
-                            children: [
-                              SvgPicture.asset(
-                                "assets/icons/ic_youtube.svg",
-                                height: 16,
-                                width: 16,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                "Watch on YouTube",
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: primary,
-                                      letterSpacing: 0.02,
-                                    ),
-                              ),
-                            ],
+                              // debugPrint(
+                              //   (await canLaunchUrl(youtubeWebUri)).toString(),
+                              // );
+                              // debugPrint(
+                              //   (await canLaunchUrl(youtubeAppUri)).toString(),
+                              // );
+                              // await launchUrl(
+                              //   youtubeWebUri,
+                              //   mode: LaunchMode.platformDefault,
+                              // );
+                              // return;
+                              if (await canLaunchUrl(youtubeAppUri)) {
+                                await launchUrl(
+                                  youtubeAppUri,
+                                  mode:
+                                      LaunchMode.externalNonBrowserApplication,
+                                );
+                              } else if (await canLaunchUrl(youtubeWebUri)) {
+                                await launchUrl(
+                                  youtubeWebUri,
+                                  mode: LaunchMode.platformDefault,
+                                );
+                              } else if (context.mounted) {
+                                _showError(context, "Couldn't open YouTube");
+                              }
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SvgPicture.asset(
+                                  "assets/icons/ic_youtube.svg",
+                                  height: 16,
+                                  width: 16,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    "Watch on YouTube",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: primary,
+                                          letterSpacing: 0.02,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -338,5 +282,40 @@ class AnimeHorizontalCardItem extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _stat(BuildContext context, IconData icon, int? value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: primaryLight),
+        const SizedBox(width: 2),
+        Text(
+          formatShorthandNumber(value ?? 0),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  void _showError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          backgroundColor: error,
+          content: Text(
+            message,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: inversePrimary),
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 }

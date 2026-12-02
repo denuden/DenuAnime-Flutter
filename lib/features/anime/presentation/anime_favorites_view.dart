@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:denuanime/features/anime/data/request/favorite_anime_request.dart';
 import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
@@ -9,6 +11,7 @@ import 'package:denuanime/features/anime/presentation/anime_explore_view.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_grid_item.dart';
 import 'package:denuanime/features/anime/presentation/common/favorites_list_item.dart';
 import 'package:denuanime/features/anime/presentation/common/more_options.dart';
+import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +32,13 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
   //? =========== Variables
   ScreenView screenView = .grid;
   int _selectedIndex = 0;
+  static const _filters = [
+    "Recently Added",
+    "Top score",
+    "A-Z",
+    "Watched",
+    "Up Next",
+  ];
 
   //? ============= function
   void _onNavigateToAnimeDetails(int id) {
@@ -100,7 +110,7 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
               foregroundColor: WidgetStateProperty.resolveWith<Color?>((
                 states,
               ) {
-                if (states.contains(WidgetState.selected)) return Colors.black;
+                if (states.contains(WidgetState.selected)) return background;
                 return white;
               }),
             ),
@@ -149,86 +159,18 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
               alignment: WrapAlignment.start,
               spacing: 8,
               children: [
-                ActionChip(
-                  label: Text(
-                    "Recently Added",
-                    style: TextStyle(
-                      color: _selectedIndex == 0 ? Colors.black : Colors.white,
+                for (final (i, label) in _filters.indexed)
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _selectedIndex == i,
+                    showCheckmark: false,
+                    selectedColor: primary,
+                    backgroundColor: Colors.transparent,
+                    labelStyle: TextStyle(
+                      color: _selectedIndex == i ? background : white,
                     ),
+                    onSelected: (_) => setState(() => _selectedIndex = i),
                   ),
-                  backgroundColor: _selectedIndex == 0
-                      ? primary
-                      : Colors.transparent,
-                  onPressed: () {
-                    setState(() {
-                      _selectedIndex = 0;
-                    });
-                  },
-                ),
-                ActionChip(
-                  label: Text(
-                    "Top score",
-                    style: TextStyle(
-                      color: _selectedIndex == 1 ? Colors.black : Colors.white,
-                    ),
-                  ),
-                  backgroundColor: _selectedIndex == 1
-                      ? primary
-                      : Colors.transparent,
-                  onPressed: () {
-                    setState(() {
-                      _selectedIndex = 1;
-                    });
-                  },
-                ),
-                ActionChip(
-                  label: Text(
-                    "A-Z",
-                    style: TextStyle(
-                      color: _selectedIndex == 2 ? Colors.black : Colors.white,
-                    ),
-                  ),
-                  backgroundColor: _selectedIndex == 2
-                      ? primary
-                      : Colors.transparent,
-                  onPressed: () {
-                    setState(() {
-                      _selectedIndex = 2;
-                    });
-                  },
-                ),
-                ActionChip(
-                  label: Text(
-                    "Watched",
-                    style: TextStyle(
-                      color: _selectedIndex == 3 ? Colors.black : Colors.white,
-                    ),
-                  ),
-                  backgroundColor: _selectedIndex == 3
-                      ? primary
-                      : Colors.transparent,
-                  onPressed: () {
-                    setState(() {
-                      _selectedIndex = 3;
-                    });
-                  },
-                ),
-                ActionChip(
-                  label: Text(
-                    "Up Next",
-                    style: TextStyle(
-                      color: _selectedIndex == 4 ? Colors.black : Colors.white,
-                    ),
-                  ),
-                  backgroundColor: _selectedIndex == 4
-                      ? primary
-                      : Colors.transparent,
-                  onPressed: () {
-                    setState(() {
-                      _selectedIndex = 4;
-                    });
-                  },
-                ),
               ],
             ),
 
@@ -237,27 +179,18 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
             BlocBuilder<FavoriteCubit, FavoriteState>(
               builder: (context, state) {
                 return switch (state.favorites) {
-                  AsyncIdle() || AsyncLoading() => const Center(
-                    child: CircularProgressIndicator(),
+                  AsyncIdle() || AsyncLoading() => const Expanded(
+                    child: Center(child: CircularProgressIndicator()),
                   ),
-                  AsyncFailure(:final message) => Padding(
-                    padding: const EdgeInsets.only(top: 42.0),
-                    child: Center(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: tertiary,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsetsGeometry.all(60),
-                          child: Text(message),
-                        ),
-                      ),
+                  AsyncFailure(:final message) => Expanded(
+                    child: ErrorRetry(
+                      message: message,
+                      onRetry: context.read<FavoriteCubit>().start,
                     ),
                   ),
 
                   AsyncData(:final value) when value.isEmpty => Expanded(
-                    child: Center(
+                    child: SingleChildScrollView(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -316,9 +249,7 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
                     ),
                   ),
 
-                  AsyncData(:final value) => _buildFavorites(
-                    _applyFilter(value),
-                  ),
+                  AsyncData(:final value) => _buildFavorites(value),
                 };
               },
             ),
@@ -332,14 +263,26 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     final visible = _applyFilter(all);
     final isGrid = screenView == ScreenView.grid;
 
-    const listRowHeight = 168.0; //? image 160 + bottom padding 8 in list
+    //? image 150 + padding, taller when the text is scaled up
+    final listRowHeight = math.max(
+      168.0,
+      MediaQuery.textScalerOf(context).scale(140) + 8,
+    );
     const gridItemHeight =
         350.0; //?item height indicated in anime_grid_item.dart
     const gridRowHeight = gridItemHeight + 8; // + mainAxisSpacing
     const gap = 4.0; // crossAxisSpacing
 
     if (visible.isEmpty) {
-      return const Expanded(child: Center(child: Text("Nothing here yet")));
+      return Expanded(
+        child: EmptyMessage(
+          message: "No ${_filters[_selectedIndex]} anime yet",
+          action: TextButton(
+            onPressed: () => setState(() => _selectedIndex = 0),
+            child: const Text("Show all"),
+          ),
+        ),
+      );
     }
 
     return Expanded(

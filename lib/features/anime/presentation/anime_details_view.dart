@@ -1,6 +1,5 @@
 // ignore_for_file: non_constant_identifier_names
 
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:denuanime/features/anime/data/request/favorite_anime_request.dart';
@@ -9,7 +8,6 @@ import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/anime_state.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_state.dart';
-import 'package:denuanime/features/anime/domain/entities/anime_characters_model.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_favorite_button.dart';
@@ -19,12 +17,12 @@ import 'package:denuanime/features/anime/presentation/common/scores_section.dart
 import 'package:denuanime/features/anime/presentation/common/sypnosis_section.dart';
 import 'package:denuanime/features/auth/domain/entities/auth_failure.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
+import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/features/common/presentation/error_with_back_button.dart';
 import 'package:denuanime/features/common/presentation/skeleton/anime_details_characters_items_skeleton.dart';
 import 'package:denuanime/features/common/presentation/skeleton/anime_details_view_skeleton.dart';
 import 'package:denuanime/features/main/presentation/common/genre_item.dart';
 import 'package:denuanime/features/people/presentation/common/person_card_with_character_item.dart';
-import 'package:denuanime/json/anime_character.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/app_web_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
@@ -57,11 +55,6 @@ class AnimeDetailsView extends StatefulWidget {
 }
 
 class _AnimeDetailsViewState extends State<AnimeDetailsView> {
-  final AnimeCharactersModel animeCharactersModel =
-      AnimeCharactersModel.fromJson(
-        jsonDecode(anime_character_json) as Map<String, dynamic>,
-      );
-
   final ScrollController _controller = ScrollController();
   bool _showFab = false;
 
@@ -80,14 +73,18 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
     );
   }
 
-  @override
-  void initState() {
+  Future<void> _load() => Future.wait([
     context.read<AnimeCubit>().getAnimeDetailsFull(
       GetAnimeDetailsFullRequest(id: widget.id),
-    );
+    ),
     context.read<AnimeCubit>().getAnimeCharacters(
       GetAnimeDetailsFullRequest(id: widget.id),
-    );
+    ),
+  ]);
+
+  @override
+  void initState() {
+    _load();
 
     //* jump back to top
     _controller.addListener(() {
@@ -141,8 +138,8 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             return switch (state.animeDetails) {
               AsyncIdle() ||
               AsyncLoading() => AnimeDetailsViewSkeleton(isLoading: true),
-              AsyncFailure() => const ErrorWithBackButton(
-                child: Center(child: Text("Anime not found.")),
+              AsyncFailure(:final message) => ErrorWithBackButton(
+                child: ErrorRetry(message: message, onRetry: _load),
               ),
               AsyncData(:final value) => _buildContent(context, value),
             };
@@ -168,7 +165,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
               centerTitle: false,
               expandedHeight: 350,
               pinned: true,
-              backgroundColor: Colors.black,
+              backgroundColor: background,
 
               leading: BackButton(
                 style: ButtonStyle(
@@ -180,6 +177,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
               ),
               actions: [
                 IconButton.filledTonal(
+                  tooltip: 'View poster',
                   style: ButtonStyle(
                     backgroundColor: WidgetStatePropertyAll(
                       secondary.withValues(alpha: 0.5),
@@ -226,7 +224,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, Colors.black],
+                            colors: [Colors.transparent, background],
                             stops: [0.4, 1],
                           ),
                         ),
@@ -248,16 +246,22 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                                           animeDetails.title) ??
                                       'No english title',
                                   style: Theme.of(context).textTheme.titleLarge,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   animeDetails.title_japanese ??
                                       'No japanese title',
                                   style: Theme.of(context).textTheme.bodyMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 Text(
                                   animeDetails.title ?? '---',
                                   style: Theme.of(context).textTheme.bodyMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ],
                             ),
@@ -289,14 +293,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             //* --  refresher
             CupertinoSliverRefreshControl(
               refreshTriggerPullDistance: 180,
-              onRefresh: () async {
-                context.read<AnimeCubit>().getAnimeDetailsFull(
-                  GetAnimeDetailsFullRequest(id: widget.id),
-                );
-                context.read<AnimeCubit>().getAnimeCharacters(
-                  GetAnimeDetailsFullRequest(id: widget.id),
-                );
-              },
+              onRefresh: _load,
             ),
 
             //* ======= body
@@ -308,18 +305,24 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       //* Genre
-                      Wrap(
-                        spacing: 6,
-                        children: List.generate(
-                          animeDetails.genres?.length ?? 0,
-                          (index) => GenreItem(
-                            onSelect: (value) {
-                              //Not needed
-                            },
-                            genre: animeDetails.genres![index],
-                            size: GenreItemSize.small,
-                            side: BorderSide.none,
-                            backgroundColor: primaryDark,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.sm,
+                          AppSpacing.sm,
+                          AppSpacing.sm,
+                          0,
+                        ),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: List.generate(
+                            animeDetails.genres?.length ?? 0,
+                            (index) => GenreItem(
+                              genre: animeDetails.genres![index],
+                              size: GenreItemSize.small,
+                              side: BorderSide.none,
+                              backgroundColor: primaryDark,
+                            ),
                           ),
                         ),
                       ),
@@ -378,8 +381,18 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                     child: AnimeDetailsCharactersItemsSkeleton(isLoading: true),
                   ),
                   AsyncFailure(:final message) => SliverToBoxAdapter(
-                    child: Center(child: Text(message)),
+                    child: ErrorRetry(
+                      message: message,
+                      onRetry: () =>
+                          context.read<AnimeCubit>().getAnimeCharacters(
+                            GetAnimeDetailsFullRequest(id: widget.id),
+                          ),
+                    ),
                   ),
+                  AsyncData(:final value) when value.isEmpty =>
+                    const SliverToBoxAdapter(
+                      child: EmptyMessage(message: "No characters listed yet"),
+                    ),
                   AsyncData(:final value) => SliverList.builder(
                     itemCount: min(value.length, 10),
                     itemBuilder: (context, index) =>
@@ -416,7 +429,9 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                 children: [
                   //* season and status
                   Text(
-                    "${animeDetails.season?.toUpperCase() ?? '---'} ${animeDetails.year.toString().toUpperCase()} \u2022 ${animeDetails.status?.toUpperCase() ?? 'No Updates'}",
+                    "${animeDetails.season?.toUpperCase() ?? '---'} ${animeDetails.year ?? ''} \u2022 ${animeDetails.status?.toUpperCase() ?? 'No Updates'}",
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.4,
@@ -430,11 +445,13 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                     children: [
                       const Icon(Icons.calendar_month_outlined, size: 20),
                       const SizedBox(width: 8),
-                      Text(
-                        animeDetails.aired?.string ?? 'Not aired',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.copyWith(color: white),
+                      Expanded(
+                        child: Text(
+                          animeDetails.aired?.string ?? 'Not aired',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(color: white),
+                        ),
                       ),
                     ],
                   ),
@@ -450,15 +467,16 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      // 5 stars out of a 10 score so it fits small phones
                       RatingBarIndicator(
-                        rating: animeDetails.score ?? 0.0,
+                        rating: (animeDetails.score ?? 0.0) / 2,
                         itemBuilder: (context, index) =>
-                            const Icon(Icons.star, color: Colors.amber),
-                        itemCount: 10,
+                            const Icon(Icons.star, color: primary),
+                        itemCount: 5,
                         itemSize: 28,
                       ),
                       const SizedBox(width: 4),
-                      Text("(${animeDetails.score ?? 0.0})"),
+                      Text("(${animeDetails.score ?? '--'})"),
                     ],
                   ),
                 ],

@@ -1,3 +1,4 @@
+import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -37,17 +38,17 @@ class _AppWebViewState extends State<AppWebView> {
               _isLoading = false;
             });
           },
-          onWebResourceError: (_) {
+          onWebResourceError: (error) {
+            // a broken image or script shouldn't hide the whole page
+            if (error.isForMainFrame == false) return;
             setState(() {
               _isLoading = false;
               _hasError = true;
             });
           },
           onHttpError: (_) {
-            setState(() {
-              _isLoading = false;
-              _hasError = true;
-            });
+            // the site shows its own error page, so just stop the spinner
+            setState(() => _isLoading = false);
           },
         ),
       )
@@ -56,24 +57,44 @@ class _AppWebViewState extends State<AppWebView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: secondary,
-      appBar: AppBar(
+    // Android back goes to the previous web page first, then closes the browser.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _controller.canGoBack()) {
+          await _controller.goBack();
+        } else if (context.mounted) {
+          Navigator.pop(context);
+        }
+      },
+      child: Scaffold(
         backgroundColor: secondary,
-        title: const Text('In-app Browser'),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+        appBar: AppBar(
+          backgroundColor: secondary,
+          title: const Text('In-app Browser'),
+          leading: IconButton(
+            tooltip: 'Close',
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.pop(context),
+          ),
         ),
-      ),
-      body: Stack(
-        children: [
-          WebViewWidget(controller: _controller),
+        body: Stack(
+          children: [
+            WebViewWidget(controller: _controller),
 
-          if (_isLoading) const Center(child: CircularProgressIndicator()),
+            if (_isLoading) const Center(child: CircularProgressIndicator()),
 
-          if (_hasError) const Center(child: Text('Cannot load website')),
-        ],
+            if (_hasError)
+              ColoredBox(
+                color: secondary,
+                child: ErrorRetry(
+                  message: 'Cannot load website',
+                  onRetry: _controller.reload,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

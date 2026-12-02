@@ -242,3 +242,11 @@ class AppSpacing {
 
   static const xxl = 48.0;
 }
+
+class AppRadius {
+  static const sm = 8.0;
+
+  static const md = 16.0;
+
+  static const card = 20.0;
+}

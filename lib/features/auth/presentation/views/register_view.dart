@@ -229,20 +229,20 @@ class _RegisterViewState extends State<RegisterView> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 64,
-                        height: 64,
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsetsGeometry.all(8),
-                            child: Center(
-                              child: Image.asset(
-                                'assets/icons/ic_facebook.png',
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      // SizedBox(
+                      //   width: 64,
+                      //   height: 64,
+                      //   child: Card(
+                      //     child: Padding(
+                      //       padding: const EdgeInsetsGeometry.all(8),
+                      //       child: Center(
+                      //         child: Image.asset(
+                      //           'assets/icons/ic_facebook.png',
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                       SizedBox(
                         width: 64,
                         height: 64,

@@ -18,8 +18,12 @@ class AnimeCubit extends Cubit<AnimeState> {
 
   AnimeCubit({required this.animeRepo}) : super(const AnimeState());
 
+  // drops responses from older searches that finish late
+  int _searchId = 0;
+
   // * ================== search anime
   Future<void> searchAnime(SearchAnimeRequest request) async {
+    final id = ++_searchId;
     _currentRequest = request.copyWith(page: () => 1);
     emit(
       state.copyWith(
@@ -31,7 +35,7 @@ class AnimeCubit extends Cubit<AnimeState> {
     try {
       final result = await animeRepo.searchAnime(_currentRequest);
 
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       emit(
         state.copyWith(
           animes: AsyncData(result.items),
@@ -39,10 +43,10 @@ class AnimeCubit extends Cubit<AnimeState> {
         ),
       );
     } on HttpException catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       emit(state.copyWith(animes: AsyncFailure(e.message.toString())));
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       emit(state.copyWith(animes: AsyncFailure(e.toString())));
     }
   }
@@ -54,12 +58,13 @@ class AnimeCubit extends Cubit<AnimeState> {
 
     emit(state.copyWith(isLoadingMore: true));
 
+    final id = _searchId;
     final nextPage = (_currentRequest.page ?? 1) + 1;
     final nextRequest = _currentRequest.copyWith(page: () => nextPage);
 
     try {
       final result = await animeRepo.searchAnime(nextRequest);
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       _currentRequest = nextRequest;
       emit(
         state.copyWith(
@@ -69,7 +74,7 @@ class AnimeCubit extends Cubit<AnimeState> {
         ),
       );
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       emit(state.copyWith(isLoadingMore: false));
     }
   }

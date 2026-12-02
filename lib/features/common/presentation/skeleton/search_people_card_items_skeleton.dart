@@ -1,3 +1,4 @@
+import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -64,7 +65,7 @@ class SearchPeopleCardItemsSkeleton extends StatelessWidget {
               onPressed: () {},
               icon: const Icon(
                 Icons.keyboard_arrow_right_rounded,
-                color: Colors.white54,
+                color: textHint,
               ),
             ),
           ],

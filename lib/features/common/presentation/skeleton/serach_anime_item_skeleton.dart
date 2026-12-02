@@ -11,24 +11,26 @@ class SerachAnimeItemSkeleton extends StatelessWidget {
       enabled: true,
       child: Card.filled(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(20),
+          borderRadius: BorderRadiusGeometry.circular(AppRadius.card),
         ),
         child: Column(
           children: [
             //* === imgae
-            ClipRRect(
-              borderRadius: BorderRadiusGeometry.circular(8),
-              child: Bone.square(
-                size: 280,
-                borderRadius: BorderRadius.circular(20),
+            // image takes what's left, so bigger text never overflows the cell
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadiusGeometry.circular(8),
+                child: Bone(
+                  height: double.infinity,
+                  width: double.infinity,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
               ),
             ),
             const SizedBox(height: 16),
             //* ======= Anime titles
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 12,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,7 +41,7 @@ class SerachAnimeItemSkeleton extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.star, color: primaryGlow, size: 16),
+                      const Icon(Icons.star, color: primary, size: 16),
                       Text(
                         "----",
                         style: Theme.of(

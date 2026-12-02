@@ -6,6 +6,14 @@ import 'package:denuanime/features/common/presentation/custom_image_network.dart
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 
+// 2 columns on phones, more on wider screens.
+const animeGridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
+  maxCrossAxisExtent: 220,
+  mainAxisExtent: 350,
+  mainAxisSpacing: 8,
+  crossAxisSpacing: 4,
+);
+
 class AnimeGridItem extends StatelessWidget {
   final AnimeDetailsModel data;
   final bool shouldShowOptions;
@@ -24,7 +32,7 @@ class AnimeGridItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card.filled(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.circular(20),
+        borderRadius: BorderRadiusGeometry.circular(AppRadius.card),
       ),
       child: InkWell(
         onTap: () {
@@ -90,26 +98,34 @@ class AnimeGridItem extends StatelessWidget {
                   Text(
                     (data.title_english ?? data.title) ?? 'No english title',
                     style: Theme.of(context).textTheme.titleSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.star, color: primaryGlow, size: 16),
+                      const Icon(Icons.star, color: primary, size: 16),
                       Text(
-                        data.score.toString(),
+                        data.score?.toString() ?? '--',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: primarySoft,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const Spacer(),
-                      Text(
-                        "${data.season?.toUpperCase() ?? '--'}, ${data.year ?? '--'}",
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "${data.season?.toUpperCase() ?? '--'}, ${data.year ?? '--'}",
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
 
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          letterSpacing: 0.1,
-                          color: primarySoft,
-                          fontWeight: FontWeight.w600,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                letterSpacing: 0.1,
+                                color: primarySoft,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                     ],

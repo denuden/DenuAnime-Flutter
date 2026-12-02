@@ -11,19 +11,23 @@ class PeopleCubit extends Cubit<PeopleState> {
 
   PeopleCubit({required this.peopleRepo}) : super(const PeopleState());
 
+  // drops responses from older searches that finish late
+  int _searchId = 0;
+
   //* ================== search
   Future<void> searchPeople(SearchPeopleRequest request) async {
+    final id = ++_searchId;
     emit(state.copyWith(people: const AsyncLoading()));
 
     try {
       final result = await peopleRepo.searchPeople(request);
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       emit(state.copyWith(people: AsyncData(result)));
     } on HttpException catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       emit(state.copyWith(people: AsyncFailure(e.message)));
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _searchId) return;
       emit(state.copyWith(people: AsyncFailure(e.toString())));
     }
   }

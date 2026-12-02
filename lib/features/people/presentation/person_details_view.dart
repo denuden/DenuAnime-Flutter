@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:denuanime/features/anime/presentation/anime_character_details_view.dart';
 import 'package:denuanime/features/common/entities/image_type_model.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
+import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/features/common/presentation/skeleton/person_details_view_skeleton.dart';
 import 'package:denuanime/features/people/domain/cubits/people_cubit.dart';
 import 'package:denuanime/features/people/domain/cubits/people_state.dart';
@@ -10,6 +11,7 @@ import 'package:denuanime/features/people/domain/entities/people_model.dart';
 import 'package:denuanime/features/people/domain/repositories/people_repo.dart';
 import 'package:denuanime/features/people/presentation/common/person_character_item.dart';
 import 'package:denuanime/theme/dark_mode.dart';
+import 'package:denuanime/utils/app_web_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:denuanime/utils/datetime_formatter.dart';
 import 'package:flutter/cupertino.dart';
@@ -110,7 +112,11 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
         builder: (context, state) {
           return switch (state.personDetails) {
             AsyncIdle() || AsyncLoading() => const PersonDetailsViewSkeleton(),
-            AsyncFailure(:final message) => Center(child: Text(message)),
+            AsyncFailure(:final message) => ErrorRetry(
+              message: message,
+              onRetry: () =>
+                  context.read<PeopleCubit>().getFullPeopleDetails(widget.id),
+            ),
             AsyncData(:final value) => _buildContent(context, value),
           };
         },
@@ -137,7 +143,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               _currentPage = 0;
             });
             //call full details people
-            context.read<PeopleCubit>().getFullPeopleDetails(widget.id);
+            await context.read<PeopleCubit>().getFullPeopleDetails(widget.id);
           },
         ),
 
@@ -153,7 +159,9 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               children: [
                 const SizedBox(height: 8),
 
-                Row(
+                Wrap(
+                  spacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.end,
                   children: [
                     Text(
                       person.name ?? 'Unknown Name',
@@ -205,21 +213,36 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                 ),
 
                 //* link
-                Row(
-                  children: [
-                    const Icon(Icons.link, size: 20, color: Colors.blue),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        person.url ?? '---',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.blue,
-                          decoration: TextDecoration.underline,
-                          decorationColor: Colors.blue,
+                InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  onTap: (person.url ?? '').isEmpty
+                      ? null
+                      : () => Navigator.push(
+                          context,
+                          MaterialPageRoute<AppWebView>(
+                            builder: (_) => AppWebView(url: person.url!),
+                          ),
                         ),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.link, size: 20, color: primaryLight),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            person.url ?? '---',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: primaryLight,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: primaryLight,
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
 
                 //* about
@@ -355,6 +378,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
             Align(
               alignment: Alignment.centerLeft,
               child: IconButton(
+                tooltip: 'Previous picture',
                 style: ButtonStyle(
                   backgroundColor: WidgetStatePropertyAll(
                     secondary.withValues(alpha: 0.4),
@@ -371,6 +395,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
             Align(
               alignment: Alignment.centerRight,
               child: IconButton(
+                tooltip: 'Next picture',
                 style: ButtonStyle(
                   backgroundColor: WidgetStatePropertyAll(
                     secondary.withValues(alpha: 0.4),
@@ -388,8 +413,9 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               bottom: 8,
               left: 0,
               right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                runSpacing: 4,
                 children: List.generate(pictures.length, (index) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),

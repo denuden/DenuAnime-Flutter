@@ -158,12 +158,10 @@ class AnimeDetailsViewSkeleton extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   RatingBarIndicator(
-                                    rating: animeDetails.score ?? 0.0,
-                                    itemBuilder: (context, index) => const Icon(
-                                      Icons.star,
-                                      color: Colors.amber,
-                                    ),
-                                    itemCount: 10,
+                                    rating: (animeDetails.score ?? 0.0) / 2,
+                                    itemBuilder: (context, index) =>
+                                        const Icon(Icons.star, color: primary),
+                                    itemCount: 5,
                                     itemSize: 28,
                                   ),
                                   const SizedBox(width: 4),

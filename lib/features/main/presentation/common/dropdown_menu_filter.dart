@@ -142,7 +142,10 @@ class DropdownMenuFilter extends StatelessWidget {
       menuChildren: [
         SizedBox(
           width: MediaQuery.of(context).size.width - 20,
-          height: 380,
+          // grows with font size, but never past 80% of the screen
+          height: MediaQuery.textScalerOf(
+            context,
+          ).scale(380).clamp(0, MediaQuery.sizeOf(context).height * 0.8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
