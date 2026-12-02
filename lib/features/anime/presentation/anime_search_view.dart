@@ -21,48 +21,53 @@ class AnimeSearchView extends StatefulWidget {
 }
 
 class _AnimeSearchViewState extends State<AnimeSearchView> {
-  late TextEditingController _searchController;
+  final SearchController searchController = SearchController();
 
   Timer? _searchTimer;
-  String _lastQuery = '';
+  final List<String> _previousSearches = [];
+  static const _defaultRequest = SearchAnimeRequest(
+    order_by: "score",
+    limit: "50",
+    sort: "desc",
+  );
+  // what is on screen now, so retry repeats the latest search
+  SearchAnimeRequest _lastRequest = _defaultRequest;
 
   //?========= functions
-  void searchAnime(String query) {
-    context.read<AnimeCubit>().searchAnime(
-      SearchAnimeRequest(
-        q: query.trim(),
-        order_by: "score",
-        limit: "50",
-        sort: "desc",
-      ),
+  void _searchAnime(String query) {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+
+    _lastRequest = SearchAnimeRequest(
+      q: trimmed,
+      order_by: "score",
+      limit: "50",
+      sort: "desc",
     );
+    context.read<AnimeCubit>().searchAnime(_lastRequest);
+
+    setState(() {
+      _previousSearches.remove(trimmed);
+      _previousSearches.insert(0, trimmed);
+    });
   }
 
-  void _loadDefault() {
-    context.read<AnimeCubit>().searchAnime(
-      const SearchAnimeRequest(order_by: "score", limit: "50", sort: "desc"),
-    );
+  void _clearSearch() {
+    _searchTimer?.cancel();
+    setState(() => _lastRequest = _defaultRequest);
+    context.read<AnimeCubit>().searchAnime(_lastRequest);
   }
 
-  //? ===== listners
   void _onSearchChanged() {
-    final query = _searchController.text.trim();
-    // listener also fires on cursor moves, only react to real text changes
-    if (query == _lastQuery) return;
-    _lastQuery = query;
     _searchTimer?.cancel();
 
-    if (query.isEmpty) {
-      _loadDefault();
+    if (searchController.text.trim().isEmpty) {
       return;
     }
 
     _searchTimer = Timer(const Duration(seconds: 2), () {
-      final trimmedQuery = _searchController.text.trim();
-      //call initial search
-      context.read<AnimeCubit>().searchAnime(
-        SearchAnimeRequest(q: trimmedQuery, limit: "50"),
-      );
+      if (!mounted) return;
+      _searchAnime(searchController.text);
     });
   }
 
@@ -73,73 +78,95 @@ class _AnimeSearchViewState extends State<AnimeSearchView> {
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController();
-    _searchController.addListener(_onSearchChanged);
+    searchController.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    _searchController.removeListener(_onSearchChanged);
+    searchController.removeListener(_onSearchChanged);
     _searchTimer?.cancel();
-    _searchController.dispose();
+    searchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Quick Search")),
-      body: Column(
-        children: [
-          //*===== search bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-            child: TextField(
-              textInputAction: TextInputAction.search,
-              onSubmitted: (value) {
-                _searchTimer?.cancel();
-                _searchTimer = null;
-
-                searchAnime(value);
+      appBar: AppBar(
+        title: const Text("Quick Search"),
+        actions: [
+          SearchAnchor(
+            viewHintText: "Search anime titles...",
+            searchController: searchController,
+            isFullScreen: false,
+            textInputAction: TextInputAction.search,
+            keyboardType: TextInputType.text,
+            builder: (context, controller) {
+              return IconButton(
+                tooltip: 'Search',
+                icon: const Icon(Icons.search),
+                onPressed: () {
+                  controller.openView();
+                },
+              );
+            },
+            viewLeading: IconButton(
+              tooltip: 'Close',
+              onPressed: () {
+                searchController.clear();
+                searchController.closeView(searchController.text);
               },
-
-              enableInlinePrediction: false,
-              autocorrect: false,
-              decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                hint: const Text("Search anime titles"),
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: ListenableBuilder(
-                  listenable: _searchController,
-                  builder: (context, _) => _searchController.text.isEmpty
-                      ? const SizedBox.shrink()
-                      : IconButton(
-                          tooltip: 'Clear',
-                          icon: const Icon(Icons.close),
-                          onPressed: _searchController.clear,
-                        ),
-                ),
-
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.secondary,
-
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: textHint, width: 2),
-                ),
-
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: primary, width: 2),
-                ),
-
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-              ),
-              controller: _searchController,
+              icon: const Icon(Icons.close),
             ),
+            viewTrailing: [
+              IconButton(
+                tooltip: 'Search',
+                onPressed: () {
+                  _searchAnime(searchController.text);
+                  searchController.closeView(searchController.text);
+                  searchController.clear();
+                },
+                icon: const Icon(Icons.search),
+              ),
+            ],
+            viewOnSubmitted: (value) {
+              _searchAnime(value);
+              searchController.closeView(value);
+              searchController.clear();
+            },
+            suggestionsBuilder: (context, controller) {
+              return _previousSearches.map((query) {
+                return ListTile(
+                  leading: const Icon(Icons.history),
+                  title: Text(query),
+                  onTap: () {
+                    _searchAnime(query);
+                    searchController.closeView(query);
+                    searchController.clear();
+                  },
+                );
+              }).toList();
+            },
           ),
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          //* active search, tap x to go back to the default list
+          if (_lastRequest.q != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: InputChip(
+                label: Text(
+                  'Results for "${_lastRequest.q}"',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onDeleted: _clearSearch,
+                deleteButtonTooltipMessage: 'Clear search',
+              ),
+            ),
 
           BlocBuilder<AnimeCubit, AnimeState>(
             buildWhen: (previous, current) => previous.animes != current.animes,
@@ -157,9 +184,8 @@ class _AnimeSearchViewState extends State<AnimeSearchView> {
                 AsyncFailure(:final message) => Expanded(
                   child: ErrorRetry(
                     message: message,
-                    onRetry: () => _lastQuery.isEmpty
-                        ? _loadDefault()
-                        : searchAnime(_lastQuery),
+                    onRetry: () =>
+                        context.read<AnimeCubit>().searchAnime(_lastRequest),
                   ),
                 ),
                 AsyncData(:final value) when value.isEmpty => const Expanded(
