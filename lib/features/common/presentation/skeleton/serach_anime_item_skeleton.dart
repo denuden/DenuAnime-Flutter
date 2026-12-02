@@ -18,17 +18,16 @@ class SerachAnimeItemSkeleton extends StatelessWidget {
             //* === imgae
             ClipRRect(
               borderRadius: BorderRadiusGeometry.circular(8),
-              child: Bone.square(
-                size: 280,
+              child: Bone(
+                height: 280,
+                width: double.infinity,
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
             const SizedBox(height: 16),
             //* ======= Anime titles
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 12,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,7 +38,7 @@ class SerachAnimeItemSkeleton extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.star, color: primaryGlow, size: 16),
+                      const Icon(Icons.star, color: primary, size: 16),
                       Text(
                         "----",
                         style: Theme.of(
