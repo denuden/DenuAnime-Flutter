@@ -8,6 +8,7 @@ import 'package:denuanime/features/people/domain/cubits/people_state.dart';
 import 'package:denuanime/features/people/domain/entities/people_model.dart';
 import 'package:denuanime/features/people/presentation/common/person_card_search_item.dart';
 import 'package:denuanime/features/people/presentation/person_details_view.dart';
+import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -25,11 +26,12 @@ class _SearchPersonViewState extends State<SearchPersonView> {
 
   Timer? _searchTimer;
   final List<String> _previousSearches = [];
-  // what is on screen now, so pull-to-refresh repeats the latest search
-  SearchPeopleRequest _lastRequest = const SearchPeopleRequest(
+  static const _defaultRequest = SearchPeopleRequest(
     order_by: "favorites",
     sort: "desc",
   );
+  // what is on screen now, so pull-to-refresh repeats the latest search
+  SearchPeopleRequest _lastRequest = _defaultRequest;
 
   //?========= functions
   void _searchPeople(String query) {
@@ -48,6 +50,12 @@ class _SearchPersonViewState extends State<SearchPersonView> {
       _previousSearches.remove(trimmed);
       _previousSearches.insert(0, trimmed);
     });
+  }
+
+  void _clearSearch() {
+    _searchTimer?.cancel();
+    setState(() => _lastRequest = _defaultRequest);
+    context.read<PeopleCubit>().searchPeople(_lastRequest);
   }
 
   void _onSearchChanged() {
@@ -144,19 +152,40 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         ],
       ),
 
-      body: BlocBuilder<PeopleCubit, PeopleState>(
-        buildWhen: (p, c) => p.people != c.people,
-        builder: (context, state) {
-          return switch (state.people) {
-            AsyncIdle() || AsyncLoading() => _buildSkeleton(),
-            AsyncFailure(:final message) => ErrorRetry(
-              message: message,
-              onRetry: () =>
-                  context.read<PeopleCubit>().searchPeople(_lastRequest),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          //* active search, tap x to go back to the top people list
+          if (_lastRequest.q != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: InputChip(
+                label: Text(
+                  'Results for "${_lastRequest.q}"',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onDeleted: _clearSearch,
+                deleteButtonTooltipMessage: 'Clear search',
+              ),
             ),
-            AsyncData(:final value) => _buildResults(value),
-          };
-        },
+          Expanded(
+            child: BlocBuilder<PeopleCubit, PeopleState>(
+              buildWhen: (p, c) => p.people != c.people,
+              builder: (context, state) {
+                return switch (state.people) {
+                  AsyncIdle() || AsyncLoading() => _buildSkeleton(),
+                  AsyncFailure(:final message) => ErrorRetry(
+                    message: message,
+                    onRetry: () =>
+                        context.read<PeopleCubit>().searchPeople(_lastRequest),
+                  ),
+                  AsyncData(:final value) => _buildResults(value),
+                };
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
