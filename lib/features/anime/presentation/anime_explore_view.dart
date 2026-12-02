@@ -6,6 +6,7 @@ import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/presentation/anime_details_view.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_grid_item.dart';
+import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/features/common/presentation/filter_anime_bottom_sheet.dart';
 import 'package:denuanime/features/common/presentation/skeleton/serach_anime_item_skeleton.dart';
 import 'package:denuanime/theme/dark_mode.dart';
@@ -74,6 +75,7 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
         title: const Text("Explore"),
         actions: [
           IconButton(
+            tooltip: 'Filter',
             style: const ButtonStyle(
               shape: WidgetStatePropertyAll(CircleBorder()),
             ),
@@ -103,48 +105,26 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
       ),
 
       body: BlocBuilder<AnimeCubit, AnimeState>(
-        buildWhen: (p, c) => p.animes != c.animes,
+        buildWhen: (p, c) =>
+            p.animes != c.animes ||
+            p.isLoadingMore != c.isLoadingMore ||
+            p.hasNextPage != c.hasNextPage,
         builder: (context, state) {
           return switch (state.animes) {
-            AsyncIdle() || AsyncLoading() => Expanded(
-              child: GridView.count(
-                mainAxisExtent: 350,
-                mainAxisSpacing: 8,
-                crossAxisCount: 2,
-                children: List.generate(
-                  8,
-                  (index) => const SerachAnimeItemSkeleton(),
-                ),
-              ),
+            AsyncIdle() || AsyncLoading() => GridView.builder(
+              gridDelegate: animeGridDelegate,
+              itemCount: 8,
+              itemBuilder: (context, index) => const SerachAnimeItemSkeleton(),
             ),
 
-            AsyncFailure(:final message) => Padding(
-              padding: const EdgeInsets.only(top: 42.0),
-              child: Center(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: tertiary,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsetsGeometry.all(60),
-                    child: Text(message),
-                  ),
-                ),
-              ),
+            AsyncFailure(:final message) => ErrorRetry(
+              message: message,
+              onRetry: () =>
+                  context.read<AnimeCubit>().searchAnime(_requestHolder!),
             ),
 
-            AsyncData(:final value) when value.isEmpty => Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: secondary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(50),
-                  child: Text("No animes found"),
-                ),
-              ),
+            AsyncData(:final value) when value.isEmpty => const EmptyMessage(
+              message: "No animes found. Try changing the filters.",
             ),
 
             //? data list
@@ -157,18 +137,12 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
               slivers: [
                 CupertinoSliverRefreshControl(
                   refreshTriggerPullDistance: 180,
-                  onRefresh: () async {
-                    context.read<AnimeCubit>().searchAnime(_requestHolder!);
-                  },
+                  onRefresh: () =>
+                      context.read<AnimeCubit>().searchAnime(_requestHolder!),
                 ),
 
                 SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 4,
-                    mainAxisExtent: 350,
-                  ),
+                  gridDelegate: animeGridDelegate,
                   itemCount: value.length,
                   itemBuilder: (context, index) {
                     final data = value[index];
@@ -188,6 +162,17 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Center(child: CircularProgressIndicator()),
+                    ),
+                  )
+                else if (!state.hasNextPage)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Text(
+                        "You've reached the end",
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
                   ),
               ],

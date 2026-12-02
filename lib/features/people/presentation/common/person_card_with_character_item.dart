@@ -131,6 +131,8 @@ class PersonCardWithCharacterItem extends StatelessWidget {
                                       children: [
                                         Text(
                                           jpVA.language ?? '---',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
@@ -141,6 +143,8 @@ class PersonCardWithCharacterItem extends StatelessWidget {
                                         ),
                                         Text(
                                           jpVA.person?.name ?? '---',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
@@ -162,8 +166,12 @@ class PersonCardWithCharacterItem extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          "${animeCharactersModel.voice_actors?.length} voice actors",
+                        Flexible(
+                          child: Text(
+                            "${animeCharactersModel.voice_actors?.length ?? 0} voice actors",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         const Icon(Icons.keyboard_arrow_right, size: 14),

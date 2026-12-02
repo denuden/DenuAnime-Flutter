@@ -1,3 +1,4 @@
+import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/features/common/entities/genre_filter_item_model.dart';
 import 'package:flutter/material.dart';
 
@@ -54,6 +55,7 @@ class _GenreMultiSelectDialogState extends State<GenreMultiSelectDialog> {
                   ),
 
                   IconButton(
+                    tooltip: 'Close',
                     onPressed: () {
                       Navigator.pop(context);
                     },
@@ -123,11 +125,11 @@ class _GenreMultiSelectDialogState extends State<GenreMultiSelectDialog> {
                         label: Text(filteredItems[index].name ?? '---'),
                         selected: filteredItems[index].isSelected,
                         selectedColor: Theme.of(context).colorScheme.primary,
-                        checkmarkColor: Colors.black,
+                        checkmarkColor: background,
                         labelStyle: TextStyle(
                           color: filteredItems[index].isSelected
-                              ? Colors.black
-                              : Colors.white,
+                              ? background
+                              : white,
                         ),
                         onSelected: (_) {
                           setState(() {

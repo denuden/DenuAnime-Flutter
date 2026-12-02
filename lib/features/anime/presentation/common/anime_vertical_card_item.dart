@@ -79,7 +79,7 @@ class AnimeVerticalCardItem extends StatelessWidget {
                         RatingBarIndicator(
                           rating: (animeDetailsModel.score ?? 0.0) / 2,
                           itemBuilder: (context, index) =>
-                              const Icon(Icons.star, color: Colors.amber),
+                              const Icon(Icons.star, color: primary),
                           itemCount: 5,
                           itemSize: 16,
                         ),

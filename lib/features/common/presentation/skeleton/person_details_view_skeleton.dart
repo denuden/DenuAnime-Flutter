@@ -138,16 +138,16 @@ class PersonDetailsViewSkeleton extends StatelessWidget {
                   //*Link
                   Row(
                     children: [
-                      const Icon(Icons.link, size: 20, color: Colors.blue),
+                      const Icon(Icons.link, size: 20, color: primaryLight),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '---',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Colors.blue,
+                                color: primaryLight,
                                 decoration: TextDecoration.underline,
-                                decorationColor: Colors.blue,
+                                decorationColor: primaryLight,
                               ),
                         ),
                       ),

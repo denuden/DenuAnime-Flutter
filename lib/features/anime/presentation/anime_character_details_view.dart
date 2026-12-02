@@ -3,6 +3,8 @@ import 'package:denuanime/features/character/domain/cubits/character_state.dart'
 import 'package:denuanime/features/character/domain/entities/character_full_model.dart';
 import 'package:denuanime/features/character/domain/repositories/character_repo.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
+import 'package:denuanime/features/common/presentation/error_retry.dart';
+import 'package:denuanime/features/common/presentation/error_with_back_button.dart';
 import 'package:denuanime/features/common/presentation/skeleton/about_voice_actor_skeleton.dart';
 import 'package:denuanime/features/common/presentation/skeleton/character_details_view_skeleton.dart';
 import 'package:denuanime/features/common/presentation/spoiler_text.dart';
@@ -89,14 +91,20 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: background,
       body: BlocBuilder<CharacterCubit, CharacterState>(
         buildWhen: (p, c) => p.character != c.character,
         builder: (context, state) {
           return switch (state.character) {
             AsyncIdle() ||
             AsyncLoading() => const CharacterDetailsViewSkeleton(),
-            AsyncFailure(:final message) => Center(child: Text(message)),
+            AsyncFailure(:final message) => ErrorWithBackButton(
+              child: ErrorRetry(
+                message: message,
+                onRetry: () =>
+                    context.read<CharacterCubit>().loadCharacter(widget.id),
+              ),
+            ),
             AsyncData(:final value) => _buildContent(context, value),
           };
         },
@@ -117,30 +125,13 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
         SliverAppBar(
           expandedHeight: 500,
           pinned: true,
-          backgroundColor: Colors.black,
+          backgroundColor: background,
 
           leading: const BackButton(
             style: ButtonStyle(
               backgroundColor: WidgetStatePropertyAll(Colors.black38),
             ),
           ),
-
-          actions: [
-            IconButton(
-              style: const ButtonStyle(
-                backgroundColor: WidgetStatePropertyAll(Colors.black38),
-              ),
-              icon: const Icon(Icons.favorite_border),
-              onPressed: () {},
-            ),
-            IconButton(
-              style: const ButtonStyle(
-                backgroundColor: WidgetStatePropertyAll(Colors.black38),
-              ),
-              icon: const Icon(Icons.share),
-              onPressed: () {},
-            ),
-          ],
 
           //* ========== app bar titles and desc
           flexibleSpace: LayoutBuilder(
@@ -167,7 +158,7 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black],
+                        colors: [Colors.transparent, background],
                         stops: [0.4, 1],
                       ),
                     ),
@@ -186,13 +177,15 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                           children: [
                             Text(
                               character.name ?? '',
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(color: Colors.white),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.copyWith(color: white),
                             ),
                             Text(
                               character.name_kanji ?? '',
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(color: Colors.white),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleSmall?.copyWith(color: white),
                             ),
                             Text(
                               widget.role,
@@ -228,10 +221,8 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
         //* ====== refresh
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
-          onRefresh: () async {
-            //get character details full
-            context.read<CharacterCubit>().loadCharacter(widget.id);
-          },
+          onRefresh: () =>
+              context.read<CharacterCubit>().loadCharacter(widget.id),
         ),
 
         //* ========== main body
@@ -367,7 +358,12 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
             switch (state.selectedVoiceActor) {
               AsyncIdle() => const SizedBox.shrink(),
               AsyncLoading() => const AboutVoiceActorSkeleton(),
-              AsyncFailure(:final message) => Center(child: Text(message)),
+              AsyncFailure(:final message) => ErrorRetry(
+                message: message,
+                onRetry: () => context.read<CharacterCubit>().selectVoiceActor(
+                  state.selectedVoiceIndex,
+                ),
+              ),
               AsyncData(:final value) => _AboutVoiceActor(value),
             },
           ],
@@ -393,11 +389,13 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
               children: [
                 const Icon(Icons.info_outline, color: primaryGlow),
                 const SizedBox(width: 8),
-                Text(
-                  "About the Voice Actor/Actress",
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: inversePrimary,
-                    fontWeight: FontWeight.w500,
+                Expanded(
+                  child: Text(
+                    "About the Voice Actor/Actress",
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: inversePrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -406,15 +404,16 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Text(
-                  "Birthdate: ${DateTimeFormatter.formatFromIso(peopleModel.birthday ?? "---", "MMM dd, yyyy")}\nFavorites: ${NumberFormat("#,###").format(peopleModel.favorites ?? 0)}",
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: white, height: 1.5),
-                  maxLines: 6,
-                  overflow: TextOverflow.ellipsis,
+                Expanded(
+                  child: Text(
+                    "Birthdate: ${DateTimeFormatter.formatFromIso(peopleModel.birthday ?? "---", "MMM dd, yyyy")}\nFavorites: ${NumberFormat("#,###").format(peopleModel.favorites ?? 0)}",
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: white, height: 1.5),
+                    maxLines: 6,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const Spacer(),
                 TextButton(
                   onPressed: () {
                     //GO to person page

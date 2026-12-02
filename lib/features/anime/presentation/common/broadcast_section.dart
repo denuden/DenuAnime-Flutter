@@ -155,35 +155,40 @@ class BroadcastSection extends StatelessWidget {
               padding: const EdgeInsets.all(16.0),
               child: Row(
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "SOURCE",
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: primaryLight,
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "SOURCE",
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: primaryLight,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
-                      ),
-                      Text(
-                        "${animeDetails.type ?? '---'}/${animeDetails.source ?? '---'}",
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: white,
-                          fontWeight: FontWeight.w500,
+                        Text(
+                          "${animeDetails.type ?? '---'}/${animeDetails.source ?? '---'}",
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: white,
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
-                      ),
-                      Text(
-                        animeDetails.rating ?? '---',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: white,
-                          fontWeight: FontWeight.w400,
+                        Text(
+                          animeDetails.rating ?? '---',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: white,
+                                fontWeight: FontWeight.w400,
+                              ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
                   //*rating
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   _buildRating(context),
                 ],
               ),

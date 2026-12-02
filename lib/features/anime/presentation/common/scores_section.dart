@@ -15,9 +15,9 @@ class ScoresSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: BoxBorder.all(color: Colors.black),
+        border: BoxBorder.all(color: background),
         borderRadius: BorderRadius.circular(8),
-        color: Colors.black,
+        color: background,
       ),
       child: Padding(
         padding: const EdgeInsets.all(2.0),
@@ -31,7 +31,7 @@ class ScoresSection extends StatelessWidget {
                 flex: 1,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.black,
+                    color: background,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -46,19 +46,22 @@ class ScoresSection extends StatelessWidget {
 
                       const SizedBox(height: 8),
 
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.star, color: primary),
-                          const SizedBox(width: 4),
-                          Text(
-                            (animeDetails.score ?? 0.0).toString(),
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleLarge?.copyWith(color: white),
-                          ),
-                        ],
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.star, color: primary),
+                            const SizedBox(width: 4),
+                            Text(
+                              animeDetails.score?.toString() ?? '--',
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.copyWith(color: white),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -93,15 +96,20 @@ class ScoresSection extends StatelessWidget {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  "RANK",
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                  textAlign: TextAlign.center,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    "RANK",
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
 
                                 Text(
-                                  "#${animeDetails.rank ?? '#--'}",
+                                  "#${animeDetails.rank ?? '--'}",
                                   style: Theme.of(context).textTheme.titleSmall
                                       ?.copyWith(color: white),
                                   textAlign: TextAlign.center,
@@ -121,7 +129,7 @@ class ScoresSection extends StatelessWidget {
                         child: Container(
                           decoration: BoxDecoration(
                             color: secondary,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -131,10 +139,15 @@ class ScoresSection extends StatelessWidget {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  "MEMBERS",
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                  textAlign: TextAlign.center,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    "MEMBERS",
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
 
@@ -170,7 +183,7 @@ class ScoresSection extends StatelessWidget {
                         child: Container(
                           decoration: BoxDecoration(
                             color: secondary,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -180,15 +193,22 @@ class ScoresSection extends StatelessWidget {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  "POPULARITY",
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                  textAlign: TextAlign.center,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    "POPULARITY",
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
 
                                 Text(
-                                  "#${NumberFormat.decimalPattern().format(animeDetails.popularity ?? '#--')}",
+                                  animeDetails.popularity != null
+                                      ? "#${NumberFormat.decimalPattern().format(animeDetails.popularity)}"
+                                      : "#--",
                                   style: Theme.of(context).textTheme.titleSmall
                                       ?.copyWith(color: white),
                                   textAlign: TextAlign.center,
@@ -207,7 +227,7 @@ class ScoresSection extends StatelessWidget {
                         child: Container(
                           decoration: BoxDecoration(
                             color: secondary,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -217,16 +237,21 @@ class ScoresSection extends StatelessWidget {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  "FAVORITES",
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                  textAlign: TextAlign.center,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    "FAVORITES",
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
 
                                 Text(
                                   NumberFormat.decimalPattern().format(
-                                    animeDetails.favorites ?? '0',
+                                    animeDetails.favorites ?? 0,
                                   ),
                                   style: Theme.of(context).textTheme.titleSmall
                                       ?.copyWith(color: white),

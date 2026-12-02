@@ -98,21 +98,31 @@ class _RecommendationItemState extends State<RecommendationItem> {
                                 onTap: () {
                                   final url =
                                       widget.recommendationModel.user?.url;
-                                  if (url != null || url?.isNotEmpty == true) {
+                                  if (url != null && url.isNotEmpty) {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute<AppWebView>(
-                                        builder: (_) => AppWebView(url: url!),
+                                        builder: (_) => AppWebView(url: url),
                                       ),
                                     );
                                   }
                                 },
                                 child: Text(
-                                  "Credits to: ${widget.recommendationModel.user?.url ?? '---'}",
+                                  "Credits to: ${widget.recommendationModel.user?.username ?? '---'}",
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: primarySoft,
                                         fontWeight: FontWeight.w300,
+                                        decoration:
+                                            (widget
+                                                        .recommendationModel
+                                                        .user
+                                                        ?.url ??
+                                                    '')
+                                                .isEmpty
+                                            ? null
+                                            : TextDecoration.underline,
+                                        decorationColor: primarySoft,
                                       ),
                                 ),
                               ),
@@ -157,6 +167,6 @@ class _RecommendationItemState extends State<RecommendationItem> {
               ),
             ),
           )
-        : const Text('No entry found for recommendation');
+        : const SizedBox.shrink();
   }
 }

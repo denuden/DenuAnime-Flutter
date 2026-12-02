@@ -159,10 +159,8 @@ class AnimeDetailsViewSkeleton extends StatelessWidget {
                                 children: [
                                   RatingBarIndicator(
                                     rating: animeDetails.score ?? 0.0,
-                                    itemBuilder: (context, index) => const Icon(
-                                      Icons.star,
-                                      color: Colors.amber,
-                                    ),
+                                    itemBuilder: (context, index) =>
+                                        const Icon(Icons.star, color: primary),
                                     itemCount: 10,
                                     itemSize: 28,
                                   ),

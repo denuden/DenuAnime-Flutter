@@ -14,14 +14,14 @@ class HomeSchedulesItemSkeleton extends StatelessWidget {
             child: Row(
               children: [
                 const SizedBox(
-                  height: 120,
-                  width: 100,
+                  height: 215,
+                  width: 140,
                   child: ClipRRect(
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(12),
                       bottomLeft: Radius.circular(12),
                     ),
-                    child: Bone.square(size: 100),
+                    child: Bone.square(size: 140),
                   ),
                 ),
 

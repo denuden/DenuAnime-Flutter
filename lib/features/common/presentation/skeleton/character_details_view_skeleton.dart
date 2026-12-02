@@ -16,30 +16,13 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
           child: SliverAppBar(
             expandedHeight: 350,
             pinned: true,
-            backgroundColor: Colors.black,
+            backgroundColor: background,
 
             leading: const BackButton(
               style: ButtonStyle(
                 backgroundColor: WidgetStatePropertyAll(Colors.black38),
               ),
             ),
-
-            actions: [
-              IconButton(
-                style: const ButtonStyle(
-                  backgroundColor: WidgetStatePropertyAll(Colors.black38),
-                ),
-                icon: const Icon(Icons.favorite_border),
-                onPressed: () {},
-              ),
-              IconButton(
-                style: const ButtonStyle(
-                  backgroundColor: WidgetStatePropertyAll(Colors.black38),
-                ),
-                icon: const Icon(Icons.share),
-                onPressed: () {},
-              ),
-            ],
 
             flexibleSpace: Stack(
               fit: StackFit.expand,
@@ -52,7 +35,7 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, Colors.black],
+                      colors: [Colors.transparent, background],
                       stops: [0.4, 1],
                     ),
                   ),
@@ -70,13 +53,13 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
                         "asdadadsa",
                         style: Theme.of(
                           context,
-                        ).textTheme.titleLarge?.copyWith(color: Colors.white),
+                        ).textTheme.titleLarge?.copyWith(color: white),
                       ),
                       Text(
                         'sample',
                         style: Theme.of(
                           context,
-                        ).textTheme.titleSmall?.copyWith(color: Colors.white),
+                        ).textTheme.titleSmall?.copyWith(color: white),
                       ),
                       Text(
                         'gfagegagag',

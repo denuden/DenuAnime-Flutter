@@ -16,6 +16,7 @@ import 'package:denuanime/features/anime/presentation/common/anime_carousel_item
 import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_state.dart';
 import 'package:denuanime/features/common/presentation/dialog/show_loading_dialog.dart';
+import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/features/common/presentation/skeleton/home_carousel_items_skeleton.dart';
 import 'package:denuanime/features/common/presentation/skeleton/home_genre_items_skeleton.dart';
 import 'package:denuanime/features/common/presentation/skeleton/home_people_items_skeleton.dart';
@@ -173,42 +174,50 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
+  Future<void> _loadPeople() => context.read<PeopleCubit>().searchPeople(
+    const SearchPeopleRequest(order_by: "favorites", limit: "25", sort: "desc"),
+  );
+
+  Future<void> _loadCarousel() => context.read<AnimeCubit>().searchAnime(
+    const SearchAnimeRequest(
+      type: "tv",
+      order_by: "popularity",
+      limit: "10",
+      sort: "asc",
+    ),
+  );
+
+  Future<void> _loadRecommendations() =>
+      context.read<AnimeCubit>().getAllRecommendations(
+        const GetRecommendationsRequest(limit: "2", sfw: "true"),
+      );
+
+  Future<void> _loadRecents() => switch (recentSegmentedButton) {
+    RecentSegmentedButton.recent =>
+      context.read<AnimeCubit>().getLatestSchedules(),
+    RecentSegmentedButton.ongoing =>
+      context.read<AnimeCubit>().getSeasonalAnimeCurrent(),
+    RecentSegmentedButton.upcoming =>
+      context.read<AnimeCubit>().getSeasonalAnimeUpcoming(),
+  };
+
+  // Recents load 3s later to stay under the Jikan rate limit.
+  Future<void> _loadAll() async {
+    final first = Future.wait([
+      _loadPeople(),
+      context.read<AnimeCubit>().getAllGenres(),
+      _loadCarousel(),
+      _loadRecommendations(),
+    ]);
+    await Future<void>.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    await Future.wait([first, _loadRecents()]);
+  }
+
   @override
   void initState() {
     super.initState();
-    //call people list
-    context.read<PeopleCubit>().searchPeople(
-      const SearchPeopleRequest(
-        order_by: "favorites",
-        limit: "25",
-        sort: "desc",
-      ),
-    );
-
-    //call genre list
-    context.read<AnimeCubit>().getAllGenres();
-
-    // call anime list
-    context.read<AnimeCubit>().searchAnime(
-      const SearchAnimeRequest(
-        type: "tv",
-        order_by: "popularity",
-        limit: "10",
-        sort: "asc",
-      ),
-    );
-
-    //call recommendataions
-    context.read<AnimeCubit>().getAllRecommendations(
-      const GetRecommendationsRequest(limit: "2", sfw: "true"),
-    );
-
-    //call episodes schedules
-    Future.delayed(const Duration(seconds: 3), () {
-      if (!mounted) return;
-
-      context.read<AnimeCubit>().getLatestSchedules();
-    });
+    _loadAll();
   }
 
   @override
@@ -232,160 +241,132 @@ class _HomeViewState extends State<HomeView> {
     );
 
     //*============ changing of content for drawer
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      child: switch (_selectedMenuIndex) {
-        1 => AnimeFavoritesView(
-          key: const ValueKey('favorites'),
-          drawer: drawer,
-        ),
-        // 2 => RecentsView(key: const ValueKey('recents'), drawer: drawer),
-        _ => Scaffold(
-          //* ================= appbar
-          appBar: AppBar(
-            title: const Text("Home"),
-            actions: [
-              IconButton(
-                onPressed: () {
-                  _onNavigateToSearchAnime();
-                },
-                icon: const Icon(Icons.search),
-              ),
-              IconButton(
-                onPressed: () {
-                  _onNavigateToExplore();
-                },
-                icon: const Icon(Icons.explore),
-              ),
-            ],
+    return PopScope(
+      // back from another drawer page returns to Home instead of closing the app
+      canPop: _selectedMenuIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _selectedMenuIndex = 0);
+      },
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: switch (_selectedMenuIndex) {
+          1 => AnimeFavoritesView(
+            key: const ValueKey('favorites'),
+            drawer: drawer,
           ),
-          //* =============== drawer
-          drawer: drawer,
-
-          //* ============== body
-          body: BlocListener<AuthCubit, AuthState>(
-            listenWhen: (previous, current) =>
-                previous.submission != current.submission,
-            listener: (context, state) {
-              if (state.submission is AsyncLoading) {
-                _loadingRoute = showLoadingDialog(
-                  context,
-                  message: 'Signing out...',
-                );
-              } else {
-                final route = _loadingRoute;
-                if (route != null) {
-                  hideLoadingDialog(route);
-                  _loadingRoute = null;
-                }
-              }
-            },
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
-              slivers: [
-                //*--------------- Refresher
-                CupertinoSliverRefreshControl(
-                  refreshTriggerPullDistance: 180,
-
-                  onRefresh: () async {
-                    //call people list
-                    context.read<PeopleCubit>().searchPeople(
-                      const SearchPeopleRequest(
-                        order_by: "favorites",
-                        limit: "25",
-                        sort: "desc",
-                      ),
-                    );
-
-                    //call genre list
-                    context.read<AnimeCubit>().getAllGenres();
-
-                    // call anime list
-                    context.read<AnimeCubit>().searchAnime(
-                      const SearchAnimeRequest(
-                        type: "tv",
-                        order_by: "popularity",
-                        limit: "10",
-                        sort: "asc",
-                      ),
-                    );
-
-                    //call recommendataions
-                    context.read<AnimeCubit>().getAllRecommendations(
-                      const GetRecommendationsRequest(limit: "2", sfw: "true"),
-                    );
-
-                    //call episodes schedules
-                    Future.delayed(const Duration(seconds: 3), () {
-                      if (!context.mounted) return;
-
-                      switch (recentSegmentedButton) {
-                        case RecentSegmentedButton.recent:
-                          context.read<AnimeCubit>().getLatestSchedules();
-                          break;
-                        case RecentSegmentedButton.ongoing:
-                          context.read<AnimeCubit>().getSeasonalAnimeCurrent();
-                          break;
-                        case RecentSegmentedButton.upcoming:
-                          context.read<AnimeCubit>().getSeasonalAnimeUpcoming();
-                          break;
-                      }
-                    });
+          // 2 => RecentsView(key: const ValueKey('recents'), drawer: drawer),
+          _ => Scaffold(
+            //* ================= appbar
+            appBar: AppBar(
+              title: const Text("Home"),
+              actions: [
+                IconButton(
+                  tooltip: 'Search',
+                  onPressed: () {
+                    _onNavigateToSearchAnime();
                   },
+                  icon: const Icon(Icons.search),
                 ),
-                //*-------------- People List
-                SliverToBoxAdapter(child: _TopPeopleSection(context)),
-                //* ---------------------- Filter
-                SliverToBoxAdapter(child: _FilterSection(context)),
-
-                //* ----------------- Carousel
-                SliverToBoxAdapter(child: _CarouselSection(context)),
-
-                //* -------------- Recommendation
-                SliverToBoxAdapter(child: _RecommendationSection(context)),
-
-                //* -------------------- Recents
-                SliverToBoxAdapter(child: _RecentHeaderSection(context)),
-                SliverPadding(
-                  padding: const EdgeInsetsGeometry.symmetric(horizontal: 8),
-                  sliver: BlocBuilder<AnimeCubit, AnimeState>(
-                    buildWhen: (p, c) => p.recents != c.recents,
-                    builder: (context, state) {
-                      return switch (state.recents) {
-                        AsyncIdle() ||
-                        AsyncLoading() => const SliverToBoxAdapter(
-                          child: HomeSchedulesItemSkeleton(),
-                        ),
-
-                        AsyncFailure(:final message) => SliverToBoxAdapter(
-                          child: Center(child: Text(message)),
-                        ),
-                        AsyncData(:final value) => SliverList.builder(
-                          itemCount: value.length,
-                          itemBuilder: (context, index) =>
-                              AnimeHorizontalCardItem(
-                                onClickItem: () => _onNavigateToAnimeDetails(
-                                  value[index].mal_id ?? -1,
-                                ),
-                                model: RecentEpisodesModel(
-                                  entry: value[index],
-                                  episodes: const [],
-                                  region_locked: true,
-                                ),
-                              ),
-                        ),
-                      };
-                    },
-                  ),
+                IconButton(
+                  tooltip: 'Explore',
+                  onPressed: () {
+                    _onNavigateToExplore();
+                  },
+                  icon: const Icon(Icons.explore),
                 ),
-                //*===== END COLUMN
               ],
             ),
+            //* =============== drawer
+            drawer: drawer,
+
+            //* ============== body
+            body: BlocListener<AuthCubit, AuthState>(
+              listenWhen: (previous, current) =>
+                  previous.submission != current.submission,
+              listener: (context, state) {
+                if (state.submission is AsyncLoading) {
+                  _loadingRoute = showLoadingDialog(
+                    context,
+                    message: 'Signing out...',
+                  );
+                } else {
+                  final route = _loadingRoute;
+                  if (route != null) {
+                    hideLoadingDialog(route);
+                    _loadingRoute = null;
+                  }
+                }
+              },
+              child: CustomScrollView(
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                slivers: [
+                  //*--------------- Refresher
+                  CupertinoSliverRefreshControl(
+                    refreshTriggerPullDistance: 180,
+
+                    onRefresh: _loadAll,
+                  ),
+                  //*-------------- People List
+                  SliverToBoxAdapter(child: _TopPeopleSection(context)),
+                  //* ---------------------- Filter
+                  SliverToBoxAdapter(child: _FilterSection(context)),
+
+                  //* ----------------- Carousel
+                  SliverToBoxAdapter(child: _CarouselSection(context)),
+
+                  //* -------------- Recommendation
+                  SliverToBoxAdapter(child: _RecommendationSection(context)),
+
+                  //* -------------------- Recents
+                  SliverToBoxAdapter(child: _RecentHeaderSection(context)),
+                  SliverPadding(
+                    padding: const EdgeInsetsGeometry.symmetric(horizontal: 8),
+                    sliver: BlocBuilder<AnimeCubit, AnimeState>(
+                      buildWhen: (p, c) => p.recents != c.recents,
+                      builder: (context, state) {
+                        return switch (state.recents) {
+                          AsyncIdle() ||
+                          AsyncLoading() => const SliverToBoxAdapter(
+                            child: HomeSchedulesItemSkeleton(),
+                          ),
+
+                          AsyncFailure(:final message) => SliverToBoxAdapter(
+                            child: ErrorRetry(
+                              message: message,
+                              onRetry: _loadRecents,
+                            ),
+                          ),
+                          AsyncData(:final value) when value.isEmpty =>
+                            const SliverToBoxAdapter(
+                              child: EmptyMessage(message: "Nothing here yet"),
+                            ),
+                          AsyncData(:final value) => SliverList.builder(
+                            itemCount: value.length,
+                            itemBuilder: (context, index) =>
+                                AnimeHorizontalCardItem(
+                                  onClickItem: () => _onNavigateToAnimeDetails(
+                                    value[index].mal_id ?? -1,
+                                  ),
+                                  model: RecentEpisodesModel(
+                                    entry: value[index],
+                                    episodes: const [],
+                                    region_locked: true,
+                                  ),
+                                ),
+                          ),
+                        };
+                      },
+                    ),
+                  ),
+                  //*===== END COLUMN
+                ],
+              ),
+            ),
           ),
-        ),
-      },
+        },
+      ),
     );
   }
 
@@ -426,17 +407,23 @@ class _HomeViewState extends State<HomeView> {
         BlocBuilder<PeopleCubit, PeopleState>(
           buildWhen: (p, c) => p.people != c.people,
           builder: (context, state) {
+            // 80px avatar plus two lines of text that grow with font size.
+            final stripHeight = 84 + MediaQuery.textScalerOf(context).scale(36);
             return switch (state.people) {
-              AsyncIdle() || AsyncLoading() => const SizedBox(
-                height: 120,
-                child: HomePeopleItemsSkeleton(isLoading: true),
+              AsyncIdle() || AsyncLoading() => SizedBox(
+                height: stripHeight,
+                child: const HomePeopleItemsSkeleton(isLoading: true),
               ),
-              AsyncFailure(:final message) => SizedBox(
-                height: 120,
-                child: Center(child: Text(message)),
+              AsyncFailure(:final message) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: ErrorRetry(
+                  message: message,
+                  onRetry: _loadPeople,
+                  compact: true,
+                ),
               ),
               AsyncData(:final value) => SizedBox(
-                height: 120,
+                height: stripHeight,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: value.length,
@@ -514,9 +501,11 @@ class _HomeViewState extends State<HomeView> {
                   return switch (state.genres) {
                     AsyncIdle() || AsyncLoading() =>
                       const HomeGenreItemsSkeleton(isLoading: true),
-                    AsyncFailure(:final message) => Text(
-                      message,
-                    ), // : means match by property name
+                    AsyncFailure(:final message) => ErrorRetry(
+                      message: message,
+                      onRetry: context.read<AnimeCubit>().getAllGenres,
+                      compact: true,
+                    ),
                     AsyncData(:final value) => SizedBox(
                       height: 40,
                       child: ListView.builder(
@@ -558,8 +547,8 @@ class _HomeViewState extends State<HomeView> {
         const SizedBox(height: 8),
         Container(
           width: double.infinity,
-          height: 600,
-          decoration: const BoxDecoration(color: Colors.black),
+          height: (MediaQuery.sizeOf(context).height * 0.65).clamp(420, 600),
+          color: background,
 
           child: BlocBuilder<AnimeCubit, AnimeState>(
             buildWhen: (p, c) => p.animes != c.animes,
@@ -567,35 +556,17 @@ class _HomeViewState extends State<HomeView> {
               return switch (state.animes) {
                 AsyncIdle() || AsyncLoading() =>
                   const HomeCarouselItemsSkeleton(isLoading: true),
-                AsyncFailure(:final message) => Center(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: secondary,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(50),
-                      child: Text(message),
-                    ),
-                  ),
+                AsyncFailure(:final message) => ErrorRetry(
+                  message: message,
+                  onRetry: _searchAnime,
                 ),
 
-                AsyncData(:final value) when value.isEmpty => Center(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: secondary,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(50),
-                      child: Text("No animes found"),
-                    ),
-                  ),
-                ),
+                AsyncData(:final value) when value.isEmpty =>
+                  const EmptyMessage(message: "No animes found"),
                 AsyncData(:final value) => CarouselView.weighted(
                   controller: _carouselController,
                   enableSplash: false,
-                  backgroundColor: Colors.red,
+                  backgroundColor: background,
                   itemSnapping: true,
                   flexWeights: const [6, 1],
                   shape: const RoundedRectangleBorder(),
@@ -676,7 +647,10 @@ class _HomeViewState extends State<HomeView> {
               AsyncIdle() || AsyncLoading() =>
                 const HomeRecommendationItemsSkeleton(isLoading: true),
 
-              AsyncFailure(:final message) => Center(child: Text(message)),
+              AsyncFailure(:final message) => ErrorRetry(
+                message: message,
+                onRetry: _loadRecommendations,
+              ),
 
               AsyncData(:final value) => Column(
                 children: List.generate(
@@ -727,15 +701,15 @@ class _HomeViewState extends State<HomeView> {
                 segments: const <ButtonSegment<RecentSegmentedButton>>[
                   ButtonSegment<RecentSegmentedButton>(
                     value: RecentSegmentedButton.recent,
-                    label: Text("Recent Episodes"),
+                    label: Text("Recent"),
                   ),
                   ButtonSegment<RecentSegmentedButton>(
                     value: RecentSegmentedButton.ongoing,
-                    label: Text("Ongoing Seasons"),
+                    label: Text("Ongoing"),
                   ),
                   ButtonSegment<RecentSegmentedButton>(
                     value: RecentSegmentedButton.upcoming,
-                    label: Text("Upcoming Seasons"),
+                    label: Text("Upcoming"),
                   ),
                 ],
                 selected: {recentSegmentedButton},
@@ -746,22 +720,7 @@ class _HomeViewState extends State<HomeView> {
                         if (next == recentSegmentedButton) return;
 
                         setState(() => recentSegmentedButton = next);
-
-                        switch (recentSegmentedButton) {
-                          case RecentSegmentedButton.recent:
-                            context.read<AnimeCubit>().getLatestSchedules();
-                            break;
-                          case RecentSegmentedButton.ongoing:
-                            context
-                                .read<AnimeCubit>()
-                                .getSeasonalAnimeCurrent();
-                            break;
-                          case RecentSegmentedButton.upcoming:
-                            context
-                                .read<AnimeCubit>()
-                                .getSeasonalAnimeUpcoming();
-                            break;
-                        }
+                        _loadRecents();
                       },
               );
             },

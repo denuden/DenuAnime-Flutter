@@ -60,9 +60,9 @@ class ExternalInfoSection extends StatelessWidget {
                 direction: Axis.horizontal,
                 children: List.generate(data.studios?.length ?? 0, (index) {
                   return ActionChip(
-                    onPressed: () {
-                      onTap(data.studios![index].url ?? '--');
-                    },
+                    onPressed: (data.studios![index].url ?? '').isEmpty
+                        ? null
+                        : () => onTap(data.studios![index].url!),
                     label: Text(data.studios![index].name ?? "---"),
                     color: const WidgetStatePropertyAll(tertiary),
                     shape: RoundedRectangleBorder(
@@ -107,9 +107,9 @@ class ExternalInfoSection extends StatelessWidget {
                 children: data.producers?.isNotEmpty == true
                     ? List.generate(data.producers?.length ?? 0, (index) {
                         return ActionChip(
-                          onPressed: () {
-                            onTap(data.producers![index].url ?? '--');
-                          },
+                          onPressed: (data.producers![index].url ?? '').isEmpty
+                              ? null
+                              : () => onTap(data.producers![index].url!),
                           label: Text(data.producers![index].name ?? "---"),
                           color: const WidgetStatePropertyAll(tertiary),
                           shape: RoundedRectangleBorder(
@@ -155,9 +155,9 @@ class ExternalInfoSection extends StatelessWidget {
                 children: data.licensors?.isNotEmpty == true
                     ? List.generate(data.licensors?.length ?? 0, (index) {
                         return ActionChip(
-                          onPressed: () {
-                            onTap(data.licensors![index].url ?? '--');
-                          },
+                          onPressed: (data.licensors![index].url ?? '').isEmpty
+                              ? null
+                              : () => onTap(data.licensors![index].url!),
                           label: Text(data.licensors![index].name ?? "---"),
                           color: const WidgetStatePropertyAll(tertiary),
                           shape: RoundedRectangleBorder(
@@ -204,9 +204,9 @@ class ExternalInfoSection extends StatelessWidget {
                 children: data.streaming?.isNotEmpty == true
                     ? List.generate(data.streaming?.length ?? 0, (index) {
                         return ActionChip(
-                          onPressed: () {
-                            onTap(data.streaming![index].url ?? '--');
-                          },
+                          onPressed: (data.streaming![index].url ?? '').isEmpty
+                              ? null
+                              : () => onTap(data.streaming![index].url!),
                           label: Text(data.streaming![index].name ?? "---"),
                           color: const WidgetStatePropertyAll(tertiary),
                           shape: RoundedRectangleBorder(
@@ -253,9 +253,9 @@ class ExternalInfoSection extends StatelessWidget {
                 children: data.external?.isNotEmpty == true
                     ? List.generate(data.external?.length ?? 0, (index) {
                         return ActionChip(
-                          onPressed: () {
-                            onTap(data.external![index].url ?? '--');
-                          },
+                          onPressed: (data.external![index].url ?? '').isEmpty
+                              ? null
+                              : () => onTap(data.external![index].url!),
                           label: Text(data.external![index].name ?? "---"),
                           color: const WidgetStatePropertyAll(tertiary),
                           shape: RoundedRectangleBorder(

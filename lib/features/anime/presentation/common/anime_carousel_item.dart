@@ -26,19 +26,18 @@ class AnimeCarouselItem extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final showDetails = shouldShowDetails && constraints.maxWidth >= 200;
-        return SizedBox(
-          height: 500,
+        return SizedBox.expand(
           child: Stack(
             children: [
               //* picture
               CustomImageNetwork(
                 animeDetails.images?.jpg?.large_image_url ?? '',
-                height: 600,
+                height: double.infinity,
               ),
 
               //* gradient
               Container(
-                height: 600,
+                height: double.infinity,
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -65,9 +64,10 @@ class AnimeCarouselItem extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white,
+                                color: white,
                               ),
                           maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -156,7 +156,7 @@ class AnimeCarouselItem extends StatelessWidget {
                           runSpacing: -8,
                           children: List.generate(
                             animeDetails.genres?.length ?? 0,
-                            (index) => FilterChip(
+                            (index) => Chip(
                               backgroundColor: primaryDark,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadiusGeometry.circular(8),
@@ -170,7 +170,6 @@ class AnimeCarouselItem extends StatelessWidget {
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: white, fontSize: 10),
                               ),
-                              onSelected: (value) {},
                             ),
                           ),
                         ),

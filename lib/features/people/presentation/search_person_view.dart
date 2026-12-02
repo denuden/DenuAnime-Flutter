@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/features/common/presentation/skeleton/search_people_card_items_skeleton.dart';
 import 'package:denuanime/features/people/data/request/search_people_request.dart';
 import 'package:denuanime/features/people/domain/cubits/people_cubit.dart';
@@ -24,20 +25,24 @@ class _SearchPersonViewState extends State<SearchPersonView> {
 
   Timer? _searchTimer;
   final List<String> _previousSearches = [];
+  // what is on screen now, so pull-to-refresh repeats the latest search
+  SearchPeopleRequest _lastRequest = const SearchPeopleRequest(
+    order_by: "favorites",
+    sort: "desc",
+  );
 
   //?========= functions
   void _searchPeople(String query) {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return;
 
-    context.read<PeopleCubit>().searchPeople(
-      SearchPeopleRequest(
-        q: trimmed,
-        order_by: "favorites",
-        sort: "desc",
-        limit: "50",
-      ),
+    _lastRequest = SearchPeopleRequest(
+      q: trimmed,
+      order_by: "favorites",
+      sort: "desc",
+      limit: "50",
     );
+    context.read<PeopleCubit>().searchPeople(_lastRequest);
 
     setState(() {
       _previousSearches.remove(trimmed);
@@ -91,6 +96,7 @@ class _SearchPersonViewState extends State<SearchPersonView> {
             keyboardType: TextInputType.text,
             builder: (context, controller) {
               return IconButton(
+                tooltip: 'Search',
                 icon: const Icon(Icons.search),
                 onPressed: () {
                   controller.openView();
@@ -98,6 +104,7 @@ class _SearchPersonViewState extends State<SearchPersonView> {
               );
             },
             viewLeading: IconButton(
+              tooltip: 'Close',
               onPressed: () {
                 searchController.clear();
                 searchController.closeView(searchController.text);
@@ -106,6 +113,7 @@ class _SearchPersonViewState extends State<SearchPersonView> {
             ),
             viewTrailing: [
               IconButton(
+                tooltip: 'Search',
                 onPressed: () {
                   _searchPeople(searchController.text);
                   searchController.closeView(searchController.text);
@@ -141,7 +149,11 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         builder: (context, state) {
           return switch (state.people) {
             AsyncIdle() || AsyncLoading() => _buildSkeleton(),
-            AsyncFailure(:final message) => Center(child: Text(message)),
+            AsyncFailure(:final message) => ErrorRetry(
+              message: message,
+              onRetry: () =>
+                  context.read<PeopleCubit>().searchPeople(_lastRequest),
+            ),
             AsyncData(:final value) => _buildResults(value),
           };
         },
@@ -150,16 +162,16 @@ class _SearchPersonViewState extends State<SearchPersonView> {
   }
 
   Widget _buildSkeleton() {
-    return Column(
-      children: List.generate(5, (index) {
-        return const SearchPeopleCardItemsSkeleton();
-      }),
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 5,
+      itemBuilder: (context, index) => const SearchPeopleCardItemsSkeleton(),
     );
   }
 
   Widget _buildResults(List<PeopleModel> people) {
     if (people.isEmpty) {
-      return const Center(child: Text("No person found"));
+      return const EmptyMessage(message: "No person found");
     }
 
     return CustomScrollView(
@@ -170,11 +182,8 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
 
-          onRefresh: () async {
-            if (_previousSearches.isNotEmpty) {
-              _searchPeople(_previousSearches.last);
-            }
-          },
+          onRefresh: () =>
+              context.read<PeopleCubit>().searchPeople(_lastRequest),
         ),
         SliverList.builder(
           itemCount: people.length,

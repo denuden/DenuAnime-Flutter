@@ -44,11 +44,12 @@ class PersonItemView extends StatelessWidget {
         ),
 
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.favorite_outline, size: 16),
             const SizedBox(width: 4),
             Text(
-              NumberFormat.decimalPattern().format(people.favorites),
+              NumberFormat.decimalPattern().format(people.favorites ?? 0),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

@@ -24,6 +24,7 @@ class FavoriteButton extends StatelessWidget {
     );
 
     return IconButton.filledTonal(
+      tooltip: 'Favorite',
       style: ButtonStyle(
         backgroundColor: WidgetStatePropertyAll(
           secondary.withValues(alpha: 0.5),
@@ -43,7 +44,7 @@ class FavoriteButton extends StatelessWidget {
             )
           : Icon(
               isFav ? Icons.favorite : Icons.favorite_border_outlined,
-              color: isFav ? Colors.red : white,
+              color: isFav ? error : white,
             ),
     );
   }
