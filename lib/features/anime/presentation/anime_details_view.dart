@@ -235,6 +235,14 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           ),
                         ),
                       ),
+                      // darkens the bar as it collapses so the status bar and title stay readable
+                      IgnorePointer(
+                        child: ColoredBox(
+                          color: Colors.black.withValues(
+                            alpha: 0.5 * (1 - opacity),
+                          ),
+                        ),
+                      ),
 
                       //* anime name expanded
                       if (isExpanded)

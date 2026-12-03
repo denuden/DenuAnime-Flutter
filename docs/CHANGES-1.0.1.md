@@ -9,7 +9,7 @@
 | Empty search result returns an empty list instead of throwing, so Explore shows its empty state | `anime_repo_impl.dart` `searchAnime` |
 | Anime details: collapsed title stops before the poster + favorite buttons (`right: 104`) | `anime_details_view.dart` |
 | Anime details: synopsis gets 8px side padding; "Characters" header indented to match | `anime_details_view.dart` |
-| Anime + character details: dark top on the header gradient so status-bar and app-bar icons stay readable on bright art | `anime_details_view.dart`, `anime_character_details_view.dart` |
+| Anime + character details: dark top on the header gradient so status-bar and app-bar icons stay readable on bright art, plus a black overlay that fades in as the header collapses | `anime_details_view.dart`, `anime_character_details_view.dart` |
 | Character details: empty nicknames show "---" instead of nothing | `anime_character_details_view.dart` |
 | Filter sheet: Cancel / Apply pinned at the bottom (filters scroll above them) | `filter_anime_bottom_sheet.dart` |
 | Filter sheet: Quick Filters chips wrap instead of scrolling sideways (no more cut-off "Exclude Unapproved") | `filter_anime_bottom_sheet.dart` |
