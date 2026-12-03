@@ -57,7 +57,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCvfC-RgWhl10IBMpXvzsDL5zo3-rqbCfs',
-    appId: '1:721223882849:android:02611c9d1124cc1f523220',
+    appId: '1:721223882849:android:88007d7e3893f475523220',
     messagingSenderId: '721223882849',
     projectId: 'denu-anime',
     storageBucket: 'denu-anime.firebasestorage.app',
