@@ -224,8 +224,14 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, background],
-                            stops: [0.4, 1],
+                            // dark top keeps the status bar and app bar icons readable on bright art
+                            colors: [
+                              Colors.black54,
+                              Colors.transparent,
+                              Colors.transparent,
+                              background,
+                            ],
+                            stops: [0, 0.25, 0.4, 1],
                           ),
                         ),
                       ),
@@ -272,7 +278,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                       if (!isExpanded)
                         Positioned(
                           left: 56,
-                          right: 56,
+                          right: 104, // clear of the poster + favorite buttons
                           bottom: 12,
                           child: Align(
                             alignment: Alignment.centerLeft,
@@ -328,8 +334,13 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                       ),
 
                       //* Description
-                      SypnosisSection(
-                        synopsis: animeDetails.synopsis ?? 'Nondescript',
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                        ),
+                        child: SypnosisSection(
+                          synopsis: animeDetails.synopsis ?? 'Nondescript',
+                        ),
                       ),
 
                       //* other info
@@ -353,22 +364,25 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
 
                   //* anime characters
                   const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Text(
-                        "Characters",
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyLarge?.copyWith(color: white),
-                      ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: () {
-                          //TODO
-                        },
-                        child: const Text("See all"),
-                      ),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    child: Row(
+                      children: [
+                        Text(
+                          "Characters",
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyLarge?.copyWith(color: white),
+                        ),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () {
+                            //TODO
+                          },
+                          child: const Text("See all"),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

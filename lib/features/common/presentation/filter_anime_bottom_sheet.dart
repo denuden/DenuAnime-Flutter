@@ -139,7 +139,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   //* ============= build request
   SearchAnimeRequest buildSearchRequest() {
     final bool scoreChanged =
-        _scoreRangeValues.start > 0 || _scoreRangeValues.end < 10;
+        _scoreRangeValues.start > 0 || _scoreRangeValues.end < 9.9;
 
     return SearchAnimeRequest(
       q: _searchController.text.trim().isEmpty
@@ -314,666 +314,710 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
             child: SafeArea(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                controller: scrollController,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    //* ==== Header
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      controller: scrollController,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Filters',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 4),
+                          //* ==== Header
+                          Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Row(
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Filters',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                    const SizedBox(height: 4),
 
-                              const Text('Refine your anime search'),
-                            ],
-                          ),
-                          const Spacer(),
-
-                          TextButton.icon(
-                            onPressed: () {
-                              resetValues();
-                              final request = buildSearchRequest();
-                              Navigator.pop(context, request);
-                            },
-                            label: const Text("Reset"),
-
-                            icon: const Icon(Icons.restart_alt, size: 30),
-                            iconAlignment: IconAlignment.start,
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    //*  ======== filters
-                    //? quick filters
-                    _ContainerWithHeader(
-                      context,
-                      Icons.safety_check,
-                      "Quick Filters",
-                      SizedBox(
-                        width: double.infinity,
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              // Safe for work
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: BoxBorder.all(
-                                    color: textHint,
-                                    width: 1.5,
-                                  ),
-                                  color: _sfw ? primaryDark : null,
+                                    const Text('Refine your anime search'),
+                                  ],
                                 ),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () {
-                                    setState(() {
-                                      _sfw = !_sfw;
-                                      if (_sfw) {
-                                        _sfwStrict = false;
-                                        _excludeUnapproved = false;
-                                      }
-                                    });
+                                const Spacer(),
+
+                                TextButton.icon(
+                                  onPressed: () {
+                                    resetValues();
+                                    final request = buildSearchRequest();
+                                    Navigator.pop(context, request);
                                   },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
-                                      horizontal: 12,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Icon(
-                                          Icons.check,
-                                          color: _sfw ? inversePrimary : null,
-                                        ),
-                                        Text(
-                                          "Safe for Work",
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color: _sfw
-                                                    ? inversePrimary
-                                                    : null,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              // sfw strict
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: BoxBorder.all(
-                                    color: textHint,
-                                    width: 1.5,
-                                  ),
-                                  color: _sfwStrict ? primaryDark : null,
-                                ),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () {
-                                    setState(() {
-                                      _sfwStrict = !_sfwStrict;
-                                      if (_sfwStrict) {
-                                        _sfw = false;
-                                        _excludeUnapproved = false;
-                                      }
-                                    });
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
-                                      horizontal: 12,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Icon(
-                                          Icons.stop,
-                                          color: _sfwStrict
-                                              ? inversePrimary
-                                              : null,
-                                        ),
-                                        Text(
-                                          "SFW Strict",
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color: _sfwStrict
-                                                    ? inversePrimary
-                                                    : null,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
+                                  label: const Text("Reset"),
 
-                              // unapproved
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: BoxBorder.all(
-                                    color: textHint,
-                                    width: 1.5,
-                                  ),
-                                  color: _excludeUnapproved
-                                      ? primaryDark
-                                      : null,
+                                  icon: const Icon(Icons.restart_alt, size: 30),
+                                  iconAlignment: IconAlignment.start,
                                 ),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () {
-                                    setState(() {
-                                      _excludeUnapproved = !_excludeUnapproved;
-                                      if (_excludeUnapproved) {
-                                        _sfwStrict = false;
-                                        _sfw = false;
-                                      }
-                                    });
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
-                                      horizontal: 12,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Icon(
-                                          Icons.not_interested_rounded,
-                                          color: _excludeUnapproved
-                                              ? inversePrimary
-                                              : null,
-                                        ),
-                                        Text(
-                                          "Exclude Unapproved",
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color: _excludeUnapproved
-                                                    ? inversePrimary
-                                                    : null,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    //? title search
-                    _ContainerWithHeader(
-                      context,
-                      Icons.title_outlined,
-                      "Search by Title",
-                      TextField(
-                        controller: _searchController,
-                        autocorrect: false,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          constraints: const BoxConstraints(minHeight: 46),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                          ),
-                          fillColor: background,
-                          hint: const Text("Enter anime title..."),
-                          suffixIcon: const Icon(Icons.search),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(
-                              color: textHint,
-                              width: 1,
+                              ],
                             ),
                           ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(
-                              color: textHint,
-                              width: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
 
-                    //? ==== type and status
-                    Row(
-                      children: [
-                        //? Type
-                        Expanded(
-                          child: _ContainerWithHeader(
+                          //*  ======== filters
+                          //? quick filters
+                          _ContainerWithHeader(
                             context,
-                            Icons.tv,
-                            "Type",
-                            _DropdownFilter(context, _type, typeEntries, (
-                              value,
-                            ) {
-                              setState(() {
-                                _type = value;
-                              });
-                            }),
-                          ),
-                        ),
-
-                        //? Status
-                        Expanded(
-                          child: _ContainerWithHeader(
-                            context,
-                            Icons.stacked_line_chart,
-                            "Status",
-                            _DropdownFilter(context, _status, statusEntries, (
-                              value,
-                            ) {
-                              setState(() {
-                                _status = value;
-                              });
-                            }),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    //? Rating
-                    _ContainerWithHeader(
-                      context,
-                      Icons.star_outline,
-                      "Rating",
-                      _DropdownFilter(context, _rating, ratingEntries, (value) {
-                        setState(() {
-                          _rating = value;
-                        });
-                      }),
-                    ),
-
-                    //? Score range
-                    _ContainerWithHeader(
-                      context,
-                      Icons.scoreboard,
-                      "Score Range",
-                      RangeSlider(
-                        min: 0,
-                        max: 9.9,
-                        values: _scoreRangeValues,
-                        divisions: 99,
-                        labels: RangeLabels(
-                          _scoreRangeValues.start.toStringAsFixed(1),
-                          _scoreRangeValues.end.toStringAsFixed(1),
-                        ),
-                        onChanged: (RangeValues values) {
-                          setState(() {
-                            _scoreRangeValues = RangeValues(
-                              double.parse(values.start.toStringAsFixed(1)),
-                              double.parse(values.end.toStringAsFixed(1)),
-                            );
-                          });
-                        },
-                      ),
-                    ),
-
-                    //? order by and sort
-                    _ContainerWithHeader(
-                      context,
-                      Icons.info,
-                      "Sorting",
-                      message:
-                          "Choose what to sort by and the order to sort it in.",
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _ContainerWithHeader(
-                              context,
-                              Icons.swap_vert_rounded,
-                              "Order By",
-                              _DropdownFilter(
-                                context,
-                                _orderBy,
-                                orderByEntries,
-                                (value) {
-                                  setState(() {
-                                    _orderBy = value;
-                                  });
-                                },
-                              ),
-                            ),
-                          ),
-
-                          Expanded(
-                            child: _ContainerWithHeader(
-                              context,
-                              Icons.swap_vert_rounded,
-                              "Sort",
-                              _DropdownFilter(context, _sort, sortEntries, (
-                                value,
-                              ) {
-                                setState(() {
-                                  _sort = value;
-                                });
-                              }),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    //? genre
-                    _ContainerWithHeader(
-                      context,
-                      Icons.movie_filter,
-                      "Genres",
-                      Column(
-                        children: [
-                          //* ========= Generes
-                          InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () async {
-                              final result = await _showGenreDialog(
-                                title: 'Genres',
-                                selectedIds: _genres,
-                              );
-
-                              if (result != null && mounted) {
-                                setState(() {
-                                  _genresName = _formatSelectedItems(result);
-                                  _genres = result
-                                      .map((e) => (e.malId ?? 0).toString())
-                                      .join(',');
-                                });
-                              }
-                            },
-                            child: Container(
-                              height: 46,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: textHint),
-                              ),
-                              child: Row(
+                            Icons.safety_check,
+                            "Quick Filters",
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
                                 children: [
-                                  Expanded(
-                                    child: Text(
-                                      _genresName.isEmpty
-                                          ? 'Select genres'
-                                          : _genresName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(color: inversePrimary),
+                                  // Safe for work
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: BoxBorder.all(
+                                        color: textHint,
+                                        width: 1.5,
+                                      ),
+                                      color: _sfw ? primaryDark : null,
+                                    ),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: () {
+                                        setState(() {
+                                          _sfw = !_sfw;
+                                          if (_sfw) {
+                                            _sfwStrict = false;
+                                            _excludeUnapproved = false;
+                                          }
+                                        });
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 4,
+                                          horizontal: 12,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Icon(
+                                              Icons.check,
+                                              color: _sfw
+                                                  ? inversePrimary
+                                                  : null,
+                                            ),
+                                            Text(
+                                              "Safe for Work",
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    color: _sfw
+                                                        ? inversePrimary
+                                                        : null,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  const Icon(Icons.keyboard_arrow_down_rounded),
+                                  // sfw strict
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: BoxBorder.all(
+                                        color: textHint,
+                                        width: 1.5,
+                                      ),
+                                      color: _sfwStrict ? primaryDark : null,
+                                    ),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: () {
+                                        setState(() {
+                                          _sfwStrict = !_sfwStrict;
+                                          if (_sfwStrict) {
+                                            _sfw = false;
+                                            _excludeUnapproved = false;
+                                          }
+                                        });
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 4,
+                                          horizontal: 12,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Icon(
+                                              Icons.stop,
+                                              color: _sfwStrict
+                                                  ? inversePrimary
+                                                  : null,
+                                            ),
+                                            Text(
+                                              "SFW Strict",
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    color: _sfwStrict
+                                                        ? inversePrimary
+                                                        : null,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  // unapproved
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: BoxBorder.all(
+                                        color: textHint,
+                                        width: 1.5,
+                                      ),
+                                      color: _excludeUnapproved
+                                          ? primaryDark
+                                          : null,
+                                    ),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: () {
+                                        setState(() {
+                                          _excludeUnapproved =
+                                              !_excludeUnapproved;
+                                          if (_excludeUnapproved) {
+                                            _sfwStrict = false;
+                                            _sfw = false;
+                                          }
+                                        });
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 4,
+                                          horizontal: 12,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Icon(
+                                              Icons.not_interested_rounded,
+                                              color: _excludeUnapproved
+                                                  ? inversePrimary
+                                                  : null,
+                                            ),
+                                            Text(
+                                              "Exclude Unapproved",
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    color: _excludeUnapproved
+                                                        ? inversePrimary
+                                                        : null,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                           ),
 
-                          //*================ excluded genres
-                          const SizedBox(height: 16),
+                          //? title search
+                          _ContainerWithHeader(
+                            context,
+                            Icons.title_outlined,
+                            "Search by Title",
+                            TextField(
+                              controller: _searchController,
+                              autocorrect: false,
+                              textInputAction: TextInputAction.search,
+                              decoration: InputDecoration(
+                                constraints: const BoxConstraints(
+                                  minHeight: 46,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                fillColor: background,
+                                hint: const Text("Enter anime title..."),
+                                suffixIcon: const Icon(Icons.search),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: const BorderSide(
+                                    color: textHint,
+                                    width: 1,
+                                  ),
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: const BorderSide(
+                                    color: textHint,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          //? ==== type and status
                           Row(
                             children: [
-                              const Icon(
-                                Icons.not_interested,
-                                color: primaryDark,
+                              //? Type
+                              Expanded(
+                                child: _ContainerWithHeader(
+                                  context,
+                                  Icons.tv,
+                                  "Type",
+                                  _DropdownFilter(context, _type, typeEntries, (
+                                    value,
+                                  ) {
+                                    setState(() {
+                                      _type = value;
+                                    });
+                                  }),
+                                ),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                "Exclude Genres",
-                                style: Theme.of(context).textTheme.titleSmall,
+
+                              //? Status
+                              Expanded(
+                                child: _ContainerWithHeader(
+                                  context,
+                                  Icons.stacked_line_chart,
+                                  "Status",
+                                  _DropdownFilter(
+                                    context,
+                                    _status,
+                                    statusEntries,
+                                    (value) {
+                                      setState(() {
+                                        _status = value;
+                                      });
+                                    },
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
 
-                          InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () async {
-                              final result = await _showGenreDialog(
-                                title: 'Exclude Genres',
-                                selectedIds: _excludeGenres,
-                              );
+                          //? Rating
+                          _ContainerWithHeader(
+                            context,
+                            Icons.star_outline,
+                            "Rating",
+                            _DropdownFilter(context, _rating, ratingEntries, (
+                              value,
+                            ) {
+                              setState(() {
+                                _rating = value;
+                              });
+                            }),
+                          ),
 
-                              if (result != null && mounted) {
+                          //? Score range
+                          _ContainerWithHeader(
+                            context,
+                            Icons.scoreboard,
+                            "Score Range",
+                            RangeSlider(
+                              min: 0,
+                              max: 9.9,
+                              values: _scoreRangeValues,
+                              divisions: 99,
+                              labels: RangeLabels(
+                                _scoreRangeValues.start.toStringAsFixed(1),
+                                _scoreRangeValues.end.toStringAsFixed(1),
+                              ),
+                              onChanged: (RangeValues values) {
                                 setState(() {
-                                  _excludeGenresName = _formatSelectedItems(
-                                    result,
+                                  _scoreRangeValues = RangeValues(
+                                    double.parse(
+                                      values.start.toStringAsFixed(1),
+                                    ),
+                                    double.parse(values.end.toStringAsFixed(1)),
                                   );
-                                  _excludeGenres = result
-                                      .map((e) => (e.malId ?? 0).toString())
-                                      .join(',');
                                 });
-                              }
-                            },
-                            child: Container(
-                              height: 46,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: textHint),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      _excludeGenresName.isEmpty
-                                          ? 'Select genres to exclude'
-                                          : _excludeGenresName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(color: inversePrimary),
+                              },
+                            ),
+                          ),
+
+                          //? order by and sort
+                          _ContainerWithHeader(
+                            context,
+                            Icons.info,
+                            "Sorting",
+                            message:
+                                "Choose what to sort by and the order to sort it in.",
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: _LabeledDropdown(
+                                    context,
+                                    "Order By",
+                                    _DropdownFilter(
+                                      context,
+                                      _orderBy,
+                                      orderByEntries,
+                                      (value) {
+                                        setState(() {
+                                          _orderBy = value;
+                                        });
+                                      },
                                     ),
                                   ),
-                                  const Icon(Icons.keyboard_arrow_down_rounded),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _LabeledDropdown(
+                                    context,
+                                    "Sort",
+                                    _DropdownFilter(
+                                      context,
+                                      _sort,
+                                      sortEntries,
+                                      (value) {
+                                        setState(() {
+                                          _sort = value;
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+
+                          //? genre
+                          _ContainerWithHeader(
+                            context,
+                            Icons.movie_filter,
+                            "Genres",
+                            Column(
+                              children: [
+                                //* ========= Generes
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(16),
+                                  onTap: () async {
+                                    final result = await _showGenreDialog(
+                                      title: 'Genres',
+                                      selectedIds: _genres,
+                                    );
+
+                                    if (result != null && mounted) {
+                                      setState(() {
+                                        _genresName = _formatSelectedItems(
+                                          result,
+                                        );
+                                        _genres = result
+                                            .map(
+                                              (e) => (e.malId ?? 0).toString(),
+                                            )
+                                            .join(',');
+                                      });
+                                    }
+                                  },
+                                  child: Container(
+                                    height: 46,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(color: textHint),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _genresName.isEmpty
+                                                ? 'Select genres'
+                                                : _genresName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  color: inversePrimary,
+                                                ),
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+
+                                //*================ excluded genres
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.not_interested,
+                                      color: primaryDark,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      "Exclude Genres",
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleSmall,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(16),
+                                  onTap: () async {
+                                    final result = await _showGenreDialog(
+                                      title: 'Exclude Genres',
+                                      selectedIds: _excludeGenres,
+                                    );
+
+                                    if (result != null && mounted) {
+                                      setState(() {
+                                        _excludeGenresName =
+                                            _formatSelectedItems(result);
+                                        _excludeGenres = result
+                                            .map(
+                                              (e) => (e.malId ?? 0).toString(),
+                                            )
+                                            .join(',');
+                                      });
+                                    }
+                                  },
+                                  child: Container(
+                                    height: 46,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(color: textHint),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _excludeGenresName.isEmpty
+                                                ? 'Select genres to exclude'
+                                                : _excludeGenresName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  color: inversePrimary,
+                                                ),
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          //? Producers
+                          _ContainerWithHeader(
+                            context,
+                            Icons.apartment,
+                            "Producers",
+                            _DropdownFilter(
+                              context,
+                              "",
+                              const [
+                                DropdownMenuEntry(
+                                  value: '',
+                                  label: 'Select producers',
+                                ),
+                                DropdownMenuEntry(
+                                  value: 'Airing',
+                                  label: 'Airing',
+                                ),
+                                DropdownMenuEntry(
+                                  value: 'Finished',
+                                  label: 'Finished',
+                                ),
+                              ],
+                              (p0) {
+                                print(p0);
+                              },
+                            ),
+                          ),
+
+                          //? Date
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _ContainerWithHeader(
+                                  context,
+                                  Icons.date_range_outlined,
+                                  "Start Date",
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () async {
+                                      final DateTime? pickedDate =
+                                          await showDatePicker(
+                                            context: context,
+                                            initialDate:
+                                                _selectedStartDate ??
+                                                DateTime.now(),
+                                            firstDate: DateTime(1900),
+                                            lastDate: DateTime.now(),
+                                          );
+
+                                      if (pickedDate != null) {
+                                        setState(() {
+                                          _selectedStartDate = pickedDate;
+                                        });
+                                      }
+                                    },
+                                    child: Container(
+                                      height: 46,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: textHint),
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              _formatDate(_selectedStartDate) ??
+                                                  '---',
+                                            ),
+                                          ),
+                                          const Icon(
+                                            Icons.calendar_month_outlined,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              Expanded(
+                                child: _ContainerWithHeader(
+                                  context,
+                                  Icons.date_range_outlined,
+                                  "End Date",
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () async {
+                                      final DateTime? pickedDate =
+                                          await showDatePicker(
+                                            context: context,
+                                            initialDate:
+                                                _selectedEndDate ??
+                                                DateTime.now(),
+                                            firstDate: DateTime(1900),
+                                            lastDate: DateTime.now(),
+                                          );
+
+                                      if (pickedDate != null) {
+                                        setState(() {
+                                          _selectedEndDate = pickedDate;
+                                        });
+                                      }
+                                    },
+                                    child: Container(
+                                      height: 46,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: textHint),
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              _formatDate(_selectedEndDate) ??
+                                                  '---',
+                                            ),
+                                          ),
+                                          const Icon(
+                                            Icons.calendar_month_outlined,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
                         ],
                       ),
                     ),
+                  ),
 
-                    //? Producers
-                    _ContainerWithHeader(
-                      context,
-                      Icons.apartment,
-                      "Producers",
-                      _DropdownFilter(
-                        context,
-                        "",
-                        const [
-                          DropdownMenuEntry(
-                            value: '',
-                            label: 'Select producers',
-                          ),
-                          DropdownMenuEntry(value: 'Airing', label: 'Airing'),
-                          DropdownMenuEntry(
-                            value: 'Finished',
-                            label: 'Finished',
-                          ),
-                        ],
-                        (p0) {
-                          print(p0);
-                        },
-                      ),
+                  //* ===== buttons
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 8,
                     ),
-
-                    //? Date
-                    Row(
+                    child: Row(
                       children: [
                         Expanded(
-                          child: _ContainerWithHeader(
-                            context,
-                            Icons.date_range_outlined,
-                            "Start Date",
-                            InkWell(
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () async {
-                                final DateTime? pickedDate =
-                                    await showDatePicker(
-                                      context: context,
-                                      initialDate:
-                                          _selectedStartDate ?? DateTime.now(),
-                                      firstDate: DateTime(1900),
-                                      lastDate: DateTime.now(),
-                                    );
-
-                                if (pickedDate != null) {
-                                  setState(() {
-                                    _selectedStartDate = pickedDate;
-                                  });
-                                }
-                              },
-                              child: Container(
-                                height: 46,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: textHint),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        _formatDate(_selectedStartDate) ??
-                                            '---',
-                                      ),
-                                    ),
-                                    const Icon(Icons.calendar_month_outlined),
-                                  ],
-                                ),
-                              ),
-                            ),
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context, null);
+                            },
+                            icon: const Icon(Icons.close, color: primary),
+                            label: const Text('Cancel'),
                           ),
                         ),
-
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: _ContainerWithHeader(
-                            context,
-                            Icons.date_range_outlined,
-                            "End Date",
-                            InkWell(
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () async {
-                                final DateTime? pickedDate =
-                                    await showDatePicker(
-                                      context: context,
-                                      initialDate:
-                                          _selectedEndDate ?? DateTime.now(),
-                                      firstDate: DateTime(1900),
-                                      lastDate: DateTime.now(),
-                                    );
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              final request = buildSearchRequest();
 
-                                if (pickedDate != null) {
-                                  setState(() {
-                                    _selectedEndDate = pickedDate;
-                                  });
-                                }
-                              },
-                              child: Container(
-                                height: 46,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: textHint),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        _formatDate(_selectedEndDate) ?? '---',
-                                      ),
-                                    ),
-                                    const Icon(Icons.calendar_month_outlined),
-                                  ],
-                                ),
-                              ),
-                            ),
+                              Navigator.pop(context, request);
+                            },
+                            icon: const Icon(Icons.filter_alt),
+                            label: const Text('Apply Filters'),
                           ),
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 20),
-
-                    //* ===== buttons
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                Navigator.pop(context, null);
-                              },
-                              icon: const Icon(Icons.close, color: primary),
-                              label: const Text('Cancel'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                final request = buildSearchRequest();
-
-                                Navigator.pop(context, request);
-                              },
-                              icon: const Icon(Icons.filter_alt),
-                              label: const Text('Apply Filters'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1019,6 +1063,18 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
           ],
         ),
       ),
+    );
+  }
+
+  //* small label above a dropdown
+  Widget _LabeledDropdown(BuildContext context, String label, Widget child) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 4),
+        child,
+      ],
     );
   }
 

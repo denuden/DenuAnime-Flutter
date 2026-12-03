@@ -131,6 +131,8 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
               });
             },
           ),
+          // keeps the toggle off the right screen edge
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
 

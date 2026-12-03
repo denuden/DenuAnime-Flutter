@@ -39,15 +39,12 @@ class AnimeRepoImpl implements AnimeRepo {
   ) async {
     final response = await api.searchAnime(request);
 
-    if (response.data?.isNotEmpty == true && response.data != null) {
-      return PaginatedResultModel(
-        items: response.data!,
-        currentPage: response.pagination?.current_page ?? (request.page ?? 1),
-        hasNextPage: response.pagination?.has_next_page ?? false,
-      );
-    } else {
-      throw const HttpException("No animes found.");
-    }
+    // an empty list is a valid result (e.g. filters with no matches), not an error
+    return PaginatedResultModel(
+      items: response.data ?? [],
+      currentPage: response.pagination?.current_page ?? (request.page ?? 1),
+      hasNextPage: response.pagination?.has_next_page ?? false,
+    );
   }
 
   @override

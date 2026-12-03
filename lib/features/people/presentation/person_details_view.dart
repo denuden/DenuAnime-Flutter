@@ -248,6 +248,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                 //* about
                 const SizedBox(height: 12),
                 AnimatedSize(
+                  alignment: Alignment.topLeft,
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                   child: Text(

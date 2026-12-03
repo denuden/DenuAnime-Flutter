@@ -23,6 +23,7 @@ class _SypnosisSectionState extends State<SypnosisSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AnimatedSize(
+          alignment: Alignment.topLeft,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
           child: Text(

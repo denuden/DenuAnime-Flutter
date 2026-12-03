@@ -158,8 +158,14 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, background],
-                        stops: [0.4, 1],
+                        // dark top keeps the status bar and app bar icons readable on bright art
+                        colors: [
+                          Colors.black54,
+                          Colors.transparent,
+                          Colors.transparent,
+                          background,
+                        ],
+                        stops: [0, 0.25, 0.4, 1],
                       ),
                     ),
                   ),
@@ -235,8 +241,11 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                 //* About
                 const Text("About"),
                 const SizedBox(height: 12),
-                Text("Nicknames: ${character.nicknames?.join(", ") ?? '---'}"),
+                Text(
+                  "Nicknames: ${(character.nicknames?.isNotEmpty ?? false) ? character.nicknames!.join(", ") : '---'}",
+                ),
                 AnimatedSize(
+                  alignment: Alignment.topLeft,
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                   child: SpoilerText(

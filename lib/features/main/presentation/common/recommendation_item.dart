@@ -129,6 +129,7 @@ class _RecommendationItemState extends State<RecommendationItem> {
                               const SizedBox(height: 4),
                               //? === long text
                               AnimatedSize(
+                                alignment: Alignment.topLeft,
                                 duration: const Duration(milliseconds: 300),
                                 curve: Curves.easeInOut,
                                 child: Text(
