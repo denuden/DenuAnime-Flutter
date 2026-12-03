@@ -143,6 +143,11 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                 0.0,
                 1.0,
               );
+              // 0 when expanded, 1 when fully collapsed (toolbar + status bar)
+              final collapsedHeight =
+                  kToolbarHeight + MediaQuery.paddingOf(context).top;
+              final collapse = (1 - (currentHeight - collapsedHeight) / 300)
+                  .clamp(0.0, 1.0);
 
               return Stack(
                 fit: StackFit.expand,
@@ -158,9 +163,21 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, background],
-                        stops: [0.4, 1],
+                        // dark top keeps the status bar and app bar icons readable on bright art
+                        colors: [
+                          Colors.black54,
+                          Colors.transparent,
+                          Colors.transparent,
+                          background,
+                        ],
+                        stops: [0, 0.25, 0.4, 1],
                       ),
+                    ),
+                  ),
+                  // darkens the bar as it collapses so the status bar and title stay readable
+                  IgnorePointer(
+                    child: ColoredBox(
+                      color: Colors.black.withValues(alpha: 0.6 * collapse),
                     ),
                   ),
 
@@ -235,8 +252,11 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                 //* About
                 const Text("About"),
                 const SizedBox(height: 12),
-                Text("Nicknames: ${character.nicknames?.join(", ") ?? '---'}"),
+                Text(
+                  "Nicknames: ${(character.nicknames?.isNotEmpty ?? false) ? character.nicknames!.join(", ") : '---'}",
+                ),
                 AnimatedSize(
+                  alignment: Alignment.topLeft,
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                   child: SpoilerText(

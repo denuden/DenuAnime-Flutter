@@ -64,7 +64,7 @@ class PersonCharacterItem extends StatelessWidget {
                   alignment: AlignmentGeometry.centerEnd,
                   child: Text(
                     voicesModel.role ?? 'No role',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: inversePrimary,
                       fontWeight: FontWeight.w500,
                     ),
