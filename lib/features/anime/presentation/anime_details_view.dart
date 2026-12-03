@@ -211,6 +211,11 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                   final isExpanded = currentHeight > kToolbarHeight + 100;
                   final opacity = ((currentHeight - kToolbarHeight) / 300)
                       .clamp(0.0, 1.0);
+                  // 0 when expanded, 1 when fully collapsed (toolbar + status bar)
+                  final collapsedHeight =
+                      kToolbarHeight + MediaQuery.paddingOf(context).top;
+                  final collapse = (1 - (currentHeight - collapsedHeight) / 300)
+                      .clamp(0.0, 1.0);
                   return Stack(
                     fit: StackFit.expand,
 
@@ -238,9 +243,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                       // darkens the bar as it collapses so the status bar and title stay readable
                       IgnorePointer(
                         child: ColoredBox(
-                          color: Colors.black.withValues(
-                            alpha: 0.5 * (1 - opacity),
-                          ),
+                          color: Colors.black.withValues(alpha: 0.6 * collapse),
                         ),
                       ),
 
