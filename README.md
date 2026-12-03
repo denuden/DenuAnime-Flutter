@@ -47,7 +47,7 @@ An anime companion app for Android. Find your next anime, look up the characters
 Anime, character and people data comes from MyAnimeList through the [Tenrai API](https://api.tenrai.org), a Jikan-compatible API. DenuAnime is a fan project and isn't affiliated with MyAnimeList, Tenrai or any studio. All anime titles, images and trademarks belong to their owners.
 
 ## How it was built
-I built it from the ground up starting in June 2026: the app structure, the Cubit and feature-folder patterns, the API layer, and Firebase sign-in and favorites. In December 2026 the UI/UX polish and the release setup were made together with Claude Code as a coding partner: I directed each change and reviewed and tested it.
+I built DenuAnime myself, starting in June 2026: the app structure, the Cubit and feature-folder patterns, the API layer, the screens, and Firebase sign-in and favorites. Claude Code guided me through releasing the APK and writing this README, and helped find UI/UX issues with screen responsiveness.
 
 ## License
 Copyright (c) 2026 Von Denuelle L. Tandoc (denuden). All rights reserved.
