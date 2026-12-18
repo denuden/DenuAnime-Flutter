@@ -240,8 +240,10 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
         //* ====== refresh
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
-          onRefresh: () =>
-              context.read<CharacterCubit>().loadCharacter(widget.id),
+          onRefresh: () => context.read<CharacterCubit>().loadCharacter(
+            widget.id,
+            refresh: true,
+          ),
         ),
 
         // landscape: content slivers stay clear of the cutout; the header stays full-bleed

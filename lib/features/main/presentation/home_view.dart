@@ -174,45 +174,51 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Future<void> _loadPeople() => context.read<PeopleCubit>().searchPeople(
-    const SearchPeopleRequest(order_by: "favorites", limit: "25", sort: "desc"),
-  );
-
-  Future<void> _loadCarousel() => context.read<AnimeCubit>().searchAnime(
-    const SearchAnimeRequest(
-      type: "tv",
-      order_by: "popularity",
-      limit: "10",
-      sort: "asc",
-    ),
-  );
-
-  Future<void> _loadRecommendations() =>
-      context.read<AnimeCubit>().getAllRecommendations(
-        const GetRecommendationsRequest(limit: "2", sfw: "true"),
+  Future<void> _loadPeople({bool refresh = false}) =>
+      context.read<PeopleCubit>().searchPeople(
+        const SearchPeopleRequest(
+          order_by: "favorites",
+          limit: "25",
+          sort: "desc",
+        ),
+        refresh: refresh,
       );
 
-  Future<void> _loadRecents() => switch (recentSegmentedButton) {
-    RecentSegmentedButton.recent =>
-      context.read<AnimeCubit>().getLatestSchedules(),
-    RecentSegmentedButton.ongoing =>
-      context.read<AnimeCubit>().getSeasonalAnimeCurrent(),
-    RecentSegmentedButton.upcoming =>
-      context.read<AnimeCubit>().getSeasonalAnimeUpcoming(),
-  };
+  Future<void> _loadCarousel({bool refresh = false}) =>
+      context.read<AnimeCubit>().searchAnime(
+        const SearchAnimeRequest(
+          type: "tv",
+          order_by: "popularity",
+          limit: "10",
+          sort: "asc",
+        ),
+        refresh: refresh,
+      );
 
-  // Recents load 3s later to stay under the Jikan rate limit.
-  Future<void> _loadAll() async {
-    final first = Future.wait([
-      _loadPeople(),
-      context.read<AnimeCubit>().getAllGenres(),
-      _loadCarousel(),
-      _loadRecommendations(),
-    ]);
-    await Future<void>.delayed(const Duration(seconds: 3));
-    if (!mounted) return;
-    await Future.wait([first, _loadRecents()]);
-  }
+  Future<void> _loadRecommendations({bool refresh = false}) =>
+      context.read<AnimeCubit>().getAllRecommendations(
+        const GetRecommendationsRequest(limit: "2", sfw: "true"),
+        refresh: refresh,
+      );
+
+  Future<void> _loadRecents({bool refresh = false}) =>
+      switch (recentSegmentedButton) {
+        RecentSegmentedButton.recent =>
+          context.read<AnimeCubit>().getLatestSchedules(refresh: refresh),
+        RecentSegmentedButton.ongoing =>
+          context.read<AnimeCubit>().getSeasonalAnimeCurrent(refresh: refresh),
+        RecentSegmentedButton.upcoming =>
+          context.read<AnimeCubit>().getSeasonalAnimeUpcoming(refresh: refresh),
+      };
+
+  // All at once: the Dio rate limiter (ApiClient) paces them under Tenrai's cap.
+  Future<void> _loadAll({bool refresh = false}) => Future.wait([
+    _loadPeople(refresh: refresh),
+    context.read<AnimeCubit>().getAllGenres(refresh: refresh),
+    _loadCarousel(refresh: refresh),
+    _loadRecommendations(refresh: refresh),
+    _loadRecents(refresh: refresh),
+  ]);
 
   @override
   void initState() {
@@ -306,7 +312,7 @@ class _HomeViewState extends State<HomeView> {
                   CupertinoSliverRefreshControl(
                     refreshTriggerPullDistance: 180,
 
-                    onRefresh: _loadAll,
+                    onRefresh: () => _loadAll(refresh: true),
                   ),
                   //*-------------- People List
                   SliverToBoxAdapter(child: _TopPeopleSection(context)),
@@ -681,8 +687,6 @@ class _HomeViewState extends State<HomeView> {
           child: BlocBuilder<AnimeCubit, AnimeState>(
             buildWhen: (p, c) => p.recents != c.recents,
             builder: (context, state) {
-              final isLoading = state.recents is AsyncLoading;
-
               return SegmentedButton<RecentSegmentedButton>(
                 // the checkmark made the selected segment, and the whole control, change width
                 showSelectedIcon: false,
@@ -715,15 +719,15 @@ class _HomeViewState extends State<HomeView> {
                   ),
                 ],
                 selected: {recentSegmentedButton},
-                onSelectionChanged: isLoading
-                    ? null
-                    : (Set<RecentSegmentedButton> newSelection) {
-                        final next = newSelection.first;
-                        if (next == recentSegmentedButton) return;
+                // stays enabled while loading: the cubit keeps only the
+                // latest tab's answer, and repeats come from the cache
+                onSelectionChanged: (Set<RecentSegmentedButton> newSelection) {
+                  final next = newSelection.first;
+                  if (next == recentSegmentedButton) return;
 
-                        setState(() => recentSegmentedButton = next);
-                        _loadRecents();
-                      },
+                  setState(() => recentSegmentedButton = next);
+                  _loadRecents();
+                },
               );
             },
           ),

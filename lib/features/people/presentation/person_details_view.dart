@@ -152,7 +152,10 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               _currentPage = 0;
             });
             //call full details people
-            await context.read<PeopleCubit>().getFullPeopleDetails(widget.id);
+            await context.read<PeopleCubit>().getFullPeopleDetails(
+              widget.id,
+              refresh: true,
+            );
           },
         ),
 

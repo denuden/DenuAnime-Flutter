@@ -1,3 +1,4 @@
+import 'package:denuanime/utils/core/network/api_cache.dart';
 import 'package:denuanime/features/anime/data/request/get_anime_details_full_request.dart';
 import 'package:denuanime/features/anime/data/request/get_recommendations_request.dart';
 import 'package:denuanime/features/anime/data/request/search_anime_request.dart';
@@ -15,27 +16,36 @@ class AnimeApiDatasource {
 
   AnimeApiDatasource(this.dio);
 
-  Future<GetAllGenreResponse> getAllGenre() async {
-    final response = await dio.get<Map<String, dynamic>>("/genres/anime");
+  Future<GetAllGenreResponse> getAllGenre({bool refresh = false}) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      "/genres/anime",
+      options: ApiCache.options(refresh: refresh, keepFor: ApiCache.genresTtl),
+    );
 
     return GetAllGenreResponse.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<SearchAnimeResponse> searchAnime(SearchAnimeRequest request) async {
+  Future<SearchAnimeResponse> searchAnime(
+    SearchAnimeRequest request, {
+    bool refresh = false,
+  }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/anime",
       queryParameters: request.toQueryParameters(),
+      options: ApiCache.options(refresh: refresh),
     );
 
     return SearchAnimeResponse.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<GetRecommendationsResponse> getRecommendations(
-    GetRecommendationsRequest request,
-  ) async {
+    GetRecommendationsRequest request, {
+    bool refresh = false,
+  }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/recommendations/anime",
       queryParameters: request.toQueryParameters(),
+      options: ApiCache.options(refresh: refresh),
     );
 
     return GetRecommendationsResponse.fromJson(
@@ -44,10 +54,12 @@ class AnimeApiDatasource {
   }
 
   Future<GetAnimeDetailsFullResponse> getAnimeDetailsFull(
-    GetAnimeDetailsFullRequest request,
-  ) async {
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/anime/${request.id}/full",
+      options: ApiCache.options(refresh: refresh),
     );
 
     return GetAnimeDetailsFullResponse.fromJson(
@@ -56,10 +68,12 @@ class AnimeApiDatasource {
   }
 
   Future<GetAnimeCharactersResponse> getAnimeCharacters(
-    GetAnimeDetailsFullRequest request,
-  ) async {
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/anime/${request.id}/characters",
+      options: ApiCache.options(refresh: refresh),
     );
 
     return GetAnimeCharactersResponse.fromJson(
@@ -67,8 +81,13 @@ class AnimeApiDatasource {
     );
   }
 
-  Future<GetLatestSchedulesResponse> getLatestSchedules() async {
-    final response = await dio.get<Map<String, dynamic>>("/schedules");
+  Future<GetLatestSchedulesResponse> getLatestSchedules({
+    bool refresh = false,
+  }) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      "/schedules",
+      options: ApiCache.options(refresh: refresh),
+    );
 
     return GetLatestSchedulesResponse.fromJson(
       response.data as Map<String, dynamic>,
@@ -76,16 +95,26 @@ class AnimeApiDatasource {
   }
 
   //* ========= SEASONS
-  Future<GetSeasonalAnimeResponse> getSeasonalAnimeCurrent() async {
-    final response = await dio.get<Map<String, dynamic>>("/seasons/now");
+  Future<GetSeasonalAnimeResponse> getSeasonalAnimeCurrent({
+    bool refresh = false,
+  }) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      "/seasons/now",
+      options: ApiCache.options(refresh: refresh),
+    );
 
     return GetSeasonalAnimeResponse.fromJson(
       response.data as Map<String, dynamic>,
     );
   }
 
-  Future<GetSeasonalAnimeResponse> getSeasonalAnimeUpcoming() async {
-    final response = await dio.get<Map<String, dynamic>>("/seasons/upcoming");
+  Future<GetSeasonalAnimeResponse> getSeasonalAnimeUpcoming({
+    bool refresh = false,
+  }) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      "/seasons/upcoming",
+      options: ApiCache.options(refresh: refresh),
+    );
 
     return GetSeasonalAnimeResponse.fromJson(
       response.data as Map<String, dynamic>,

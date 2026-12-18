@@ -73,12 +73,14 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
     );
   }
 
-  Future<void> _load() => Future.wait([
+  Future<void> _load({bool refresh = false}) => Future.wait([
     context.read<AnimeCubit>().getAnimeDetailsFull(
       GetAnimeDetailsFullRequest(id: widget.id),
+      refresh: refresh,
     ),
     context.read<AnimeCubit>().getAnimeCharacters(
       GetAnimeDetailsFullRequest(id: widget.id),
+      refresh: refresh,
     ),
   ]);
 
@@ -315,7 +317,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             //* --  refresher
             CupertinoSliverRefreshControl(
               refreshTriggerPullDistance: 180,
-              onRefresh: _load,
+              onRefresh: () => _load(refresh: true),
             ),
 
             // landscape: content slivers stay clear of the cutout; the header stays full-bleed

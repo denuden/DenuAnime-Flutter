@@ -10,8 +10,11 @@ class CharacterApiRepoImpl implements CharacterRepo {
   CharacterApiRepoImpl(this.api);
 
   @override
-  Future<CharacterFullModel> getCharacterDetails(int id) async {
-    final response = await api.getCharacterDetails(id);
+  Future<CharacterFullModel> getCharacterDetails(
+    int id, {
+    bool refresh = false,
+  }) async {
+    final response = await api.getCharacterDetails(id, refresh: refresh);
 
     if (response.data != null) {
       return response.data ?? const CharacterFullModel();

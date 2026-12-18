@@ -11,24 +11,32 @@ import 'package:denuanime/features/common/entities/paginated_result_model.dart';
 
 abstract class AnimeRepo {
   Future<PaginatedResultModel<AnimeDetailsModel>> searchAnime(
-    SearchAnimeRequest request,
-  );
-  Future<List<GenreModel>> getAllGenres();
+    SearchAnimeRequest request, {
+    bool refresh = false,
+  });
+  Future<List<GenreModel>> getAllGenres({bool refresh = false});
   Future<List<RecommendationModel>> getRecommendations(
-    GetRecommendationsRequest request,
-  );
+    GetRecommendationsRequest request, {
+    bool refresh = false,
+  });
   Future<AnimeDetailsModel> getAnimeDetailsFull(
-    GetAnimeDetailsFullRequest request,
-  );
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  });
   Future<List<AnimeCharactersModel>> getAnimeCharacters(
-    GetAnimeDetailsFullRequest request,
-  );
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  });
 
-  Future<List<AnimeDetailsModel>> getLatestSchedules();
+  Future<List<AnimeDetailsModel>> getLatestSchedules({bool refresh = false});
 
   //* ============ seasons
-  Future<List<AnimeDetailsModel>> getSeasonalAnimeCurrent();
-  Future<List<AnimeDetailsModel>> getSeasonalAnimeUpcoming();
+  Future<List<AnimeDetailsModel>> getSeasonalAnimeCurrent({
+    bool refresh = false,
+  });
+  Future<List<AnimeDetailsModel>> getSeasonalAnimeUpcoming({
+    bool refresh = false,
+  });
 
   //* ============= FIREBASE
   //* =============

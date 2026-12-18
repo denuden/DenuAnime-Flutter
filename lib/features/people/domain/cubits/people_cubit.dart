@@ -16,12 +16,15 @@ class PeopleCubit extends Cubit<PeopleState> {
   int _searchId = 0;
 
   //* ================== search
-  Future<void> searchPeople(SearchPeopleRequest request) async {
+  Future<void> searchPeople(
+    SearchPeopleRequest request, {
+    bool refresh = false,
+  }) async {
     final id = ++_searchId;
     emit(state.copyWith(people: const AsyncLoading()));
 
     try {
-      final result = await peopleRepo.searchPeople(request);
+      final result = await peopleRepo.searchPeople(request, refresh: refresh);
       if (isClosed || id != _searchId) return;
       emit(state.copyWith(people: AsyncData(result)));
     } on HttpException catch (e) {
@@ -47,7 +50,7 @@ class PeopleCubit extends Cubit<PeopleState> {
     }
   }
 
-  Future<void> getFullPeopleDetails(int id) async {
+  Future<void> getFullPeopleDetails(int id, {bool refresh = false}) async {
     emit(
       state.copyWith(
         personDetails: const AsyncLoading(),
@@ -56,7 +59,10 @@ class PeopleCubit extends Cubit<PeopleState> {
     );
 
     try {
-      final result = await peopleRepo.getFullPeopleDetails(id);
+      final result = await peopleRepo.getFullPeopleDetails(
+        id,
+        refresh: refresh,
+      );
       if (isClosed) return;
       emit(state.copyWith(personDetails: AsyncData(result)));
     } catch (e) {
@@ -70,12 +76,12 @@ class PeopleCubit extends Cubit<PeopleState> {
       return;
     }
 
-    await _loadPictures(id);
+    await _loadPictures(id, refresh: refresh);
   }
 
-  Future<void> _loadPictures(int id) async {
+  Future<void> _loadPictures(int id, {bool refresh = false}) async {
     try {
-      final result = await peopleRepo.getPictures(id);
+      final result = await peopleRepo.getPictures(id, refresh: refresh);
       if (isClosed) return;
       emit(state.copyWith(pictures: AsyncData(result)));
     } catch (e) {

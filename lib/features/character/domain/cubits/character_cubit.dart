@@ -16,7 +16,7 @@ class CharacterCubit extends Cubit<CharacterState> {
   CharacterCubit({required this.characterRepo, required this.peopleRepo})
     : super(const CharacterState());
 
-  Future<void> loadCharacter(int id) async {
+  Future<void> loadCharacter(int id, {bool refresh = false}) async {
     emit(
       state.copyWith(
         character: const AsyncLoading(),
@@ -25,7 +25,10 @@ class CharacterCubit extends Cubit<CharacterState> {
       ),
     );
     try {
-      var character = await characterRepo.getCharacterDetails(id);
+      var character = await characterRepo.getCharacterDetails(
+        id,
+        refresh: refresh,
+      );
 
       // Make Japanese VA first
       final voices = List<VoiceActorModel>.from(character.voices ?? []);
@@ -58,7 +61,11 @@ class CharacterCubit extends Cubit<CharacterState> {
         state.copyWith(character: AsyncData(character), selectedVoiceIndex: 0),
       );
 
-      await _loadVoiceActor(0, voices.first.person?.mal_id ?? 0);
+      await _loadVoiceActor(
+        0,
+        voices.first.person?.mal_id ?? 0,
+        refresh: refresh,
+      );
     } on HttpException catch (e) {
       if (isClosed) return;
       emit(state.copyWith(character: AsyncFailure(e.message.toString())));
@@ -78,7 +85,11 @@ class CharacterCubit extends Cubit<CharacterState> {
     await _loadVoiceActor(index, voices[index].person?.mal_id ?? 0);
   }
 
-  Future<void> _loadVoiceActor(int index, int personId) async {
+  Future<void> _loadVoiceActor(
+    int index,
+    int personId, {
+    bool refresh = false,
+  }) async {
     emit(
       state.copyWith(
         selectedVoiceActor: const AsyncLoading(),
@@ -87,7 +98,10 @@ class CharacterCubit extends Cubit<CharacterState> {
     );
 
     try {
-      final person = await peopleRepo.getPeopleDetails(personId);
+      final person = await peopleRepo.getPeopleDetails(
+        personId,
+        refresh: refresh,
+      );
       if (isClosed) return;
       emit(state.copyWith(selectedVoiceActor: AsyncData(person)));
     } catch (e) {
