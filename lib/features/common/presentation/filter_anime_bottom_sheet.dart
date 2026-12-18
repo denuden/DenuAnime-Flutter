@@ -6,6 +6,7 @@ import 'package:denuanime/features/common/presentation/dialog/show_loading_dialo
 import 'package:denuanime/features/common/presentation/genre_multi_select_dialog.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
+import 'package:denuanime/utils/core/error_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -285,9 +286,9 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
       hideLoadingDialog(loading);
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to load genres: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Couldn't load genres. ${errorMessage(e)}")),
+      );
 
       return null;
     }
@@ -866,9 +867,8 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                   label: 'Finished',
                                 ),
                               ],
-                              (p0) {
-                                print(p0);
-                              },
+                              // placeholder dropdown: producers filter isn't wired yet
+                              (_) {},
                             ),
                           ),
 

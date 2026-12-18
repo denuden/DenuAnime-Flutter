@@ -2,6 +2,7 @@ import 'package:denuanime/features/anime/domain/entities/recommendation_model.da
 import 'package:denuanime/features/anime/presentation/common/anime_vertical_card_item.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/app_web_view.dart';
+import 'package:denuanime/utils/reveal_section.dart';
 import 'package:flutter/material.dart';
 
 class RecommendationItem extends StatefulWidget {
@@ -19,12 +20,15 @@ class RecommendationItem extends StatefulWidget {
 
 class _RecommendationItemState extends State<RecommendationItem> {
   bool _expanded = false;
+  final GlobalKey _sectionKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
     return widget.recommendationModel.entry?.isNotEmpty == true &&
             widget.recommendationModel.entry?.length == 2
         ? Card.filled(
+            key:
+                _sectionKey, // Hide scrolls back to the whole card, author included
             color: secondary,
             child: Padding(
               padding: const EdgeInsets.all(6.0),
@@ -146,6 +150,9 @@ class _RecommendationItemState extends State<RecommendationItem> {
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
                                   onPressed: () {
+                                    if (_expanded) {
+                                      revealSectionTop(_sectionKey);
+                                    }
                                     setState(() {
                                       _expanded = !_expanded;
                                     });

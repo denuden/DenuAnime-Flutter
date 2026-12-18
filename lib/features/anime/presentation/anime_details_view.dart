@@ -112,6 +112,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
     return Scaffold(
       floatingActionButton: _showFab
           ? FloatingActionButton(
+              tooltip: 'Back to top',
               onPressed: () {
                 _controller.animateTo(
                   0,
@@ -250,8 +251,8 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                       //* anime name expanded
                       if (isExpanded)
                         Positioned(
-                          left: 16,
-                          right: 16,
+                          left: 16 + MediaQuery.paddingOf(context).left,
+                          right: 16 + MediaQuery.paddingOf(context).right,
                           bottom: 20,
                           child: Opacity(
                             opacity: opacity,
@@ -288,8 +289,12 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                       //* Collapsed title
                       if (!isExpanded)
                         Positioned(
-                          left: 56,
-                          right: 104, // clear of the poster + favorite buttons
+                          left: 56 + MediaQuery.paddingOf(context).left,
+                          right:
+                              104 +
+                              MediaQuery.paddingOf(
+                                context,
+                              ).right, // clear of the poster + favorite buttons
                           bottom: 12,
                           child: Align(
                             alignment: Alignment.centerLeft,
@@ -313,120 +318,134 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
               onRefresh: _load,
             ),
 
-            //* ======= body
-            SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  //*= genre and  description
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      //* Genre
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.sm,
-                          AppSpacing.sm,
-                          AppSpacing.sm,
-                          0,
-                        ),
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: List.generate(
-                            animeDetails.genres?.length ?? 0,
-                            (index) => GenreItem(
-                              genre: animeDetails.genres![index],
-                              size: GenreItemSize.small,
-                              side: BorderSide.none,
-                              backgroundColor: primaryDark,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      //* Description
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                        ),
-                        child: SypnosisSection(
-                          synopsis: animeDetails.synopsis ?? 'Nondescript',
-                        ),
-                      ),
-
-                      //* other info
-                      _OtherInfo(context, animeDetails),
-
-                      //* External info
-                      const SizedBox(height: 24),
-                      ExternalInfoSection(
-                        data: animeDetails,
-                        onTap: (url) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<AppWebView>(
-                              builder: (_) => AppWebView(url: url),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-
-                  //* anime characters
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
-                    child: Row(
+            // landscape: content slivers stay clear of the cutout; the header stays full-bleed
+            SliverSafeArea(
+              top: false,
+              bottom: false,
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  //* ======= body
+                  SliverToBoxAdapter(
+                    child: Column(
                       children: [
-                        Text(
-                          "Characters",
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyLarge?.copyWith(color: white),
+                        //*= genre and  description
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            //* Genre
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.sm,
+                                AppSpacing.sm,
+                                AppSpacing.sm,
+                                0,
+                              ),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: List.generate(
+                                  animeDetails.genres?.length ?? 0,
+                                  (index) => GenreItem(
+                                    genre: animeDetails.genres![index],
+                                    size: GenreItemSize.small,
+                                    side: BorderSide.none,
+                                    backgroundColor: primaryDark,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            //* Description
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                              ),
+                              child: SypnosisSection(
+                                synopsis:
+                                    animeDetails.synopsis ?? 'Nondescript',
+                              ),
+                            ),
+
+                            //* other info
+                            _OtherInfo(context, animeDetails),
+
+                            //* External info
+                            const SizedBox(height: 24),
+                            ExternalInfoSection(
+                              data: animeDetails,
+                              onTap: (url) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute<AppWebView>(
+                                    builder: (_) => AppWebView(url: url),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () {
-                            //TODO
-                          },
-                          child: const Text("See all"),
+
+                        //* anime characters
+                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.only(left: AppSpacing.sm),
+                          child: Row(
+                            children: [
+                              Text(
+                                "Characters",
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodyLarge?.copyWith(color: white),
+                              ),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: () {
+                                  //TODO
+                                },
+                                child: const Text("See all"),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
+                  BlocBuilder<AnimeCubit, AnimeState>(
+                    buildWhen: (p, c) => p.characters != c.characters,
+                    builder: (context, state) {
+                      return switch (state.characters) {
+                        AsyncIdle() || AsyncLoading() => SliverToBoxAdapter(
+                          child: AnimeDetailsCharactersItemsSkeleton(
+                            isLoading: true,
+                          ),
+                        ),
+                        AsyncFailure(:final message) => SliverToBoxAdapter(
+                          child: ErrorRetry(
+                            message: message,
+                            onRetry: () =>
+                                context.read<AnimeCubit>().getAnimeCharacters(
+                                  GetAnimeDetailsFullRequest(id: widget.id),
+                                ),
+                          ),
+                        ),
+                        AsyncData(:final value) when value.isEmpty =>
+                          const SliverToBoxAdapter(
+                            child: EmptyMessage(
+                              message: "No characters listed yet",
+                            ),
+                          ),
+                        AsyncData(:final value) => SliverList.builder(
+                          itemCount: min(value.length, 10),
+                          itemBuilder: (context, index) =>
+                              PersonCardWithCharacterItem(
+                                animeCharactersModel: value[index],
+                              ),
+                        ),
+                      };
+                    },
+                  ),
                 ],
               ),
-            ),
-            BlocBuilder<AnimeCubit, AnimeState>(
-              buildWhen: (p, c) => p.characters != c.characters,
-              builder: (context, state) {
-                return switch (state.characters) {
-                  AsyncIdle() || AsyncLoading() => SliverToBoxAdapter(
-                    child: AnimeDetailsCharactersItemsSkeleton(isLoading: true),
-                  ),
-                  AsyncFailure(:final message) => SliverToBoxAdapter(
-                    child: ErrorRetry(
-                      message: message,
-                      onRetry: () =>
-                          context.read<AnimeCubit>().getAnimeCharacters(
-                            GetAnimeDetailsFullRequest(id: widget.id),
-                          ),
-                    ),
-                  ),
-                  AsyncData(:final value) when value.isEmpty =>
-                    const SliverToBoxAdapter(
-                      child: EmptyMessage(message: "No characters listed yet"),
-                    ),
-                  AsyncData(:final value) => SliverList.builder(
-                    itemCount: min(value.length, 10),
-                    itemBuilder: (context, index) =>
-                        PersonCardWithCharacterItem(
-                          animeCharactersModel: value[index],
-                        ),
-                  ),
-                };
-              },
             ),
           ],
         ),

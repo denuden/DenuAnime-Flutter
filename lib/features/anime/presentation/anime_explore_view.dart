@@ -167,7 +167,12 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
                 else if (!state.hasNextPage)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      // extra bottom room keeps it off the home indicator
+                      padding: const EdgeInsets.all(AppSpacing.lg).copyWith(
+                        bottom:
+                            AppSpacing.lg +
+                            MediaQuery.paddingOf(context).bottom,
+                      ),
                       child: Text(
                         "You've reached the end",
                         textAlign: TextAlign.center,

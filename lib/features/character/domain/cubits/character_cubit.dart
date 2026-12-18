@@ -6,6 +6,7 @@ import 'package:denuanime/features/character/domain/entities/character_full_mode
 import 'package:denuanime/features/character/domain/repositories/character_repo.dart';
 import 'package:denuanime/features/people/domain/repositories/people_repo.dart';
 import 'package:denuanime/utils/core/async_value.dart';
+import 'package:denuanime/utils/core/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CharacterCubit extends Cubit<CharacterState> {
@@ -63,7 +64,7 @@ class CharacterCubit extends Cubit<CharacterState> {
       emit(state.copyWith(character: AsyncFailure(e.message.toString())));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(character: AsyncFailure(e.toString())));
+      emit(state.copyWith(character: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -91,7 +92,7 @@ class CharacterCubit extends Cubit<CharacterState> {
       emit(state.copyWith(selectedVoiceActor: AsyncData(person)));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(selectedVoiceActor: AsyncFailure(e.toString())));
+      emit(state.copyWith(selectedVoiceActor: AsyncFailure(errorMessage(e))));
     }
   }
 }

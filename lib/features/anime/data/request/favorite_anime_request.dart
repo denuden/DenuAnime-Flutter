@@ -8,6 +8,10 @@ class FavoriteAnimeRequest {
 
   final bool isFav;
 
+  // set only by Undo, so a re-added favorite keeps its place and watch state
+  final DateTime? restoreAddedAt;
+  final String? restoreWatchState;
+
   const FavoriteAnimeRequest({
     required this.mal_id,
     required this.title,
@@ -16,5 +20,7 @@ class FavoriteAnimeRequest {
     required this.season,
     required this.year,
     required this.isFav,
+    this.restoreAddedAt,
+    this.restoreWatchState,
   });
 }

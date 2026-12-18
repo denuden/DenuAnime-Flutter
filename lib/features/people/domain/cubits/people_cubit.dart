@@ -4,6 +4,7 @@ import 'package:denuanime/features/people/data/request/search_people_request.dar
 import 'package:denuanime/features/people/domain/cubits/people_state.dart';
 import 'package:denuanime/features/people/domain/repositories/people_repo.dart';
 import 'package:denuanime/utils/core/async_value.dart';
+import 'package:denuanime/utils/core/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PeopleCubit extends Cubit<PeopleState> {
@@ -28,7 +29,7 @@ class PeopleCubit extends Cubit<PeopleState> {
       emit(state.copyWith(people: AsyncFailure(e.message)));
     } catch (e) {
       if (isClosed || id != _searchId) return;
-      emit(state.copyWith(people: AsyncFailure(e.toString())));
+      emit(state.copyWith(people: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -42,7 +43,7 @@ class PeopleCubit extends Cubit<PeopleState> {
       emit(state.copyWith(personDetails: AsyncData(result)));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(personDetails: AsyncFailure(e.toString())));
+      emit(state.copyWith(personDetails: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -62,7 +63,7 @@ class PeopleCubit extends Cubit<PeopleState> {
       if (isClosed) return;
       emit(
         state.copyWith(
-          personDetails: AsyncFailure(e.toString()),
+          personDetails: AsyncFailure(errorMessage(e)),
           pictures: const AsyncIdle(),
         ),
       );
@@ -79,7 +80,7 @@ class PeopleCubit extends Cubit<PeopleState> {
       emit(state.copyWith(pictures: AsyncData(result)));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(pictures: AsyncFailure(e.toString())));
+      emit(state.copyWith(pictures: AsyncFailure(errorMessage(e))));
     }
   }
 }

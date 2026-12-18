@@ -45,18 +45,54 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     Navigator.of(context).push(AnimeDetailsView.route(id));
   }
 
-  void onAddToFavorites(AnimeDetailsModel data, bool isFav) {
-    context.read<FavoriteCubit>().toggleFavorites(
-      FavoriteAnimeRequest(
-        mal_id: data.mal_id ?? -1,
-        title: (data.title_english ?? data.title) ?? "No Title",
-        image_url: data.images?.jpg?.large_image_url ?? '',
-        score: data.score ?? 0.0,
-        season: data.season ?? '---',
-        year: data.year ?? 00,
-        isFav: isFav,
-      ),
+  FavoriteAnimeRequest _request(
+    AnimeDetailsModel data,
+    bool isFav, {
+    bool isUndo = false,
+  }) {
+    return FavoriteAnimeRequest(
+      mal_id: data.mal_id ?? -1,
+      title: (data.title_english ?? data.title) ?? "No Title",
+      image_url: data.images?.jpg?.large_image_url ?? '',
+      score: data.score ?? 0.0,
+      season: data.season ?? '---',
+      year: data.year ?? 00,
+      isFav: isFav,
+      restoreAddedAt: isUndo ? data.added_at_date : null,
+      restoreWatchState: isUndo ? data.watch_state : null,
     );
+  }
+
+  Future<void> onAddToFavorites(AnimeDetailsModel data, bool isFav) async {
+    // grabbed before the await so Undo still works after leaving this screen
+    final favoriteCubit = context.read<FavoriteCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+
+    final ok = await favoriteCubit.toggleFavorites(_request(data, isFav));
+
+    //? removed for real: offer Undo, which re-adds it with its old date and watch state
+    if (!isFav || !ok) return;
+    final title = data.title_english ?? data.title;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            title == null
+                ? 'Removed from favorites'
+                : 'Removed "$title" from favorites',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => favoriteCubit.toggleFavorites(
+              _request(data, false, isUndo: true),
+            ),
+          ),
+        ),
+      );
   }
 
   List<AnimeDetailsModel> _applyFilter(List<AnimeDetailsModel> list) {
@@ -117,10 +153,12 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
             segments: const <ButtonSegment<ScreenView>>[
               ButtonSegment<ScreenView>(
                 value: ScreenView.grid,
+                tooltip: 'Grid view',
                 icon: Icon(Icons.grid_view),
               ),
               ButtonSegment<ScreenView>(
                 value: ScreenView.list,
+                tooltip: 'List view',
                 icon: Icon(Icons.list),
               ),
             ],

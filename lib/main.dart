@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:denuanime/features/anime/data/datasource/anime_api_datasource.dart';
 import 'package:denuanime/features/anime/data/datasource/anime_firebase_datasource.dart';
@@ -23,10 +25,24 @@ import 'package:denuanime/utils/core/api_client.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 Future<void> main() async {
+  if (!kReleaseMode) return _start();
+
+  // Release prints nothing to the device log: logcat/Console can be read by
+  // other tools, so URLs or user data must not land there. debugPrint is
+  // muted directly; the zone catches every plain print(), packages included.
+  debugPrint = (String? message, {int? wrapWidth}) {};
+  return runZoned(
+    _start,
+    zoneSpecification: ZoneSpecification(print: (_, _, _, _) {}),
+  );
+}
+
+Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   // FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

@@ -17,6 +17,7 @@ import 'package:denuanime/utils/app_web_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:denuanime/utils/datetime_formatter.dart';
 import 'package:denuanime/utils/truncate_text.dart';
+import 'package:denuanime/utils/reveal_section.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,6 +55,7 @@ class AnimeCharacterDetailsView extends StatefulWidget {
 
 class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
   bool _expanded = false;
+  final GlobalKey _sectionKey = GlobalKey();
 
   //for detecting spoiler tag
   final regex = RegExp(r'\[Spoiler\](.*?)\[/Spoiler\]', dotAll: true);
@@ -184,8 +186,8 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                   //* Character name
                   if (isExpanded)
                     Positioned(
-                      left: 16,
-                      right: 16,
+                      left: 16 + MediaQuery.paddingOf(context).left,
+                      right: 16 + MediaQuery.paddingOf(context).right,
                       bottom: 20,
                       child: Opacity(
                         opacity: opacity,
@@ -216,8 +218,8 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                   //* Collapsed title
                   if (!isExpanded)
                     Positioned(
-                      left: 56,
-                      right: 56,
+                      left: 56 + MediaQuery.paddingOf(context).left,
+                      right: 56 + MediaQuery.paddingOf(context).right,
                       bottom: 12,
                       child: Align(
                         alignment: Alignment.centerLeft,
@@ -242,84 +244,96 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
               context.read<CharacterCubit>().loadCharacter(widget.id),
         ),
 
-        //* ========== main body
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                //* About
-                const Text("About"),
-                const SizedBox(height: 12),
-                Text(
-                  "Nicknames: ${(character.nicknames?.isNotEmpty ?? false) ? character.nicknames!.join(", ") : '---'}",
-                ),
-                AnimatedSize(
-                  alignment: Alignment.topLeft,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  child: SpoilerText(
-                    text: _expanded ? about : truncateAbout(about, 400),
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(height: 1.5),
-                  ),
-                ),
-
-                if (about.length > 400)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        setState(() {
-                          _expanded = !_expanded;
-                        });
-                      },
-                      child: Text(
-                        _expanded ? "Hide" : "See more",
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
+        // landscape: content slivers stay clear of the cutout; the header stays full-bleed
+        SliverSafeArea(
+          top: false,
+          bottom: false,
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              //* ========== main body
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      //* About
+                      Text("About", key: _sectionKey),
+                      const SizedBox(height: 12),
+                      Text(
+                        "Nicknames: ${(character.nicknames?.isNotEmpty ?? false) ? character.nicknames!.join(", ") : '---'}",
+                      ),
+                      AnimatedSize(
+                        alignment: Alignment.topLeft,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        child: SpoilerText(
+                          text: _expanded ? about : truncateAbout(about, 400),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(height: 1.5),
                         ),
                       ),
-                    ),
-                  ),
 
-                //*voice actors
-                const SizedBox(height: 12),
-
-                Row(
-                  children: [
-                    Container(
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: secondary,
-                      ),
-                      child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(
-                          Icons.mic_none_outlined,
-                          color: primaryGlow,
+                      if (about.length > 400)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {
+                              if (_expanded) {
+                                revealSectionTop(_sectionKey);
+                              }
+                              setState(() {
+                                _expanded = !_expanded;
+                              });
+                            },
+                            child: Text(
+                              _expanded ? "Hide" : "See more",
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          ),
                         ),
+
+                      //*voice actors
+                      const SizedBox(height: 12),
+
+                      Row(
+                        children: [
+                          Container(
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: secondary,
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.all(8),
+                              child: Icon(
+                                Icons.mic_none_outlined,
+                                color: primaryGlow,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            "Voice Actors",
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      "Voice Actors",
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+
+                      //? ----- voice actor list
+                      _VoiceActorSection(context),
+
+                      const SizedBox(height: 32),
+                    ], //*end
+                  ),
                 ),
-
-                //? ----- voice actor list
-                _VoiceActorSection(context),
-
-                const SizedBox(height: 32),
-              ], //*end
-            ),
+              ),
+            ],
           ),
         ),
       ], //?end slivers
