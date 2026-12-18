@@ -1,4 +1,5 @@
 import 'package:denuanime/theme/dark_mode.dart';
+import 'package:denuanime/utils/reveal_section.dart';
 import 'package:flutter/material.dart';
 
 /* *
@@ -16,10 +17,12 @@ class SypnosisSection extends StatefulWidget {
 
 class _SypnosisSectionState extends State<SypnosisSection> {
   bool _expanded = false;
+  final GlobalKey _sectionKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      key: _sectionKey,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AnimatedSize(
@@ -40,6 +43,9 @@ class _SypnosisSectionState extends State<SypnosisSection> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () {
+              if (_expanded) {
+                revealSectionTop(_sectionKey);
+              }
               setState(() {
                 _expanded = !_expanded;
               });

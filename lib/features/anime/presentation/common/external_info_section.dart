@@ -1,6 +1,7 @@
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/entry_model.dart';
 import 'package:denuanime/features/anime/presentation/anime_details_view.dart';
+import 'package:denuanime/features/anime/presentation/common/external_link_labels.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +26,7 @@ class ExternalInfoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final externalLabels = externalLinkLabels(data.external ?? const []);
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -251,12 +253,12 @@ class ExternalInfoSection extends StatelessWidget {
                 spacing: 8,
                 direction: Axis.horizontal,
                 children: data.external?.isNotEmpty == true
-                    ? List.generate(data.external?.length ?? 0, (index) {
+                    ? List.generate(data.external!.length, (index) {
                         return ActionChip(
                           onPressed: (data.external![index].url ?? '').isEmpty
                               ? null
                               : () => onTap(data.external![index].url!),
-                          label: Text(data.external![index].name ?? "---"),
+                          label: Text(externalLabels[index]),
                           color: const WidgetStatePropertyAll(tertiary),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadiusGeometry.circular(8),

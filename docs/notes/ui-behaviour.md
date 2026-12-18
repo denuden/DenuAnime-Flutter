@@ -1,0 +1,10 @@
+# UI behaviour (how it works)
+
+- **See more / Hide grows and shrinks from the top.** Every expandable text uses `AnimatedSize(alignment: Alignment.topLeft)` (`sypnosis_section.dart`, `anime_character_details_view.dart`, `person_details_view.dart`, `recommendation_item.dart`). The default alignment is centre, which looked like it expanded from the middle.
+- **Hide scrolls back to the section top.** Each section has a `GlobalKey`; on Hide, `revealSectionTop` (`lib/utils/reveal_section.dart`) runs `Scrollable.ensureVisible` with `keepVisibleAtStart` before `setState`. It's a no-op when the top is visible, and the viewport subtracts pinned app bars. For reviews the key is on the whole `Card` so the author row is included.
+- **Landscape cutouts:** anime and character details wrap only the content slivers in `SliverSafeArea(top/bottom: false)` + `SliverMainAxisGroup`, so the header image stays full-bleed; the header titles add `MediaQuery.paddingOf(context).left/right`. VA details uses a normal `AppBar`, so its whole body is in `SafeArea(top/bottom: false)`.
+- **Search panels are full screen.** `SearchAnchor(isFullScreen: true)` in `anime_search_view.dart` and `search_person_view.dart`; the anchored popup left uncovered strips. Suggestions: typed text → one "Search for …" tile; empty field → history, or a hint when there's none.
+- **Home segmented control:** `showSelectedIcon: false`, since the checkmark is what changed its width.
+- **Favorites Undo** (`anime_favorites_view.dart`): the snackbar shows only after `FavoriteCubit.toggleFavorites` returns true. Undo re-adds with `FavoriteAnimeRequest.restoreAddedAt` / `restoreWatchState` (from `AnimeDetailsModel.added_at_date` / `watch_state`), so the item keeps its place in Recently Added. The cubit and messenger are captured before the await, so Undo works after leaving the screen.
+- **External link chips:** `externalLinkLabels` adds the language subdomain or host to names that repeat ("Wikipedia (EN)" / "(JA)").
+- **Accessibility labels:** hearts (`FavoriteButton`) say Add to / Remove from favorites; Favorites toggle segments and the back-to-top FABs have tooltips.

@@ -14,6 +14,7 @@ import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/app_web_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:denuanime/utils/datetime_formatter.dart';
+import 'package:denuanime/utils/reveal_section.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,6 +49,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
 
   int _currentPage = 0;
   bool _expanded = false;
+  final GlobalKey _sectionKey = GlobalKey();
 
   bool _showFab = false;
 
@@ -98,6 +100,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
       appBar: AppBar(title: const Text("VA Details")),
       floatingActionButton: _showFab
           ? FloatingActionButton(
+              tooltip: 'Back to top',
               onPressed: () {
                 _controller.animateTo(
                   0,
@@ -108,18 +111,24 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               child: const Icon(Icons.arrow_upward),
             )
           : null,
-      body: BlocBuilder<PeopleCubit, PeopleState>(
-        builder: (context, state) {
-          return switch (state.personDetails) {
-            AsyncIdle() || AsyncLoading() => const PersonDetailsViewSkeleton(),
-            AsyncFailure(:final message) => ErrorRetry(
-              message: message,
-              onRetry: () =>
-                  context.read<PeopleCubit>().getFullPeopleDetails(widget.id),
-            ),
-            AsyncData(:final value) => _buildContent(context, value),
-          };
-        },
+      body: SafeArea(
+        // landscape: keep content clear of the display cutout and side bars
+        top: false,
+        bottom: false,
+        child: BlocBuilder<PeopleCubit, PeopleState>(
+          builder: (context, state) {
+            return switch (state.personDetails) {
+              AsyncIdle() ||
+              AsyncLoading() => const PersonDetailsViewSkeleton(),
+              AsyncFailure(:final message) => ErrorRetry(
+                message: message,
+                onRetry: () =>
+                    context.read<PeopleCubit>().getFullPeopleDetails(widget.id),
+              ),
+              AsyncData(:final value) => _buildContent(context, value),
+            };
+          },
+        ),
       ),
     );
   }
@@ -248,6 +257,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                 //* about
                 const SizedBox(height: 12),
                 AnimatedSize(
+                  key: _sectionKey,
                   alignment: Alignment.topLeft,
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
@@ -267,6 +277,9 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
+                      if (_expanded) {
+                        revealSectionTop(_sectionKey);
+                      }
                       setState(() {
                         _expanded = !_expanded;
                       });
@@ -316,6 +329,11 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               );
             },
           ),
+
+        // room under the last row so the back-to-top button doesn't cover it
+        SliverToBoxAdapter(
+          child: SizedBox(height: 88 + MediaQuery.paddingOf(context).bottom),
+        ),
       ], //* end
     );
   }

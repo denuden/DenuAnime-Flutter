@@ -8,6 +8,7 @@ import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/anime/domain/cubits/anime_state.dart';
 import 'package:denuanime/utils/core/async_value.dart';
+import 'package:denuanime/utils/core/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AnimeCubit extends Cubit<AnimeState> {
@@ -47,7 +48,7 @@ class AnimeCubit extends Cubit<AnimeState> {
       emit(state.copyWith(animes: AsyncFailure(e.message.toString())));
     } catch (e) {
       if (isClosed || id != _searchId) return;
-      emit(state.copyWith(animes: AsyncFailure(e.toString())));
+      emit(state.copyWith(animes: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -93,7 +94,7 @@ class AnimeCubit extends Cubit<AnimeState> {
       emit(state.copyWith(genres: AsyncFailure(e.message)));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(genres: AsyncFailure(e.toString())));
+      emit(state.copyWith(genres: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -106,7 +107,7 @@ class AnimeCubit extends Cubit<AnimeState> {
       emit(state.copyWith(recommendations: AsyncData(result)));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(recommendations: AsyncFailure(e.toString())));
+      emit(state.copyWith(recommendations: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -122,7 +123,7 @@ class AnimeCubit extends Cubit<AnimeState> {
       emit(state.copyWith(animeDetails: AsyncFailure(e.message.toString())));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(animeDetails: AsyncFailure(e.toString())));
+      emit(state.copyWith(animeDetails: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -138,7 +139,7 @@ class AnimeCubit extends Cubit<AnimeState> {
       emit(state.copyWith(characters: AsyncFailure(e.message.toString())));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(characters: AsyncFailure(e.toString())));
+      emit(state.copyWith(characters: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -167,7 +168,7 @@ class AnimeCubit extends Cubit<AnimeState> {
       emit(state.copyWith(recents: AsyncFailure(e.message.toString())));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(recents: AsyncFailure(e.toString())));
+      emit(state.copyWith(recents: AsyncFailure(errorMessage(e))));
     }
   }
 

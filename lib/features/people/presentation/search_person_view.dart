@@ -99,7 +99,8 @@ class _SearchPersonViewState extends State<SearchPersonView> {
           SearchAnchor(
             viewHintText: "Search people...",
             searchController: searchController,
-            isFullScreen: false,
+            // full screen: the anchored popup left uncovered strips around it
+            isFullScreen: true,
             textInputAction: TextInputAction.done,
             keyboardType: TextInputType.text,
             builder: (context, controller) {
@@ -136,6 +137,29 @@ class _SearchPersonViewState extends State<SearchPersonView> {
               searchController.clear();
             },
             suggestionsBuilder: (context, controller) {
+              final typed = controller.text.trim();
+              if (typed.isNotEmpty) {
+                return [
+                  ListTile(
+                    leading: const Icon(Icons.search),
+                    title: Text('Search for "$typed"'),
+                    onTap: () {
+                      _searchPeople(typed);
+                      searchController.closeView(typed);
+                      searchController.clear();
+                    },
+                  ),
+                ];
+              }
+              if (_previousSearches.isEmpty) {
+                return const [
+                  ListTile(
+                    leading: Icon(Icons.search),
+                    title: Text("Type a name and press search"),
+                    subtitle: Text("Your recent searches will show here"),
+                  ),
+                ];
+              }
               return _previousSearches.map((query) {
                 return ListTile(
                   leading: const Icon(Icons.history),

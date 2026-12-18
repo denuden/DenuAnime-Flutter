@@ -5,6 +5,7 @@ import 'package:denuanime/features/anime/data/request/favorite_anime_request.dar
 import 'package:denuanime/features/anime/data/request/toggle_watch_state_request.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/add_favorite_exception.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/no_user_exception.dart';
+import 'package:denuanime/utils/core/error_message.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AnimeFirebaseDatasource {
@@ -40,8 +41,10 @@ class AnimeFirebaseDatasource {
               'score': request.score,
               'season': request.season,
               'year': request.year,
-              'added_at': todayTimeStamp,
-              'watch_state': null,
+              'added_at': request.restoreAddedAt == null
+                  ? todayTimeStamp
+                  : Timestamp.fromDate(request.restoreAddedAt!),
+              'watch_state': request.restoreWatchState,
             })
             .timeout(const Duration(seconds: 10));
       }
@@ -52,7 +55,7 @@ class AnimeFirebaseDatasource {
     } on FirebaseException catch (e) {
       throw FavoriteException(e.message ?? "Failed to add favorite");
     } catch (e) {
-      throw FavoriteException("Something went wrong. $e");
+      throw FavoriteException(errorMessage(e));
     }
   }
 
@@ -90,7 +93,7 @@ class AnimeFirebaseDatasource {
     } on FirebaseException catch (e) {
       throw FavoriteException(e.message ?? "Failed to toggle watch state");
     } catch (e) {
-      throw FavoriteException("Something went wrong. $e");
+      throw FavoriteException(errorMessage(e));
     }
   }
 }

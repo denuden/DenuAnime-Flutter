@@ -98,7 +98,8 @@ class _AnimeSearchViewState extends State<AnimeSearchView> {
           SearchAnchor(
             viewHintText: "Search anime titles...",
             searchController: searchController,
-            isFullScreen: false,
+            // full screen: the anchored popup left uncovered strips around it
+            isFullScreen: true,
             textInputAction: TextInputAction.search,
             keyboardType: TextInputType.text,
             builder: (context, controller) {
@@ -135,6 +136,29 @@ class _AnimeSearchViewState extends State<AnimeSearchView> {
               searchController.clear();
             },
             suggestionsBuilder: (context, controller) {
+              final typed = controller.text.trim();
+              if (typed.isNotEmpty) {
+                return [
+                  ListTile(
+                    leading: const Icon(Icons.search),
+                    title: Text('Search for "$typed"'),
+                    onTap: () {
+                      _searchAnime(typed);
+                      searchController.closeView(typed);
+                      searchController.clear();
+                    },
+                  ),
+                ];
+              }
+              if (_previousSearches.isEmpty) {
+                return const [
+                  ListTile(
+                    leading: Icon(Icons.search),
+                    title: Text("Type an anime title and press search"),
+                    subtitle: Text("Your recent searches will show here"),
+                  ),
+                ];
+              }
               return _previousSearches.map((query) {
                 return ListTile(
                   leading: const Icon(Icons.history),

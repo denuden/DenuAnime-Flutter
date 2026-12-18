@@ -61,6 +61,7 @@ class AnimeDetailsModel {
 
   //* =============== for firebase
   final String? added_at;
+  final DateTime? added_at_date; // raw added_at, so Undo can restore it exactly
   final String? watch_state;
 
   const AnimeDetailsModel({
@@ -107,6 +108,7 @@ class AnimeDetailsModel {
 
     //*====== firebase
     this.added_at,
+    this.added_at_date,
     this.watch_state,
   });
 
@@ -204,6 +206,7 @@ class AnimeDetailsModel {
               'MMMM dd, yyyy',
             ).format((json['added_at'] as Timestamp).toDate()),
 
+      added_at_date: (json['added_at'] as Timestamp?)?.toDate(),
       watch_state: json['watch_state'] as String?,
     );
   }

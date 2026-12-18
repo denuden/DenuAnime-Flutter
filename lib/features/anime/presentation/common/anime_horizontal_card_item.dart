@@ -177,7 +177,7 @@ class AnimeHorizontalCardItem extends StatelessWidget {
                           child: Text(
                             DateTimeFormatter.formatFromIso(
                               model.entry?.trailer?.published_at ?? '',
-                              "dd-MM-yy",
+                              "MMM d, yyyy",
                             ),
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodySmall,

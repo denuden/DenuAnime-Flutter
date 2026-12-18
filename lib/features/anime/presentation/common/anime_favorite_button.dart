@@ -24,7 +24,7 @@ class FavoriteButton extends StatelessWidget {
     );
 
     return IconButton.filledTonal(
-      tooltip: 'Favorite',
+      tooltip: isFav ? 'Remove from favorites' : 'Add to favorites',
       style: ButtonStyle(
         backgroundColor: WidgetStatePropertyAll(
           secondary.withValues(alpha: 0.5),

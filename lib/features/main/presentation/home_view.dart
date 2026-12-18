@@ -684,6 +684,8 @@ class _HomeViewState extends State<HomeView> {
               final isLoading = state.recents is AsyncLoading;
 
               return SegmentedButton<RecentSegmentedButton>(
+                // the checkmark made the selected segment, and the whole control, change width
+                showSelectedIcon: false,
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.resolveWith<Color?>((
                     states,
