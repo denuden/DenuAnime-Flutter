@@ -23,8 +23,8 @@ class AnimeRepoImpl implements AnimeRepo {
   AnimeRepoImpl(this.api, this.firebase);
 
   @override
-  Future<List<GenreModel>> getAllGenres() async {
-    final response = await api.getAllGenre();
+  Future<List<GenreModel>> getAllGenres({bool refresh = false}) async {
+    final response = await api.getAllGenre(refresh: refresh);
 
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];
@@ -35,9 +35,10 @@ class AnimeRepoImpl implements AnimeRepo {
 
   @override
   Future<PaginatedResultModel<AnimeDetailsModel>> searchAnime(
-    SearchAnimeRequest request,
-  ) async {
-    final response = await api.searchAnime(request);
+    SearchAnimeRequest request, {
+    bool refresh = false,
+  }) async {
+    final response = await api.searchAnime(request, refresh: refresh);
 
     // an empty list is a valid result (e.g. filters with no matches), not an error
     return PaginatedResultModel(
@@ -49,9 +50,10 @@ class AnimeRepoImpl implements AnimeRepo {
 
   @override
   Future<List<RecommendationModel>> getRecommendations(
-    GetRecommendationsRequest request,
-  ) async {
-    final response = await api.getRecommendations(request);
+    GetRecommendationsRequest request, {
+    bool refresh = false,
+  }) async {
+    final response = await api.getRecommendations(request, refresh: refresh);
 
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];
@@ -62,9 +64,10 @@ class AnimeRepoImpl implements AnimeRepo {
 
   @override
   Future<AnimeDetailsModel> getAnimeDetailsFull(
-    GetAnimeDetailsFullRequest request,
-  ) async {
-    final response = await api.getAnimeDetailsFull(request);
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  }) async {
+    final response = await api.getAnimeDetailsFull(request, refresh: refresh);
 
     if (response.data != null) {
       return response.data ?? const AnimeDetailsModel();
@@ -75,9 +78,10 @@ class AnimeRepoImpl implements AnimeRepo {
 
   @override
   Future<List<AnimeCharactersModel>> getAnimeCharacters(
-    GetAnimeDetailsFullRequest request,
-  ) async {
-    final response = await api.getAnimeCharacters(request);
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  }) async {
+    final response = await api.getAnimeCharacters(request, refresh: refresh);
 
     if (response.data != null) {
       return response.data ?? [];
@@ -87,8 +91,10 @@ class AnimeRepoImpl implements AnimeRepo {
   }
 
   @override
-  Future<List<AnimeDetailsModel>> getLatestSchedules() async {
-    final response = await api.getLatestSchedules();
+  Future<List<AnimeDetailsModel>> getLatestSchedules({
+    bool refresh = false,
+  }) async {
+    final response = await api.getLatestSchedules(refresh: refresh);
 
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];
@@ -98,8 +104,10 @@ class AnimeRepoImpl implements AnimeRepo {
   }
 
   @override
-  Future<List<AnimeDetailsModel>> getSeasonalAnimeCurrent() async {
-    final response = await api.getSeasonalAnimeCurrent();
+  Future<List<AnimeDetailsModel>> getSeasonalAnimeCurrent({
+    bool refresh = false,
+  }) async {
+    final response = await api.getSeasonalAnimeCurrent(refresh: refresh);
 
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];
@@ -109,8 +117,10 @@ class AnimeRepoImpl implements AnimeRepo {
   }
 
   @override
-  Future<List<AnimeDetailsModel>> getSeasonalAnimeUpcoming() async {
-    final response = await api.getSeasonalAnimeUpcoming();
+  Future<List<AnimeDetailsModel>> getSeasonalAnimeUpcoming({
+    bool refresh = false,
+  }) async {
+    final response = await api.getSeasonalAnimeUpcoming(refresh: refresh);
 
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];

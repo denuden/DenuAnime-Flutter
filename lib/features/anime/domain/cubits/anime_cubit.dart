@@ -23,7 +23,10 @@ class AnimeCubit extends Cubit<AnimeState> {
   int _searchId = 0;
 
   // * ================== search anime
-  Future<void> searchAnime(SearchAnimeRequest request) async {
+  Future<void> searchAnime(
+    SearchAnimeRequest request, {
+    bool refresh = false,
+  }) async {
     final id = ++_searchId;
     _currentRequest = request.copyWith(page: () => 1);
     emit(
@@ -34,7 +37,10 @@ class AnimeCubit extends Cubit<AnimeState> {
       ),
     );
     try {
-      final result = await animeRepo.searchAnime(_currentRequest);
+      final result = await animeRepo.searchAnime(
+        _currentRequest,
+        refresh: refresh,
+      );
 
       if (isClosed || id != _searchId) return;
       emit(
@@ -82,11 +88,11 @@ class AnimeCubit extends Cubit<AnimeState> {
 
   // * ================== end search anime
 
-  Future<void> getAllGenres() async {
+  Future<void> getAllGenres({bool refresh = false}) async {
     emit(state.copyWith(genres: const AsyncLoading()));
 
     try {
-      final genres = await animeRepo.getAllGenres();
+      final genres = await animeRepo.getAllGenres(refresh: refresh);
       if (isClosed) return;
       emit(state.copyWith(genres: AsyncData(genres)));
     } on HttpException catch (e) {
@@ -98,11 +104,17 @@ class AnimeCubit extends Cubit<AnimeState> {
     }
   }
 
-  Future<void> getAllRecommendations(GetRecommendationsRequest request) async {
+  Future<void> getAllRecommendations(
+    GetRecommendationsRequest request, {
+    bool refresh = false,
+  }) async {
     emit(state.copyWith(recommendations: const AsyncLoading()));
 
     try {
-      final result = await animeRepo.getRecommendations(request);
+      final result = await animeRepo.getRecommendations(
+        request,
+        refresh: refresh,
+      );
       if (isClosed) return;
       emit(state.copyWith(recommendations: AsyncData(result)));
     } catch (e) {
@@ -111,11 +123,17 @@ class AnimeCubit extends Cubit<AnimeState> {
     }
   }
 
-  Future<void> getAnimeDetailsFull(GetAnimeDetailsFullRequest request) async {
+  Future<void> getAnimeDetailsFull(
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  }) async {
     emit(state.copyWith(animeDetails: const AsyncLoading()));
 
     try {
-      final result = await animeRepo.getAnimeDetailsFull(request);
+      final result = await animeRepo.getAnimeDetailsFull(
+        request,
+        refresh: refresh,
+      );
       if (isClosed) return;
       emit(state.copyWith(animeDetails: AsyncData(result)));
     } on HttpException catch (e) {
@@ -127,11 +145,17 @@ class AnimeCubit extends Cubit<AnimeState> {
     }
   }
 
-  Future<void> getAnimeCharacters(GetAnimeDetailsFullRequest request) async {
+  Future<void> getAnimeCharacters(
+    GetAnimeDetailsFullRequest request, {
+    bool refresh = false,
+  }) async {
     emit(state.copyWith(characters: const AsyncLoading()));
 
     try {
-      final result = await animeRepo.getAnimeCharacters(request);
+      final result = await animeRepo.getAnimeCharacters(
+        request,
+        refresh: refresh,
+      );
       if (isClosed) return;
       emit(state.copyWith(characters: AsyncData(result)));
     } on HttpException catch (e) {
@@ -143,31 +167,34 @@ class AnimeCubit extends Cubit<AnimeState> {
     }
   }
 
-  Future<void> getLatestSchedules() =>
-      _loadRecents(() => animeRepo.getLatestSchedules());
+  Future<void> getLatestSchedules({bool refresh = false}) =>
+      _loadRecents(() => animeRepo.getLatestSchedules(refresh: refresh));
 
-  Future<void> getSeasonalAnimeCurrent() =>
-      _loadRecents(() => animeRepo.getSeasonalAnimeCurrent());
+  Future<void> getSeasonalAnimeCurrent({bool refresh = false}) =>
+      _loadRecents(() => animeRepo.getSeasonalAnimeCurrent(refresh: refresh));
 
-  Future<void> getSeasonalAnimeUpcoming() =>
-      _loadRecents(() => animeRepo.getSeasonalAnimeUpcoming());
+  Future<void> getSeasonalAnimeUpcoming({bool refresh = false}) =>
+      _loadRecents(() => animeRepo.getSeasonalAnimeUpcoming(refresh: refresh));
+
+  // latest recents load wins: a tab switch or pull-to-refresh while one is
+  // still queued must go through, and the older answer is dropped
+  int _recentsId = 0;
 
   Future<void> _loadRecents(
     Future<List<AnimeDetailsModel>> Function() fetch,
   ) async {
-    if (state.recents is AsyncLoading) return;
-
+    final id = ++_recentsId;
     emit(state.copyWith(recents: const AsyncLoading()));
 
     try {
       final result = await fetch();
-      if (isClosed) return;
+      if (isClosed || id != _recentsId) return;
       emit(state.copyWith(recents: AsyncData(result)));
     } on HttpException catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _recentsId) return;
       emit(state.copyWith(recents: AsyncFailure(e.message.toString())));
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _recentsId) return;
       emit(state.copyWith(recents: AsyncFailure(errorMessage(e))));
     }
   }

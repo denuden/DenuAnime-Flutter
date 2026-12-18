@@ -3,8 +3,11 @@ import 'package:denuanime/features/people/data/request/search_people_request.dar
 import 'package:denuanime/features/people/domain/entities/people_model.dart';
 
 abstract class PeopleRepo {
-  Future<List<PeopleModel>> searchPeople(SearchPeopleRequest request);
-  Future<PeopleModel> getPeopleDetails(int id);
-  Future<PeopleModel> getFullPeopleDetails(int id);
-  Future<List<ImageTypeModel>> getPictures(int id);
+  Future<List<PeopleModel>> searchPeople(
+    SearchPeopleRequest request, {
+    bool refresh = false,
+  });
+  Future<PeopleModel> getPeopleDetails(int id, {bool refresh = false});
+  Future<PeopleModel> getFullPeopleDetails(int id, {bool refresh = false});
+  Future<List<ImageTypeModel>> getPictures(int id, {bool refresh = false});
 }

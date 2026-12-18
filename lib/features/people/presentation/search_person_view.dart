@@ -235,8 +235,10 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
 
-          onRefresh: () =>
-              context.read<PeopleCubit>().searchPeople(_lastRequest),
+          onRefresh: () => context.read<PeopleCubit>().searchPeople(
+            _lastRequest,
+            refresh: true,
+          ),
         ),
         SliverList.builder(
           itemCount: people.length,

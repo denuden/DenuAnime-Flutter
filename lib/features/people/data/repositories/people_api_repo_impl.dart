@@ -12,8 +12,11 @@ class PeopleApiRepoImpl implements PeopleRepo {
   PeopleApiRepoImpl(this.api);
 
   @override
-  Future<List<PeopleModel>> searchPeople(SearchPeopleRequest request) async {
-    final response = await api.searchPeople(request);
+  Future<List<PeopleModel>> searchPeople(
+    SearchPeopleRequest request, {
+    bool refresh = false,
+  }) async {
+    final response = await api.searchPeople(request, refresh: refresh);
 
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];
@@ -23,8 +26,8 @@ class PeopleApiRepoImpl implements PeopleRepo {
   }
 
   @override
-  Future<PeopleModel> getPeopleDetails(int id) async {
-    final response = await api.getPeopleDetails(id);
+  Future<PeopleModel> getPeopleDetails(int id, {bool refresh = false}) async {
+    final response = await api.getPeopleDetails(id, refresh: refresh);
 
     if (response.data != null) {
       return response.data ?? const PeopleModel();
@@ -34,8 +37,11 @@ class PeopleApiRepoImpl implements PeopleRepo {
   }
 
   @override
-  Future<PeopleModel> getFullPeopleDetails(int id) async {
-    final response = await api.getFullPeopleDetails(id);
+  Future<PeopleModel> getFullPeopleDetails(
+    int id, {
+    bool refresh = false,
+  }) async {
+    final response = await api.getFullPeopleDetails(id, refresh: refresh);
 
     if (response.data != null) {
       return response.data ?? const PeopleModel();
@@ -45,8 +51,11 @@ class PeopleApiRepoImpl implements PeopleRepo {
   }
 
   @override
-  Future<List<ImageTypeModel>> getPictures(int id) async {
-    final response = await api.getPictures(id);
+  Future<List<ImageTypeModel>> getPictures(
+    int id, {
+    bool refresh = false,
+  }) async {
+    final response = await api.getPictures(id, refresh: refresh);
 
     if (response.data != null && response.data?.isNotEmpty == true) {
       return response.data ?? [];

@@ -137,8 +137,10 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
               slivers: [
                 CupertinoSliverRefreshControl(
                   refreshTriggerPullDistance: 180,
-                  onRefresh: () =>
-                      context.read<AnimeCubit>().searchAnime(_requestHolder!),
+                  onRefresh: () => context.read<AnimeCubit>().searchAnime(
+                    _requestHolder!,
+                    refresh: true,
+                  ),
                 ),
 
                 SliverGrid.builder(
