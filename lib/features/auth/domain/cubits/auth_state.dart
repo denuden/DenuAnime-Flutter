@@ -14,21 +14,28 @@ class AuthState {
   /// Idle → normal, Loading → spinner, Failure → show message.
   final Async<void> submission;
 
+  /// True while a Google sign-in is running, so the spinner shows on the
+  /// Google button and not on the email one.
+  final bool isGoogleLoading;
+
   const AuthState({
     this.status = AuthStatus.unknown,
     this.user,
     this.submission = const AsyncIdle(),
+    this.isGoogleLoading = false,
   });
 
   AuthState copyWith({
     AuthStatus? status,
     ValueGetter<AppUserModel?>? user,
     Async<void>? submission,
+    bool? isGoogleLoading,
   }) {
     return AuthState(
       status: status ?? this.status,
       user: user != null ? user() : this.user,
       submission: submission ?? this.submission,
+      isGoogleLoading: isGoogleLoading ?? this.isGoogleLoading,
     );
   }
 }

@@ -78,6 +78,32 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  Future<void> signInWithGoogle() async {
+    if (state.submission is AsyncLoading) return;
+
+    emit(
+      state.copyWith(submission: const AsyncLoading(), isGoogleLoading: true),
+    );
+
+    try {
+      // Null means the picker was closed, which isn't an error.
+      await authRepo.signInWithGoogle();
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(submission: const AsyncIdle(), isGoogleLoading: false),
+      );
+    } on AuthFailure catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          submission: AsyncFailure(e.message),
+          isGoogleLoading: false,
+        ),
+      );
+    }
+  }
+
   Future<void> signOut() async {
     if (state.submission is AsyncLoading) return;
     emit(state.copyWith(submission: const AsyncLoading()));

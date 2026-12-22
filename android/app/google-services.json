@@ -12,7 +12,12 @@
           "package_name": "com.example.denuanime"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "721223882849-3k9af0hcji5ug4n0fqkpabii9ol1ubu9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCvfC-RgWhl10IBMpXvzsDL5zo3-rqbCfs"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "721223882849-3k9af0hcji5ug4n0fqkpabii9ol1ubu9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "721223882849-rr3vme8l66rbsb3mhkbscaf8tjb2rf8m.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.denuanime"
+              }
+            }
+          ]
         }
       }
     },
@@ -31,7 +48,28 @@
           "package_name": "com.gmail.vondenuelle.denuanime"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "721223882849-1n8fcl9isvnk2t2lokiar21vqctdr8rd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gmail.vondenuelle.denuanime",
+            "certificate_hash": "3af88681cc316f9dd2cac44517eacdfb9970df85"
+          }
+        },
+        {
+          "client_id": "721223882849-fn5f4s26or288m9pflukpsmbgdecpuur.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gmail.vondenuelle.denuanime",
+            "certificate_hash": "20137bfc477227dea715fc81606e8b07a88e279c"
+          }
+        },
+        {
+          "client_id": "721223882849-3k9af0hcji5ug4n0fqkpabii9ol1ubu9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCvfC-RgWhl10IBMpXvzsDL5zo3-rqbCfs"
@@ -39,7 +77,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "721223882849-3k9af0hcji5ug4n0fqkpabii9ol1ubu9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "721223882849-rr3vme8l66rbsb3mhkbscaf8tjb2rf8m.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.denuanime"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,0 +1,12 @@
+# Auth: Google sign-in (how it works)
+
+- **Flow:** `GoogleSignInButton` → `AuthCubit.signInWithGoogle` → `AuthFirebaseRepoImpl` → `AuthFirebaseDatasource`: `google.authenticate()` gives an ID token, `signInWithCredential` signs in to Firebase, then the auth stream makes `AuthGate` open Home. Same path for new and existing accounts.
+- **google_sign_in v7 API.** One `GoogleSignIn.instance`; `initialize()` must finish exactly once before any other call. `_initGoogle` keeps that future and forgets it if it fails, so the next tap retries. v6 examples don't apply.
+- **Client IDs aren't in Dart.** Android reads the web client (type 3) from `google-services.json`; iOS reads `GIDClientID` and the reversed-ID URL scheme in `Info.plist`, copied from `GoogleService-Info.plist`. Both Firebase files are tracked on purpose. A new signing key needs its SHA-1 in Firebase and a new `google-services.json`.
+- **Closing the picker** throws `GoogleSignInException(canceled)`; the repo returns null and the cubit goes back to idle. Gotcha: Android also reports some setup mistakes (missing SHA-1) as `canceled`, so "I picked an account and nothing happened" means check the SHA-1. Debug logs the exception.
+- **Errors:** `googleSignInErrorMessage` (raw in debug, friendly in release). `account-exists-with-different-credential` always shows "Sign in with your password instead".
+- **Sign-out** signs out of Google first, best effort, then Firebase, so a Google error can't keep the user signed in. A Firebase failure after picking an account also signs out of Google, so the next try starts from the picker.
+- **Same email = same account is Firebase's own behaviour** ("one account per email address"); there is no linking code. Expected: a verified email keeps its password and gains Google; an unverified one is taken over by Google and loses the password. The Firebase docs only say the provider changes to Google automatically, so AUTH-7 to AUTH-9 are checked by hand. Firebase fully trusts Google only for @gmail.com addresses.
+- **Email verification:** Google sign-in needs no verification email. The app never calls `sendEmailVerification`, and no screen shows `AppUserModel.isEmailVerified` yet.
+- **Spinner:** `submission` disables both buttons; `AuthState.isGoogleLoading` says which one shows the spinner.
+- **Photo:** `_photoOf` uses the account's own photo, else the Google provider's (an older email account can have none of its own). `UserAvatar` shows the letter while loading, on error, or with no photo.
