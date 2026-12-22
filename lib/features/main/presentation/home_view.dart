@@ -244,6 +244,7 @@ class _HomeViewState extends State<HomeView> {
       onSignOut: _onSignOut,
       name: user?.name ?? 'No display name',
       email: user?.email ?? "Email not found",
+      photo: user?.photo,
     );
 
     //*============ changing of content for drawer

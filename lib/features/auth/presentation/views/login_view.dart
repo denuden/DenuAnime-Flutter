@@ -2,6 +2,7 @@ import 'package:denuanime/features/auth/data/request/sign_in_request.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_state.dart';
 import 'package:denuanime/features/auth/presentation/common/background.dart';
+import 'package:denuanime/features/auth/presentation/common/google_sign_in_button.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -170,7 +171,7 @@ class _LoginViewState extends State<LoginView> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: isLoading ? null : _submit,
-                          child: isLoading
+                          child: isLoading && !state.isGoogleLoading
                               ? const SizedBox(
                                   height: 20,
                                   width: 20,
@@ -231,7 +232,7 @@ class _LoginViewState extends State<LoginView> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -249,19 +250,7 @@ class _LoginViewState extends State<LoginView> {
                       //     ),
                       //   ),
                       // ),
-                      SizedBox(
-                        width: 64,
-                        height: 64,
-                        child: Card(
-                          child: Center(
-                            child: Image.asset(
-                              'assets/icons/ic_google.png',
-                              width: 28,
-                              height: 28,
-                            ),
-                          ),
-                        ),
-                      ),
+                      GoogleSignInButton(),
                     ],
                   ),
                 ],

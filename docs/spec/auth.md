@@ -1,0 +1,15 @@
+# Auth spec (prefix AUTH)
+Signing in and out: Google sign-in next to the existing email and password. Android and iOS only.
+
+| ID | Requirement | Why | Status | Proven by |
+|---|---|---|---|---|
+| AUTH-1 | Tapping the Google button on Sign In or Register opens the Google account picker, and choosing an account signs the user in and opens Home. | the button was only a picture | done | `test/features/auth/google_sign_in_test.dart`, `test/features/auth/google_sign_in_button_test.dart` "AUTH-1 …"; manual: pick an account → Home opens |
+| AUTH-2 | A first-time Google user gets an account without filling in the Register form, with the name, email and photo from Google. | one tap, no form | done | `test/features/auth/google_sign_in_test.dart` "AUTH-2 …"; manual: first-time Google account signs in with no form |
+| AUTH-3 | Closing the Google picker returns to the same screen with no error message. | cancelling isn't a failure | done | `test/features/auth/google_sign_in_test.dart`, `test/features/auth/google_sign_in_button_test.dart` "AUTH-3 …" |
+| AUTH-4 | While a sign-in is running, the Google button and the email button are both disabled. | a double tap starts two sign-ins | done | `test/features/auth/google_sign_in_test.dart`, `test/features/auth/google_sign_in_button_test.dart` "AUTH-4 …" |
+| AUTH-5 | A failed Google sign-in (offline, setup or Firebase error) shows a short friendly message; release builds show no raw exception text. Known limit: Android can report a setup mistake (e.g. a missing SHA-1) as cancelled, and then nothing shows. | same rule as APP-1 | done | `test/features/auth/google_sign_in_test.dart` "AUTH-5 …"; manual: sign in once on a release APK |
+| AUTH-6 | Signing out also signs out of Google, so the next Google sign-in asks which account to use. | the picker silently reused the old account | done | `test/features/auth/google_sign_in_test.dart` "AUTH-6 …"; manual: sign out, tap Google → asks which account |
+| AUTH-7 | Signing in with Google using the email of an existing email/password account opens that same account, with its favorites. | no lost favorites or duplicate accounts | done | manual: email/password account with a favorite, sign out, Google with the same email → same favorites |
+| AUTH-8 | If that existing account's email was already verified, Google is added to it and the password keeps working. | tie the two together | done | manual: same with a verified email → Google and the password both work |
+| AUTH-9 | If that existing account's email was not verified, signing in with Google leaves the email verified and Google takes over; the old password stops working. | Google proves the email is theirs, so no extra verification email is needed | done | manual: same with an unverified email → signed in, old password refused |
+| AUTH-10 | The drawer shows the user's Google profile photo, or the first letter of the name when there is no photo or it fails to load. | nicer than a letter | done | `test/features/main/user_avatar_test.dart`, `test/features/auth/google_sign_in_test.dart` "AUTH-10 …"; manual: drawer shows the Google photo |

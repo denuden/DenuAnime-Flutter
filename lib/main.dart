@@ -28,6 +28,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 Future<void> main() async {
   if (!kReleaseMode) return _start();
@@ -85,7 +86,7 @@ class MainApp extends StatelessWidget {
 
   //* -------- Auth Firebase
   late final AuthFirebaseDatasource authFirebaseDatasource =
-      AuthFirebaseDatasource(FirebaseAuth.instance);
+      AuthFirebaseDatasource(FirebaseAuth.instance, GoogleSignIn.instance);
   late final AuthRepo authRepo = AuthFirebaseRepoImpl(authFirebaseDatasource);
 
   //* -------------------------

@@ -1,11 +1,15 @@
 import 'package:denuanime/features/auth/data/request/register_request.dart';
 import 'package:denuanime/features/auth/data/request/sign_in_request.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthFirebaseDatasource {
   final FirebaseAuth auth;
+  final GoogleSignIn google;
+  Future<void>? _googleReady;
 
-  AuthFirebaseDatasource(this.auth);
+  AuthFirebaseDatasource(this.auth, this.google);
 
   Stream<User?> authStateChanges() {
     return auth.userChanges();
@@ -25,7 +29,46 @@ class AuthFirebaseDatasource {
     );
   }
 
-  Future<void> signOut() {
-    return auth.signOut();
+  /// Opens the Google account picker, then signs in to Firebase with the
+  /// chosen account. Throws [GoogleSignInException] when the picker is closed.
+  Future<UserCredential> signInWithGoogle() async {
+    await _initGoogle();
+    final account = await google.authenticate();
+    try {
+      return await auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: account.authentication.idToken),
+      );
+    } catch (_) {
+      // Forget the picked account, so the next try starts from the picker.
+      await _signOutGoogle();
+      rethrow;
+    }
+  }
+
+  Future<void> signOut() async {
+    await _signOutGoogle();
+    await auth.signOut();
+  }
+
+  // The plugin must be initialized exactly once, before any other call.
+  // The client IDs come from google-services.json (Android) and Info.plist
+  // (iOS). A failed init is forgotten so the next tap can try again.
+  Future<void> _initGoogle() async {
+    try {
+      await (_googleReady ??= google.initialize());
+    } catch (_) {
+      _googleReady = null;
+      rethrow;
+    }
+  }
+
+  // Best effort: a Google error must not keep the user signed in to the app.
+  Future<void> _signOutGoogle() async {
+    try {
+      await _initGoogle();
+      await google.signOut();
+    } catch (e) {
+      if (kDebugMode) debugPrint('Google sign-out failed: $e');
+    }
   }
 }

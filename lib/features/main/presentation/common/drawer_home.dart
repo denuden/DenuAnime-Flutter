@@ -1,4 +1,5 @@
 import 'package:denuanime/features/auth/presentation/common/background_glow.dart';
+import 'package:denuanime/features/main/presentation/common/user_avatar.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -7,6 +8,7 @@ class HomeDrawer extends StatelessWidget {
   final int selected;
   final String name;
   final String email;
+  final String? photo;
   final void Function(int) onSelect;
   final void Function() onSignOut;
 
@@ -15,6 +17,7 @@ class HomeDrawer extends StatelessWidget {
     required this.selected,
     required this.name,
     required this.email,
+    this.photo,
     required this.onSelect,
     required this.onSignOut,
   });
@@ -147,23 +150,7 @@ class HomeDrawer extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: primary, width: 3),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  name.trim().isEmpty
-                                      ? '?'
-                                      : name.trim()[0].toUpperCase(),
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(color: primary),
-                                ),
-                              ),
-                            ),
+                            UserAvatar(name: name, photo: photo),
 
                             const SizedBox(width: 16),
                             //*names

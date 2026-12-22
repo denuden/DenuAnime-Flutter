@@ -9,6 +9,9 @@ abstract class AuthRepo {
 
   Future<AppUserModel?> signInWithEmail(SignInRequest request);
   Future<AppUserModel?> registerWithEmail(RegisterRequest request);
+
+  /// Returns null when the user closes the Google account picker.
+  Future<AppUserModel?> signInWithGoogle();
   Future<void> signOut();
   Future<AppUserModel?> getCurrentUser();
 }
