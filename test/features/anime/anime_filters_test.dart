@@ -161,4 +161,54 @@ void main() {
     expect(find.text('Drama'), findsOneWidget);
     expect(selected(cubit), [1]);
   });
+
+  testWidgets('APP-32 Exclude Unapproved is remembered and applied again', (
+    tester,
+  ) async {
+    final repo = _FakeGenresRepo();
+    SearchAnimeRequest? applied;
+    await tester.pumpWidget(
+      RepositoryProvider<AnimeRepo>.value(
+        value: repo,
+        child: MaterialApp(
+          theme: darkMode,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async =>
+                    applied = await showModalBottomSheet<SearchAnimeRequest>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => AnimeFilterBottomSheet(
+                        request: applied ?? const SearchAnimeRequest(),
+                      ),
+                    ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Future<void> openAndApply({bool shouldTap = false}) async {
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      if (shouldTap) {
+        await tester.ensureVisible(find.text('Exclude Unapproved'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Exclude Unapproved'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Apply Filters'));
+      await tester.pumpAndSettle();
+    }
+
+    await openAndApply(shouldTap: true);
+    expect(applied?.unapproved, 'false');
+    await openAndApply();
+    expect(applied?.unapproved, 'false');
+    await openAndApply(shouldTap: true);
+    expect(applied?.unapproved, isNull);
+  });
 }

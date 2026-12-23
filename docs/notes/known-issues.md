@@ -11,5 +11,4 @@ Carried over from the 1.0.1 working notes (`CHANGES-1.0.1.md`, folded in here at
 - **Overall app padding:** left as is.
 - **iOS simulator: Explore's filter sheet can empty the accessibility tree.** It happens once the "Search by Title" field has scrolled out of view, and lasts until the app restarts. Taps still work. A separate `Semantics` container (worse) and a plain `hintText` (no change) didn't help; the cause may be in Flutter's iOS engine, not proven. Check with VoiceOver on a real iPhone.
 - **Dragging the filter sheet's handle up doesn't expand it;** dragging its content does (the handle belongs to the modal, not to `DraggableScrollableSheet`).
-- **"Exclude Unapproved" in Explore's filters** shows off when the sheet is reopened, and Apply then drops it.
 - **Favorites can say "No favorites yet" for a moment** on a newly signed-in phone that loses its connection before Firestore answers (Recents handles this, REC-14).

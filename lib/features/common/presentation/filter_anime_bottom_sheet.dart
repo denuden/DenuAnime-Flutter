@@ -106,7 +106,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
     _sfw = widget.request.sfw == "true" ? true : false;
     _sfwStrict = widget.request.sfw_strict == "true" ? true : false;
-    _excludeUnapproved = widget.request.unapproved == "true" ? true : false;
+    _excludeUnapproved = widget.request.unapproved == "false" ? true : false;
 
     _scoreRangeValues = RangeValues(
       double.tryParse(widget.request.min_score ?? '0') ?? 0,

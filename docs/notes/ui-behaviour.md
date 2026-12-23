@@ -14,3 +14,4 @@
 - **Favorites rows have a fixed height** (they animate with `AnimatedPositioned`), worked out from the text size. Change the formula when a row gets another line.
 - **Details headers:** `HeaderTitles` fades the titles over the header's own height (it is shorter in landscape) and shrinks them only when large text would reach the buttons.
 - **In-app browser retry uses `loadRequest`, not `reload`:** on iOS `reload` does nothing when no page has loaded yet.
+- **iOS status bar:** the splash's `fullscreen: true` sets `UIStatusBarHidden`, which hides the clock during the splash. `UIViewControllerBasedStatusBarAppearance` must be `true` in `Info.plist` so Flutter shows it again afterwards; `SystemChrome.setEnabledSystemUIMode` didn't work with `false`. Running `flutter_native_splash:create` again may set it back to `false`.

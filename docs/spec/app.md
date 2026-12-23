@@ -34,3 +34,5 @@ App-wide behaviour that isn't owned by one feature: how errors and logs show, ex
 | APP-29 | When pull-to-refresh fails, what was already loaded stays on screen and a message says why. | loaded pages turned into error pages | done | `test/features/anime/refresh_test.dart` "APP-29 …"; manual: offline, pull to refresh on Home and anime details |
 | APP-30 | In Explore, a later page that fails to load shows Retry, and nothing more is requested until it is tapped. | it failed in silence and kept asking | done | `test/features/anime/refresh_test.dart` "APP-30 …" |
 | APP-31 | In-app browser links that start with `http://` open over https. | both phones block plain http pages, so "Official Site" never opened | done | manual: Attack on Titan → External → Official Site |
+| APP-32 | "Exclude Unapproved" in Explore's filters is still on when the filters are opened again, and Apply keeps it. | it was dropped without a word | done | `test/features/anime/anime_filters_test.dart` "APP-32 …" |
+| APP-33 | On iOS the clock and battery stay visible in the app; only the splash hides them. | the splash setting hid them everywhere | done | manual: open the app on an iPhone |
