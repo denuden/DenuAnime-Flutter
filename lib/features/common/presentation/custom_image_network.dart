@@ -19,9 +19,21 @@ class CustomImageNetwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final placeholderColor = Theme.of(context).colorScheme.secondary;
 
+    final broken = Container(
+      color: placeholderColor,
+      alignment: Alignment.center,
+      child: const Icon(Icons.broken_image),
+    );
+    final boxWidth = width ?? double.infinity;
+
+    // no poster saved: same icon, without a request that can only fail
+    if (imageUrl.isEmpty) {
+      return SizedBox(height: height, width: boxWidth, child: broken);
+    }
+
     return SizedBox(
       height: height,
-      width: width ?? double.infinity,
+      width: boxWidth,
       child: CachedNetworkImage(
         imageUrl: imageUrl,
         fit: boxFit ?? BoxFit.cover,
@@ -32,11 +44,7 @@ class CustomImageNetwork extends StatelessWidget {
         ),
         errorWidget: (context, url, error) {
           debugPrint('Image failed: $url ($error)');
-          return Container(
-            color: placeholderColor,
-            alignment: Alignment.center,
-            child: const Icon(Icons.broken_image),
-          );
+          return broken;
         },
       ),
     );

@@ -6,6 +6,7 @@ import 'package:denuanime/features/anime/data/request/toggle_watch_state_request
 import 'package:denuanime/features/anime/domain/entities/anime_characters_model.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
+import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recommendation_model.dart';
 import 'package:denuanime/features/common/entities/paginated_result_model.dart';
 
@@ -43,4 +44,16 @@ abstract class AnimeRepo {
   Future<void> toggleFavorites(FavoriteAnimeRequest request);
   Stream<List<AnimeDetailsModel>> getAnimeFavorites();
   Future<void> toggleWatchState(ToggleWatchStateRequest request);
+
+  //* ============= recents (visited anime)
+  Future<void> saveRecent(RecentAnimeModel anime);
+
+  /// The newest [limit] visited anime, live.
+  Stream<RecentsPage> watchRecents({required int limit});
+
+  /// One page of anime visited before [before], read once.
+  Future<List<RecentAnimeModel>> getRecentsBefore(
+    DateTime before, {
+    required int limit,
+  });
 }

@@ -1,6 +1,6 @@
 import 'package:denuanime/features/auth/presentation/views/login_view.dart';
 import 'package:denuanime/features/auth/presentation/views/register_view.dart';
-import 'package:denuanime/features/main/presentation/home_view.dart';
+import 'package:denuanime/features/main/presentation/main_shell.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 
@@ -28,9 +28,9 @@ class _LandingViewState extends State<LandingView> {
   }
 
   void navigateToHome() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<HomeView>(builder: (context) => const HomeView()));
+    Navigator.of(context).push(
+      MaterialPageRoute<MainShell>(builder: (context) => const MainShell()),
+    );
   }
 
   //* ================== UI

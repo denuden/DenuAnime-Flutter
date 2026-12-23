@@ -8,7 +8,9 @@ import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/anime_state.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_state.dart';
+import 'package:denuanime/features/anime/domain/cubits/recents_cubit.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
+import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_favorite_button.dart';
 import 'package:denuanime/features/anime/presentation/common/external_info_section.dart';
@@ -57,6 +59,7 @@ class AnimeDetailsView extends StatefulWidget {
 class _AnimeDetailsViewState extends State<AnimeDetailsView> {
   final ScrollController _controller = ScrollController();
   bool _showFab = false;
+  bool _isVisitSaved = false;
 
   //? ============= function
   void onAddToFavorites(AnimeDetailsModel data, bool isFav) {
@@ -69,6 +72,22 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
         season: data.season ?? '---',
         year: data.year ?? 00,
         isFav: isFav,
+      ),
+    );
+  }
+
+  // Once per opening: pull-to-refresh loads the details again but isn't a new visit.
+  void _saveVisit(AnimeDetailsModel data) {
+    if (_isVisitSaved) return;
+    _isVisitSaved = true;
+    context.read<RecentsCubit>().saveVisit(
+      RecentAnimeModel(
+        mal_id: widget.id,
+        title: data.title_english ?? data.title,
+        image_url: data.images?.jpg?.large_image_url,
+        score: data.score,
+        season: data.season,
+        year: data.year,
       ),
     );
   }
@@ -135,7 +154,13 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             ).showSnackBar(SnackBar(content: Text(message)));
           }
         },
-        child: BlocBuilder<AnimeCubit, AnimeState>(
+        child: BlocConsumer<AnimeCubit, AnimeState>(
+          listenWhen: (p, c) => p.animeDetails != c.animeDetails,
+          listener: (context, state) {
+            if (state.animeDetails case AsyncData(:final value)) {
+              _saveVisit(value);
+            }
+          },
           buildWhen: (p, c) => p.animeDetails != c.animeDetails,
           builder: (context, state) {
             return switch (state.animeDetails) {

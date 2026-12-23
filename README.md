@@ -32,6 +32,7 @@ An anime companion app for Android. Find your next anime, look up the characters
 - **Anime details.** Score, rank, popularity and members, episodes, broadcast and duration, studios, producers and licensors, where to stream it, opening and ending theme songs, related media, the cast with their voice actors, and the YouTube trailer.
 - **Characters and voice actors.** Each character's bio, pictures and voice actors, and each voice actor's bio, roles and photos. Search people by name, or browse the top people.
 - **Favorites.** Save any anime and mark it "Up Next" or "Watched". View them as a list or a grid, and filter them. They're stored in your account, so they sync across devices.
+- **Recents.** Every anime you open is kept in your account, last visited first, as a list or a grid.
 - **Account.** Email and Google sign-in, and registration, with Firebase Auth.
 - **Loading and empty states.** Skeleton placeholders while content loads, and a clear message with Retry when something is empty or fails.
 
@@ -39,7 +40,7 @@ An anime companion app for Android. Find your next anime, look up the characters
 - **Flutter** and **Dart**, Material 3, dark theme
 - **flutter_bloc** (Cubits) with feature folders split into data / domain / presentation
 - **Dio** for the REST API
-- **Firebase Auth** and **Cloud Firestore** for accounts and favorites
+- **Firebase Auth** and **Cloud Firestore** for accounts, favorites and recents
 - **cached_network_image**, **skeletonizer**, **webview_flutter**, **url_launcher**
 - Release builds are arm64-only, signed, minified with R8 and Dart-obfuscated
 

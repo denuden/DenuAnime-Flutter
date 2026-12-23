@@ -11,6 +11,10 @@ import 'package:denuanime/features/anime/presentation/anime_explore_view.dart';
 import 'package:denuanime/features/anime/presentation/common/anime_grid_item.dart';
 import 'package:denuanime/features/anime/presentation/common/favorites_list_item.dart';
 import 'package:denuanime/features/anime/presentation/common/more_options.dart';
+import 'package:denuanime/features/anime/presentation/common/screen_view_toggle.dart';
+import 'package:denuanime/features/anime/presentation/common/synced_list_header.dart';
+import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
+import 'package:denuanime/features/auth/presentation/common/sign_in_message.dart';
 import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
@@ -18,15 +22,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AnimeFavoritesView extends StatefulWidget {
-  final Widget drawer;
+  final VoidCallback onOpenMenu;
 
-  const AnimeFavoritesView({super.key, required this.drawer});
+  const AnimeFavoritesView({super.key, required this.onOpenMenu});
 
   @override
   State<AnimeFavoritesView> createState() => _AnimeFavoritesView();
 }
-
-enum ScreenView { list, grid }
 
 class _AnimeFavoritesView extends State<AnimeFavoritesView> {
   //? =========== Variables
@@ -126,175 +128,141 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     final numberOfSaved = context.select((FavoriteCubit c) {
       return c.state.ids.length;
     });
+    final isGuest = context.select((AuthCubit c) => c.state.user == null);
 
     return Scaffold(
-      drawer: widget.drawer,
-
       appBar: AppBar(
         centerTitle: false,
-        title: const Text("Favorites"),
+        // shrinks beside the switch on small phones and with large text
+        title: const FittedBox(fit: BoxFit.scaleDown, child: Text("Favorites")),
         //* =============== drawer
+        leading: DrawerButton(onPressed: widget.onOpenMenu),
         actions: [
-          SegmentedButton<ScreenView>(
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.resolveWith<Color?>((
-                states,
-              ) {
-                if (states.contains(WidgetState.selected)) return primary;
-                return Colors.transparent;
-              }),
-              foregroundColor: WidgetStateProperty.resolveWith<Color?>((
-                states,
-              ) {
-                if (states.contains(WidgetState.selected)) return background;
-                return white;
-              }),
+          if (!isGuest)
+            ScreenViewToggle(
+              selected: screenView,
+              onChanged: (view) => setState(() => screenView = view),
             ),
-            segments: const <ButtonSegment<ScreenView>>[
-              ButtonSegment<ScreenView>(
-                value: ScreenView.grid,
-                tooltip: 'Grid view',
-                icon: Icon(Icons.grid_view),
-              ),
-              ButtonSegment<ScreenView>(
-                value: ScreenView.list,
-                tooltip: 'List view',
-                icon: Icon(Icons.list),
-              ),
-            ],
-            selected: <ScreenView>{screenView},
-            onSelectionChanged: (Set<ScreenView> newSelection) {
-              setState(() {
-                screenView = newSelection.first;
-              });
-            },
-          ),
           // keeps the toggle off the right screen edge
           const SizedBox(width: AppSpacing.sm),
         ],
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            //*Header
-            Row(
-              children: [
-                Text(
-                  "$numberOfSaved saved",
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: inversePrimary,
-                    fontWeight: FontWeight.w500,
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: isGuest
+            ? const SignInMessage(
+                icon: Icons.favorite_outline,
+                message: "Sign in to keep your favorite anime here.",
+              )
+            : _buildBody(numberOfSaved),
+      ),
+    );
+  }
+
+  Widget _buildBody(int numberOfSaved) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          //*Header
+          SyncedListHeader(label: "$numberOfSaved saved"),
+          const SizedBox(height: 12),
+          //*Chips
+          Wrap(
+            alignment: WrapAlignment.start,
+            spacing: 8,
+            children: [
+              for (final (i, label) in _filters.indexed)
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _selectedIndex == i,
+                  showCheckmark: false,
+                  selectedColor: primary,
+                  backgroundColor: Colors.transparent,
+                  labelStyle: TextStyle(
+                    color: _selectedIndex == i ? background : white,
+                  ),
+                  onSelected: (_) => setState(() => _selectedIndex = i),
+                ),
+            ],
+          ),
+
+          //* list
+          const SizedBox(height: 16),
+          BlocBuilder<FavoriteCubit, FavoriteState>(
+            builder: (context, state) {
+              return switch (state.favorites) {
+                AsyncIdle() || AsyncLoading() => const Expanded(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                AsyncFailure(:final message) => Expanded(
+                  child: ErrorRetry(
+                    message: message,
+                    onRetry: context.read<FavoriteCubit>().start,
                   ),
                 ),
-                const Spacer(),
-                const Text("Synced across devices"),
-              ],
-            ),
-            const SizedBox(height: 12),
-            //*Chips
-            Wrap(
-              alignment: WrapAlignment.start,
-              spacing: 8,
-              children: [
-                for (final (i, label) in _filters.indexed)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _selectedIndex == i,
-                    showCheckmark: false,
-                    selectedColor: primary,
-                    backgroundColor: Colors.transparent,
-                    labelStyle: TextStyle(
-                      color: _selectedIndex == i ? background : white,
-                    ),
-                    onSelected: (_) => setState(() => _selectedIndex = i),
-                  ),
-              ],
-            ),
 
-            //* list
-            const SizedBox(height: 16),
-            BlocBuilder<FavoriteCubit, FavoriteState>(
-              builder: (context, state) {
-                return switch (state.favorites) {
-                  AsyncIdle() || AsyncLoading() => const Expanded(
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  AsyncFailure(:final message) => Expanded(
-                    child: ErrorRetry(
-                      message: message,
-                      onRetry: context.read<FavoriteCubit>().start,
-                    ),
-                  ),
+                AsyncData(:final value) when value.isEmpty => Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: BoxBorder.all(color: primary, width: 1),
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsetsGeometry.all(24),
+                            child: Icon(Icons.favorite_outline, color: primary),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          "No favorites yet",
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 16),
 
-                  AsyncData(:final value) when value.isEmpty => Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: BoxBorder.all(color: primary, width: 1),
-                            ),
-                            child: const Padding(
-                              padding: EdgeInsetsGeometry.all(24),
-                              child: Icon(
-                                Icons.favorite_outline,
-                                color: primary,
-                              ),
-                            ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Text(
+                            "Tap the heart on any anime to keep it here. Your list syncs to your account.",
+                            style: Theme.of(context).textTheme.bodyMedium,
+                            textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            "No favorites yet",
-                            style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
                           ),
-                          const SizedBox(height: 16),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                            ),
-                            child: Text(
-                              "Tap the heart on any anime to keep it here. Your list syncs to your account.",
-                              style: Theme.of(context).textTheme.bodyMedium,
-                              textAlign: TextAlign.center,
-                            ),
+                          icon: const Icon(Icons.explore, color: background),
+                          onPressed: () {
+                            _onNavigateToExplore();
+                          },
+                          label: Text(
+                            "Explore Anime",
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: background,
+                                  fontWeight: FontWeight.w500,
+                                ),
                           ),
-                          const SizedBox(height: 24),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                            ),
-                            icon: const Icon(Icons.explore, color: background),
-                            onPressed: () {
-                              _onNavigateToExplore();
-                            },
-                            label: Text(
-                              "Explore Anime",
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: background,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
+                ),
 
-                  AsyncData(:final value) => _buildFavorites(value),
-                };
-              },
-            ),
-          ],
-        ),
+                AsyncData(:final value) => _buildFavorites(value),
+              };
+            },
+          ),
+        ],
       ),
     );
   }
