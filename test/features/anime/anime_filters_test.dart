@@ -38,6 +38,16 @@ void main() {
     expect(selected(cubit), isEmpty);
   });
 
+  test('APP-21 a new Home starts without the old genres', () async {
+    final cubit = AnimeCubit(animeRepo: _FakeGenresRepo());
+    addTearDown(cubit.close);
+    await cubit.getAllGenres();
+    cubit.toggleGenre(2, true);
+    cubit.clearGenreSelection();
+    await cubit.getAllGenres();
+    expect(selected(cubit), isEmpty);
+  });
+
   test('APP-21 each filter label has the value the API expects', () {
     String status(String label) =>
         DropdownMenuFilter.statusApiValues[DropdownMenuFilter.statusLabels

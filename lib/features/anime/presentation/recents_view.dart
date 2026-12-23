@@ -160,9 +160,12 @@ class _RecentsViewState extends State<RecentsView> {
     return Column(
       children: [
         //*Header
-        const Padding(
-          padding: EdgeInsets.all(AppSpacing.sm),
-          child: SyncedListHeader(label: "Last visited first"),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: SyncedListHeader(
+            label: "Last visited first",
+            isSyncing: state.isSyncing,
+          ),
         ),
 
         //* list

@@ -93,6 +93,8 @@ class _SpoilerBlockState extends State<_SpoilerBlock> {
         ),
         child: Text(
           widget.text,
+          // a screen reader must not read what the eye can't see
+          semanticsLabel: revealed ? null : 'Hidden spoiler. Tap to show.',
           style: widget.style?.copyWith(
             color: revealed ? widget.style?.color : Colors.transparent,
           ),

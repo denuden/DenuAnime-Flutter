@@ -103,6 +103,9 @@ class AnimeCubit extends Cubit<AnimeState> {
   // kept here so that loading the genres again doesn't clear the choice
   final Set<int> _selectedGenres = {};
 
+  /// For a new Home (after signing out), which starts without filters.
+  void clearGenreSelection() => _selectedGenres.clear();
+
   Future<String?> getAllGenres({bool refresh = false}) async {
     emit(state.copyWith(genres: state.genres.loading(refresh: refresh)));
 

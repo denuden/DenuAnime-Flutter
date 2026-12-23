@@ -252,6 +252,8 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
     required String title,
     required String selectedIds,
   }) async {
+    // or closing the dialog reopens the keyboard and scrolls to the title
+    _titleFocus.unfocus();
     // not through AnimeCubit: here that is Home's, and its chips would reload
     final repo = context.read<AnimeRepo>();
 
@@ -335,7 +337,10 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
               color: secondary,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
+            // the sheet is centred in landscape, already clear of the cutout
             child: SafeArea(
+              left: false,
+              right: false,
               child: Column(
                 children: [
                   Expanded(
