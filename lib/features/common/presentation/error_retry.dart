@@ -19,19 +19,33 @@ class ErrorRetry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (compact) {
-      return Row(
-        children: [
-          Expanded(
-            child: Text(
-              "Couldn't load this",
-              style: Theme.of(context).textTheme.bodySmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      // the button shrinks in a very narrow slot
+      return LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            Expanded(
+              child: Text(
+                "Couldn't load this",
+                style: Theme.of(context).textTheme.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          if (onRetry != null)
-            TextButton(onPressed: onRetry, child: const Text("Retry")),
-        ],
+            if (onRetry != null)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.6,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: TextButton(
+                    onPressed: onRetry,
+                    child: const Text("Retry"),
+                  ),
+                ),
+              ),
+          ],
+        ),
       );
     }
     return Center(

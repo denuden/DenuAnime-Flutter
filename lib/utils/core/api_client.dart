@@ -1,5 +1,6 @@
 import 'package:denuanime/utils/core/network/api_cache.dart';
 import 'package:denuanime/utils/core/network/dedupe_interceptor.dart';
+import 'package:denuanime/utils/core/network/json_only_interceptor.dart';
 import 'package:denuanime/utils/core/network/rate_limit_interceptor.dart';
 import 'package:denuanime/utils/core/network/retry_429_interceptor.dart';
 import 'package:dio/dio.dart';
@@ -33,6 +34,7 @@ class ApiClient {
     // first so it sees the error before duplicates waiting on it do.
     dio.interceptors.addAll([
       Retry429Interceptor(dio, sleep: sleep),
+      JsonOnlyInterceptor(),
       DioCacheInterceptor(options: ApiCache.base(store ?? MemCacheStore())),
       DedupeInterceptor(),
       RateLimitInterceptor(sleep: sleep),

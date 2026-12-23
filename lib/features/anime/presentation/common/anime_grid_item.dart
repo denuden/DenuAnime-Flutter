@@ -96,7 +96,7 @@ class AnimeGridItem extends StatelessWidget {
                   AnimeStatusChip(animeDetailsModel: data),
                   const SizedBox(height: 12),
                   Text(
-                    (data.title_english ?? data.title) ?? 'No english title',
+                    data.displayTitle,
                     style: Theme.of(context).textTheme.titleSmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -105,17 +105,25 @@ class AnimeGridItem extends StatelessWidget {
                   Row(
                     children: [
                       const Icon(Icons.star, color: primary, size: 16),
-                      Text(
-                        data.score?.toString() ?? '--',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: primarySoft,
-                          fontWeight: FontWeight.bold,
+                      // shrinks only with very large text
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 48),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            data.scoreText,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: primarySoft,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          "${data.season?.toUpperCase() ?? '--'}, ${data.year ?? '--'}",
+                          data.seasonText,
                           textAlign: TextAlign.end,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

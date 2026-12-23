@@ -168,7 +168,10 @@ class PersonCardWithCharacterItem extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            "${animeCharactersModel.voice_actors?.length ?? 0} voice actors",
+                            switch (voiceActors?.length ?? 0) {
+                              1 => "1 voice actor",
+                              final count => "$count voice actors",
+                            },
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

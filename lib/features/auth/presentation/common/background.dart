@@ -63,27 +63,31 @@ class Background extends StatelessWidget {
                   if (header != null) ...[header, const SizedBox(height: 24)],
 
                   // Login Card
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    //*glassmorphism
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      //*card itself to hold content — sizes to its content now
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(24),
-                        //*border
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          //* glass color
-                          color: Colors.white.withValues(alpha: .05),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: .08),
+                  ConstrainedBox(
+                    // a form is hard to read across a whole tablet
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      //*glassmorphism
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                        //*card itself to hold content — sizes to its content now
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(24),
+                          //*border
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            //* glass color
+                            color: Colors.white.withValues(alpha: .05),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: .08),
+                            ),
                           ),
-                        ),
 
-                        //*===== content here
-                        child: content,
+                          //*===== content here
+                          child: content,
+                        ),
                       ),
                     ),
                   ),

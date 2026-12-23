@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 
@@ -87,7 +89,7 @@ class DropdownMenuFilter extends StatelessWidget {
     '',
     'airing',
     'complete',
-    'airing',
+    'upcoming',
   ];
 
   static const List<String> orderLabels = [
@@ -112,6 +114,8 @@ class DropdownMenuFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+
     return MenuAnchor(
       style: MenuStyle(
         shape: WidgetStatePropertyAll(
@@ -122,6 +126,8 @@ class DropdownMenuFilter extends StatelessWidget {
         ),
       ),
       animated: true,
+      // the tap that closes the menu must not open the anime under it
+      consumeOutsideTap: true,
       builder: (context, controller, child) {
         return FilledButton.icon(
           style: const ButtonStyle(
@@ -142,10 +148,14 @@ class DropdownMenuFilter extends StatelessWidget {
       menuChildren: [
         SizedBox(
           width: MediaQuery.of(context).size.width - 20,
-          // grows with font size, but never past 80% of the screen
-          height: MediaQuery.textScalerOf(
-            context,
-          ).scale(380).clamp(0, MediaQuery.sizeOf(context).height * 0.8),
+          // grows with font size up to 80% of the screen. When even the least
+          // it needs is taller than that, the menu itself scrolls.
+          height: scaler
+              .scale(380)
+              .clamp(
+                0,
+                max(MediaQuery.sizeOf(context).height * 0.8, scaler.scale(280)),
+              ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -159,12 +169,17 @@ class DropdownMenuFilter extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16.0),
-                        child: Text(
-                          "STATUS",
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 16.0),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              "STATUS",
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                          ),
                         ),
                       ),
                       //* ====== DESC or ASC SORT
@@ -205,7 +220,7 @@ class DropdownMenuFilter extends StatelessWidget {
                   const SizedBox(height: 4),
 
                   SizedBox(
-                    height: 40,
+                    height: max(40, scaler.scale(22)),
                     width: double.infinity,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
@@ -275,7 +290,7 @@ class DropdownMenuFilter extends StatelessWidget {
                   const SizedBox(height: 4),
 
                   SizedBox(
-                    height: 40,
+                    height: max(40, scaler.scale(22)),
                     width: double.infinity,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
@@ -404,6 +419,8 @@ class DropdownMenuFilter extends StatelessWidget {
 
         Expanded(
           child: ListView.builder(
+            // two lists side by side can't share the page's scroll controller
+            primary: false,
             physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.zero,
             itemCount: labels.length,

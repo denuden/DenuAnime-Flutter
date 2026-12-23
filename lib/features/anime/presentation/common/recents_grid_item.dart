@@ -1,3 +1,4 @@
+import 'package:denuanime/utils/anime_labels.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/presentation/common/visited_row.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
@@ -15,10 +16,7 @@ class RecentsGridItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final visited = anime.date_visited;
-    final season = [
-      anime.season?.toUpperCase(),
-      anime.year,
-    ].nonNulls.join(', ');
+    final season = seasonLabel(anime.season, anime.year);
 
     // one screen-reader button with the title in it
     return MergeSemantics(
@@ -66,7 +64,7 @@ class RecentsGridItem extends StatelessWidget {
                     children: [
                       const Icon(Icons.star, color: primary, size: 16),
                       Text(
-                        anime.score?.toString() ?? '--',
+                        scoreLabel(anime.score),
                         style: textTheme.bodySmall?.copyWith(
                           color: primarySoft,
                           fontWeight: FontWeight.bold,
@@ -75,7 +73,7 @@ class RecentsGridItem extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          season.isEmpty ? '--' : season,
+                          season ?? '--',
                           textAlign: TextAlign.end,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

@@ -1,3 +1,4 @@
+import 'package:denuanime/utils/anime_labels.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:denuanime/features/common/entities/base_image_model.dart';
 import 'package:flutter/widgets.dart';
@@ -111,6 +112,10 @@ class AnimeDetailsModel {
     this.added_at_date,
     this.watch_state,
   });
+
+  String get displayTitle => title_english ?? title ?? 'Unknown Title';
+  String get seasonText => seasonLabel(season, year) ?? '--';
+  String get scoreText => scoreLabel(score);
 
   factory AnimeDetailsModel.fromJson(Map<String, dynamic> json) {
     return AnimeDetailsModel(

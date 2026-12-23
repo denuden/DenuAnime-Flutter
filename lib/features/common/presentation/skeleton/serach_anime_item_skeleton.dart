@@ -48,13 +48,16 @@ class SerachAnimeItemSkeleton extends StatelessWidget {
                           context,
                         ).textTheme.bodySmall?.copyWith(color: inversePrimary),
                       ),
-                      const Spacer(),
-                      Text(
-                        "${'-=-'}, ${'--='}",
-
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          letterSpacing: 0.1,
-                          color: inversePrimary,
+                      Expanded(
+                        child: Text(
+                          "${'-=-'}, ${'--='}",
+                          maxLines: 1,
+                          textAlign: TextAlign.end,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                letterSpacing: 0.1,
+                                color: inversePrimary,
+                              ),
                         ),
                       ),
                     ],

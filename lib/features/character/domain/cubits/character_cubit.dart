@@ -16,14 +16,19 @@ class CharacterCubit extends Cubit<CharacterState> {
   CharacterCubit({required this.characterRepo, required this.peopleRepo})
     : super(const CharacterState());
 
-  Future<void> loadCharacter(int id, {bool refresh = false}) async {
-    emit(
-      state.copyWith(
-        character: const AsyncLoading(),
-        selectedVoiceActor: const AsyncLoading(),
-        selectedVoiceIndex: -1,
-      ),
-    );
+  /// Returns the reason when it failed, or null. A failed refresh keeps the
+  /// character and the picked voice actor on screen.
+  Future<String?> loadCharacter(int id, {bool refresh = false}) async {
+    final loading = state.character.loading(refresh: refresh);
+    if (loading is! AsyncData) {
+      emit(
+        state.copyWith(
+          character: loading,
+          selectedVoiceActor: const AsyncLoading(),
+          selectedVoiceIndex: -1,
+        ),
+      );
+    }
     try {
       var character = await characterRepo.getCharacterDetails(
         id,
@@ -43,7 +48,7 @@ class CharacterCubit extends Cubit<CharacterState> {
 
       character = character.copyWith(voices: voices);
 
-      if (isClosed) return;
+      if (isClosed) return null;
 
       //show character still even without voices
       if (voices.isEmpty) {
@@ -53,7 +58,7 @@ class CharacterCubit extends Cubit<CharacterState> {
             selectedVoiceActor: const AsyncIdle(),
           ),
         );
-        return;
+        return null;
       }
 
       // show the character while the VA still loads
@@ -66,12 +71,12 @@ class CharacterCubit extends Cubit<CharacterState> {
         voices.first.person?.mal_id ?? 0,
         refresh: refresh,
       );
-    } on HttpException catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(character: AsyncFailure(e.message.toString())));
+      return null;
     } catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(character: AsyncFailure(errorMessage(e))));
+      if (isClosed) return null;
+      final message = e is HttpException ? e.message : errorMessage(e);
+      emit(state.copyWith(character: state.character.failed(message)));
+      return message;
     }
   }
 
@@ -85,11 +90,15 @@ class CharacterCubit extends Cubit<CharacterState> {
     await _loadVoiceActor(index, voices[index].person?.mal_id ?? 0);
   }
 
+  // drops the answer for a voice actor picked before the current one
+  int _voiceActorId = 0;
+
   Future<void> _loadVoiceActor(
     int index,
     int personId, {
     bool refresh = false,
   }) async {
+    final id = ++_voiceActorId;
     emit(
       state.copyWith(
         selectedVoiceActor: const AsyncLoading(),
@@ -102,10 +111,10 @@ class CharacterCubit extends Cubit<CharacterState> {
         personId,
         refresh: refresh,
       );
-      if (isClosed) return;
+      if (isClosed || id != _voiceActorId) return;
       emit(state.copyWith(selectedVoiceActor: AsyncData(person)));
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _voiceActorId) return;
       emit(state.copyWith(selectedVoiceActor: AsyncFailure(errorMessage(e))));
     }
   }

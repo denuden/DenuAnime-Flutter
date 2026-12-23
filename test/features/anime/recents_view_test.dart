@@ -98,7 +98,7 @@ void main() {
 
     expect(find.text('Anime 1'), findsOneWidget);
     expect(find.text('9.2'), findsOneWidget);
-    expect(find.text('FALL, 2023'), findsOneWidget);
+    expect(find.text('FALL 2023'), findsOneWidget);
     expect(find.byIcon(Icons.schedule), findsOneWidget);
     expect(find.byType(FavoriteButton), findsNothing);
   });
@@ -215,6 +215,7 @@ void main() {
     repo.sendLive([], isFromCache: true);
     await tester.pump();
     expect(find.text('Syncing your history'), findsOneWidget);
+    expect(find.text('Synced across devices'), findsNothing);
     expect(find.text('No recents yet'), findsNothing);
   });
 

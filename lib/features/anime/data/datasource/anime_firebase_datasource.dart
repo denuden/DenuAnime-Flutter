@@ -51,10 +51,10 @@ class AnimeFirebaseDatasource {
       }
     } on TimeoutException {
       throw FavoriteException(
-        "You're offline. It will be added once you're online",
+        request.isFav
+            ? "You're offline. It will be removed once you're online"
+            : "You're offline. It will be added once you're online",
       );
-    } on FirebaseException catch (e) {
-      throw FavoriteException(e.message ?? "Failed to add favorite");
     } catch (e) {
       throw FavoriteException(errorMessage(e));
     }
@@ -91,8 +91,6 @@ class AnimeFirebaseDatasource {
       throw FavoriteException(
         "You're offline. It will be updated once you're online",
       );
-    } on FirebaseException catch (e) {
-      throw FavoriteException(e.message ?? "Failed to toggle watch state");
     } catch (e) {
       throw FavoriteException(errorMessage(e));
     }

@@ -24,11 +24,13 @@ class AboutVoiceActorSkeleton extends StatelessWidget {
                 children: [
                   const Icon(Icons.info_outline, color: primaryGlow),
                   const SizedBox(width: 8),
-                  Text(
-                    "About the Voice Actor/Actress",
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: inversePrimary,
-                      fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Text(
+                      "About the Voice Actor/Actress",
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: inversePrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -37,15 +39,17 @@ class AboutVoiceActorSkeleton extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text(
-                    "Birthda",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: white, height: 1.5),
-                    maxLines: 6,
-                    overflow: TextOverflow.ellipsis,
+                  Expanded(
+                    child: Text(
+                      "Birthdate: Jan 01, 2000\nFavorites: 1,000",
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: white,
+                        height: 1.5,
+                      ),
+                      maxLines: 6,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const Spacer(),
                   TextButton(
                     onPressed: () {
                       //GO to person page

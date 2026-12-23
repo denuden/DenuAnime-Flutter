@@ -50,6 +50,10 @@ class FakeClock {
 
   Future<void> sleep(Duration d) async {
     sleeps.add(d);
+    // requests that already left reach the adapter before time moves on
+    for (var i = 0; i < 5; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
     now = now.add(d);
   }
 }

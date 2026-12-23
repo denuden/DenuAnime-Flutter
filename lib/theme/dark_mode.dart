@@ -107,6 +107,9 @@ ThemeData darkMode = ThemeData(
 
   appBarTheme: const AppBarTheme(backgroundColor: background, elevation: 0),
 
+  // the default is the same light colour as the bar
+  snackBarTheme: const SnackBarThemeData(actionTextColor: primaryDark),
+
   drawerTheme: const DrawerThemeData(backgroundColor: background),
 
   cardTheme: CardThemeData(
@@ -171,6 +174,7 @@ ThemeData darkMode = ThemeData(
     fillColor: tertiary,
 
     hintStyle: const TextStyle(color: textHint, fontSize: 14),
+    errorMaxLines: 3,
 
     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
     suffixIconColor: textHint,

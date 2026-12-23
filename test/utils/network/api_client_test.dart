@@ -44,6 +44,28 @@ void main() {
       expect(cache.maxStale, const Duration(hours: 24));
     });
 
+    test('NET-8 a 200 that is not JSON fails and is not kept', () async {
+      final adapter = FakeAdapter(
+        (o, i) async => i == 0
+            ? ResponseBody.fromString(
+                '<html>Wi-Fi login</html>',
+                200,
+                headers: {
+                  Headers.contentTypeHeader: ['text/html'],
+                },
+              )
+            : jsonBody({'ok': 1}),
+      );
+      final dio = build(adapter);
+      Future<Response<Map<String, dynamic>>> genres() => dio.get(
+        '/genres/anime',
+        options: ApiCache.options(keepFor: ApiCache.genresTtl),
+      );
+
+      await expectLater(genres(), throwsA(isA<DioException>()));
+      expect((await genres()).data, {'ok': 1});
+    });
+
     test('NET-4 failed responses are not cached', () async {
       final adapter = FakeAdapter(
         (o, i) async =>
@@ -209,8 +231,8 @@ void main() {
             429,
           ),
         );
-        await expectLater(a, is429);
-        await expectLater(b, is429);
+        // listen to both before either fails
+        await Future.wait([expectLater(a, is429), expectLater(b, is429)]);
         expect(adapter.calls, hasLength(3)); // one try + 2 retries, shared
       },
     );
@@ -228,8 +250,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       gate.complete();
 
-      await expectLater(a, throwsA(isA<DioException>()));
-      await expectLater(b, throwsA(isA<DioException>()));
+      await Future.wait([
+        expectLater(a, throwsA(isA<DioException>())),
+        expectLater(b, throwsA(isA<DioException>())),
+      ]);
       expect(adapter.calls, hasLength(1));
     });
   });

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:denuanime/utils/core/error_message.dart';
 import 'package:denuanime/features/auth/data/request/register_request.dart';
 import 'package:denuanime/features/auth/data/request/sign_in_request.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_state.dart';
@@ -42,13 +43,7 @@ class AuthCubit extends Cubit<AuthState> {
       emit(state.copyWith(submission: AsyncFailure(e.message)));
     } catch (e) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          submission: AsyncFailure(
-            "Something went wrong. Please try again. ${e.toString()}",
-          ),
-        ),
-      );
+      emit(state.copyWith(submission: AsyncFailure(errorMessage(e))));
     }
   }
 
@@ -68,13 +63,24 @@ class AuthCubit extends Cubit<AuthState> {
       emit(state.copyWith(submission: AsyncFailure(e.message)));
     } catch (e) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          submission: AsyncFailure(
-            "Something went wrong. Please try again. ${e.toString()}",
-          ),
-        ),
-      );
+      emit(state.copyWith(submission: AsyncFailure(errorMessage(e))));
+    }
+  }
+
+  /// Returns true when the reset email was asked for.
+  Future<bool> sendPasswordReset(String email) async {
+    if (state.submission is AsyncLoading) return false;
+    emit(state.copyWith(submission: const AsyncLoading()));
+
+    try {
+      await authRepo.sendPasswordReset(email);
+      if (isClosed) return false;
+      emit(state.copyWith(submission: const AsyncIdle()));
+      return true;
+    } on AuthFailure catch (e) {
+      if (isClosed) return false;
+      emit(state.copyWith(submission: AsyncFailure(e.message)));
+      return false;
     }
   }
 

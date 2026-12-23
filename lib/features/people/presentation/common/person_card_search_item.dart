@@ -57,10 +57,12 @@ class PersonCardSearchItem extends StatelessWidget {
                       const Icon(Icons.favorite),
                       const SizedBox(width: 6),
 
-                      Text(
-                        (NumberFormat.decimalPattern().format(
-                          peopleModel.favorites ?? 0,
-                        )).toString(),
+                      Flexible(
+                        child: Text(
+                          (NumberFormat.decimalPattern().format(
+                            peopleModel.favorites ?? 0,
+                          )).toString(),
+                        ),
                       ),
                     ],
                   ),

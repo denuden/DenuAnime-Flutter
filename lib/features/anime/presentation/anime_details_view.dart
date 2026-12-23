@@ -7,7 +7,6 @@ import 'package:denuanime/features/anime/data/request/get_anime_details_full_req
 import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/anime_state.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
-import 'package:denuanime/features/anime/domain/cubits/favorite_state.dart';
 import 'package:denuanime/features/anime/domain/cubits/recents_cubit.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
@@ -17,7 +16,6 @@ import 'package:denuanime/features/anime/presentation/common/external_info_secti
 import 'package:denuanime/features/anime/presentation/common/broadcast_section.dart';
 import 'package:denuanime/features/anime/presentation/common/scores_section.dart';
 import 'package:denuanime/features/anime/presentation/common/sypnosis_section.dart';
-import 'package:denuanime/features/auth/domain/entities/auth_failure.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/features/common/presentation/error_with_back_button.dart';
@@ -29,6 +27,8 @@ import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/app_web_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
+import 'package:denuanime/features/common/presentation/header_titles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -61,6 +61,9 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
   bool _showFab = false;
   bool _isVisitSaved = false;
 
+  static const _shortCharacterCount = 10;
+  bool _showAllCharacters = false;
+
   //? ============= function
   void onAddToFavorites(AnimeDetailsModel data, bool isFav) {
     context.read<FavoriteCubit>().toggleFavorites(
@@ -92,7 +95,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
     );
   }
 
-  Future<void> _load({bool refresh = false}) => Future.wait([
+  List<Future<String?>> _load({bool refresh = false}) => [
     context.read<AnimeCubit>().getAnimeDetailsFull(
       GetAnimeDetailsFullRequest(id: widget.id),
       refresh: refresh,
@@ -101,7 +104,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
       GetAnimeDetailsFullRequest(id: widget.id),
       refresh: refresh,
     ),
-  ]);
+  ];
 
   @override
   void initState() {
@@ -144,38 +147,30 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
               child: const Icon(Icons.arrow_upward),
             )
           : null,
-      body: BlocListener<FavoriteCubit, FavoriteState>(
-        listenWhen: (previous, current) =>
-            previous.addFavorite != current.addFavorite,
+      body: BlocConsumer<AnimeCubit, AnimeState>(
+        listenWhen: (p, c) => p.animeDetails != c.animeDetails,
         listener: (context, state) {
-          if (state.addFavorite case AuthFailure(:final message)) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(message)));
+          if (state.animeDetails case AsyncData(:final value)) {
+            _saveVisit(value);
           }
         },
-        child: BlocConsumer<AnimeCubit, AnimeState>(
-          listenWhen: (p, c) => p.animeDetails != c.animeDetails,
-          listener: (context, state) {
-            if (state.animeDetails case AsyncData(:final value)) {
-              _saveVisit(value);
-            }
-          },
-          buildWhen: (p, c) => p.animeDetails != c.animeDetails,
-          builder: (context, state) {
-            return switch (state.animeDetails) {
-              AsyncIdle() ||
-              AsyncLoading() => AnimeDetailsViewSkeleton(isLoading: true),
-              AsyncFailure(:final message) => ErrorWithBackButton(
-                child: ErrorRetry(message: message, onRetry: _load),
-              ),
-              AsyncData(:final value) => _buildContent(context, value),
-            };
-          },
-        ),
+        buildWhen: (p, c) => p.animeDetails != c.animeDetails,
+        builder: (context, state) {
+          return switch (state.animeDetails) {
+            AsyncIdle() || AsyncLoading() => ErrorWithBackButton(
+              child: AnimeDetailsViewSkeleton(isLoading: true),
+            ),
+            AsyncFailure(:final message) => ErrorWithBackButton(
+              child: ErrorRetry(message: message, onRetry: _load),
+            ),
+            AsyncData(:final value) => _buildContent(context, value),
+          };
+        },
       ),
     );
   }
+
+  double get _headerHeight => min(350, MediaQuery.sizeOf(context).height * 0.7);
 
   //?================== main info
   Widget _buildContent(BuildContext context, AnimeDetailsModel animeDetails) {
@@ -191,7 +186,8 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             //* ====== appbar
             SliverAppBar(
               centerTitle: false,
-              expandedHeight: 350,
+              // leaves room for the content in landscape
+              expandedHeight: _headerHeight,
               pinned: true,
               backgroundColor: background,
 
@@ -237,13 +233,13 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                   final currentHeight = constraints.maxHeight;
 
                   final isExpanded = currentHeight > kToolbarHeight + 100;
-                  final opacity = ((currentHeight - kToolbarHeight) / 300)
-                      .clamp(0.0, 1.0);
                   // 0 when expanded, 1 when fully collapsed (toolbar + status bar)
-                  final collapsedHeight =
-                      kToolbarHeight + MediaQuery.paddingOf(context).top;
-                  final collapse = (1 - (currentHeight - collapsedHeight) / 300)
-                      .clamp(0.0, 1.0);
+                  final collapse = HeaderTitles.collapseOf(
+                    context,
+                    currentHeight: currentHeight,
+                    expandedHeight: _headerHeight,
+                  );
+
                   return Stack(
                     fit: StackFit.expand,
 
@@ -277,40 +273,31 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
 
                       //* anime name expanded
                       if (isExpanded)
-                        Positioned(
-                          left: 16 + MediaQuery.paddingOf(context).left,
-                          right: 16 + MediaQuery.paddingOf(context).right,
-                          bottom: 20,
-                          child: Opacity(
-                            opacity: opacity,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  (animeDetails.title_english ??
-                                          animeDetails.title) ??
-                                      'No english title',
-                                  style: Theme.of(context).textTheme.titleLarge,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  animeDetails.title_japanese ??
-                                      'No japanese title',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  animeDetails.title ?? '---',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                        HeaderTitles(
+                          expandedHeight: _headerHeight,
+                          collapse: collapse,
+                          children: [
+                            Text(
+                              animeDetails.displayTitle,
+                              style: Theme.of(context).textTheme.titleLarge,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
+                            const SizedBox(height: 4),
+                            Text(
+                              animeDetails.title_japanese ??
+                                  'No japanese title',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              animeDetails.title ?? '---',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
 
                       //* Collapsed title
@@ -325,11 +312,16 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           bottom: 12,
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              animeDetails.title_english ?? 'No english title',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleMedium,
+                            // the bar's height is fixed, so its text is capped like
+                            // AppBar's own title
+                            child: MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: 1.34,
+                              child: Text(
+                                animeDetails.displayTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             ),
                           ),
                         ),
@@ -342,7 +334,8 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             //* --  refresher
             CupertinoSliverRefreshControl(
               refreshTriggerPullDistance: 180,
-              onRefresh: () => _load(refresh: true),
+              onRefresh: () =>
+                  refreshWithMessage(context, _load(refresh: true)),
             ),
 
             // landscape: content slivers stay clear of the cutout; the header stays full-bleed
@@ -418,19 +411,15 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           padding: const EdgeInsets.only(left: AppSpacing.sm),
                           child: Row(
                             children: [
-                              Text(
-                                "Characters",
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodyLarge?.copyWith(color: white),
+                              Expanded(
+                                child: Text(
+                                  "Characters",
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.bodyLarge?.copyWith(color: white),
+                                ),
                               ),
-                              const Spacer(),
-                              TextButton(
-                                onPressed: () {
-                                  //TODO
-                                },
-                                child: const Text("See all"),
-                              ),
+                              _CharactersToggle(),
                             ],
                           ),
                         ),
@@ -462,7 +451,9 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                             ),
                           ),
                         AsyncData(:final value) => SliverList.builder(
-                          itemCount: min(value.length, 10),
+                          itemCount: _showAllCharacters
+                              ? value.length
+                              : min(value.length, _shortCharacterCount),
                           itemBuilder: (context, index) =>
                               PersonCardWithCharacterItem(
                                 animeCharactersModel: value[index],
@@ -474,9 +465,35 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                 ],
               ),
             ),
+
+            // room under the last row so the back-to-top button doesn't cover it
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 88 + MediaQuery.paddingOf(context).bottom,
+              ),
+            ),
           ],
         ),
       ],
+    );
+  }
+
+  // hidden when the short list already shows everyone
+  Widget _CharactersToggle() {
+    return BlocBuilder<AnimeCubit, AnimeState>(
+      buildWhen: (p, c) => p.characters != c.characters,
+      builder: (context, state) {
+        final count = switch (state.characters) {
+          AsyncData(:final value) => value.length,
+          _ => 0,
+        };
+        if (count <= _shortCharacterCount) return const SizedBox.shrink();
+        return TextButton(
+          onPressed: () =>
+              setState(() => _showAllCharacters = !_showAllCharacters),
+          child: Text(_showAllCharacters ? "Show less" : "See all"),
+        );
+      },
     );
   }
 
@@ -500,7 +517,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                 children: [
                   //* season and status
                   Text(
-                    "${animeDetails.season?.toUpperCase() ?? '---'} ${animeDetails.year ?? ''} \u2022 ${animeDetails.status?.toUpperCase() ?? 'No Updates'}",
+                    "${animeDetails.seasonText} \u2022 ${animeDetails.status?.toUpperCase() ?? 'No Updates'}",
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -547,7 +564,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                         itemSize: 28,
                       ),
                       const SizedBox(width: 4),
-                      Text("(${animeDetails.score ?? '--'})"),
+                      Text("(${animeDetails.scoreText})"),
                     ],
                   ),
                 ],

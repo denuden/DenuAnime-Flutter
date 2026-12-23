@@ -18,6 +18,7 @@ class LoginView extends StatefulWidget {
 class _LoginViewState extends State<LoginView> {
   //? variable ============
   final _formKey = GlobalKey<FormState>();
+  final _emailKey = GlobalKey<FormFieldState<String>>();
   bool obscureText = true;
   late TextEditingController _email;
   late TextEditingController _password;
@@ -59,6 +60,32 @@ class _LoginViewState extends State<LoginView> {
     await cubit.signInWithEmail(
       SignInRequest(email: _email.text, password: _password.text),
     );
+  }
+
+  // the shared loading state would otherwise spin on "Sign in"
+  bool _isSendingReset = false;
+
+  // uses the email typed above, so there is no extra page
+  Future<void> _forgotPassword() async {
+    if (!(_emailKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
+
+    setState(() => _isSendingReset = true);
+    final isSent = await context.read<AuthCubit>().sendPasswordReset(
+      _email.text,
+    );
+    if (!mounted) return;
+    setState(() => _isSendingReset = false);
+    if (!isSent) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            "If this email has an account, we sent it a link to reset the password. Check your spam folder too.",
+          ),
+        ),
+      );
   }
 
   String? _validateEmail(String? value) {
@@ -125,6 +152,7 @@ class _LoginViewState extends State<LoginView> {
                   const SizedBox(height: 24),
 
                   TextFormField(
+                    key: _emailKey,
                     controller: _email,
                     decoration: const InputDecoration(labelText: "Email"),
                     keyboardType: TextInputType.emailAddress,
@@ -142,6 +170,9 @@ class _LoginViewState extends State<LoginView> {
                     decoration: InputDecoration(
                       labelText: "Password",
                       suffixIcon: IconButton(
+                        tooltip: obscureText
+                            ? 'Show password'
+                            : 'Hide password',
                         onPressed: () {
                           setState(() {
                             obscureText = !obscureText;
@@ -172,7 +203,10 @@ class _LoginViewState extends State<LoginView> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: isLoading ? null : _submit,
-                          child: isLoading && !state.isGoogleLoading
+                          child:
+                              isLoading &&
+                                  !state.isGoogleLoading &&
+                                  !_isSendingReset
                               ? const SizedBox(
                                   height: 20,
                                   width: 20,
@@ -193,11 +227,9 @@ class _LoginViewState extends State<LoginView> {
 
                   //* tappable now
                   TextButton(
-                    onPressed: () {
-                      // TODO: forgot password
-                    },
+                    onPressed: _isSendingReset ? null : _forgotPassword,
                     child: Text(
-                      "Forgot password?",
+                      _isSendingReset ? "Sending link..." : "Forgot password?",
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: .6),
                       ),
@@ -224,13 +256,17 @@ class _LoginViewState extends State<LoginView> {
                           color: Colors.white.withValues(alpha: .15),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          "or continue with",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: .5),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 180),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            "or continue with",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: .5),
+                            ),
                           ),
                         ),
                       ),

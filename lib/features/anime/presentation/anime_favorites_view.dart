@@ -65,15 +65,17 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     );
   }
 
-  Future<void> onAddToFavorites(AnimeDetailsModel data, bool isFav) async {
-    // grabbed before the await so Undo still works after leaving this screen
+  void onAddToFavorites(AnimeDetailsModel data, bool isFav) {
+    // grabbed now so Undo still works after leaving this screen
     final favoriteCubit = context.read<FavoriteCubit>();
     final messenger = ScaffoldMessenger.of(context);
 
-    final ok = await favoriteCubit.toggleFavorites(_request(data, isFav));
+    favoriteCubit.toggleFavorites(_request(data, isFav));
 
-    //? removed for real: offer Undo, which re-adds it with its old date and watch state
-    if (!isFav || !ok) return;
+    //? the row is gone at once, also offline, so Undo shows at once too. It re-adds
+    //? the anime with its old date and watch state. If the removal fails,
+    //? MainShell's message replaces this one.
+    if (!isFav) return;
     final title = data.title_english ?? data.title;
     messenger
       ..hideCurrentSnackBar()
@@ -87,6 +89,7 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
             overflow: TextOverflow.ellipsis,
           ),
           behavior: SnackBarBehavior.floating,
+          persist: false,
           action: SnackBarAction(
             label: 'Undo',
             onPressed: () => favoriteCubit.toggleFavorites(
@@ -162,6 +165,25 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
   }
 
   Widget _buildBody(int numberOfSaved) {
+    // landscape or large text: one row of chips leaves room for the list
+    final isTight =
+        MediaQuery.sizeOf(context).height < 500 ||
+        MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
+    final chips = [
+      for (final (i, label) in _filters.indexed)
+        ChoiceChip(
+          label: Text(label),
+          selected: _selectedIndex == i,
+          showCheckmark: false,
+          selectedColor: primary,
+          backgroundColor: Colors.transparent,
+          labelStyle: TextStyle(
+            color: _selectedIndex == i ? background : white,
+          ),
+          onSelected: (_) => setState(() => _selectedIndex = i),
+        ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -171,24 +193,13 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
           SyncedListHeader(label: "$numberOfSaved saved"),
           const SizedBox(height: 12),
           //*Chips
-          Wrap(
-            alignment: WrapAlignment.start,
-            spacing: 8,
-            children: [
-              for (final (i, label) in _filters.indexed)
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _selectedIndex == i,
-                  showCheckmark: false,
-                  selectedColor: primary,
-                  backgroundColor: Colors.transparent,
-                  labelStyle: TextStyle(
-                    color: _selectedIndex == i ? background : white,
-                  ),
-                  onSelected: (_) => setState(() => _selectedIndex = i),
-                ),
-            ],
-          ),
+          if (isTight)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(spacing: 8, children: chips),
+            )
+          else
+            Wrap(alignment: WrapAlignment.start, spacing: 8, children: chips),
 
           //* list
           const SizedBox(height: 16),
@@ -271,11 +282,10 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     final visible = _applyFilter(all);
     final isGrid = screenView == ScreenView.grid;
 
-    //? image 150 + padding, taller when the text is scaled up
-    final listRowHeight = math.max(
-      168.0,
-      MediaQuery.textScalerOf(context).scale(140) + 8,
-    );
+    //? image 150 + padding, taller when the text is scaled up. Scales the
+    //? text's own 14px: Android scales larger sizes less.
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final listRowHeight = math.max(168.0, 56 + 112 * textScale);
     const gridItemHeight =
         350.0; //?item height indicated in anime_grid_item.dart
     const gridRowHeight = gridItemHeight + 8; // + mainAxisSpacing
@@ -296,12 +306,26 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     return Expanded(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final colWidth = (constraints.maxWidth - gap) / 2;
-          final rows = isGrid ? (visible.length / 2).ceil() : visible.length;
+          // same rule as animeGridDelegate: 2 columns on phones, more if wider
+          final columns = math.max(
+            1,
+            (constraints.maxWidth /
+                    (animeGridDelegate.maxCrossAxisExtent + gap))
+                .ceil(),
+          );
+          final colWidth =
+              (constraints.maxWidth - gap * (columns - 1)) / columns;
+          final rows = isGrid
+              ? (visible.length / columns).ceil()
+              : visible.length;
           final totalHeight = rows * (isGrid ? gridRowHeight : listRowHeight);
 
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
+            // keeps the last row off the home indicator
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
             child: SizedBox(
               height: totalHeight,
               child: Stack(
@@ -312,9 +336,9 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
                       duration: const Duration(milliseconds: 400),
                       curve: Curves.easeInOutCubic,
                       top: isGrid
-                          ? (i ~/ 2) * gridRowHeight
+                          ? (i ~/ columns) * gridRowHeight
                           : i * listRowHeight,
-                      left: isGrid ? (i % 2) * (colWidth + gap) : 0,
+                      left: isGrid ? (i % columns) * (colWidth + gap) : 0,
                       width: isGrid ? colWidth : constraints.maxWidth,
                       height: isGrid ? gridItemHeight : listRowHeight,
                       child: isGrid
@@ -328,6 +352,8 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
                             )
                           : FavoritesListItem(
                               animeDetailsModel: anime,
+                              onTap: () =>
+                                  _onNavigateToAnimeDetails(anime.mal_id ?? -1),
                               onPressedFavorite: (isFav) =>
                                   onAddToFavorites(anime, isFav),
                             ),

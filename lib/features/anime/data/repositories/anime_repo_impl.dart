@@ -29,6 +29,9 @@ class AnimeRepoImpl implements AnimeRepo {
 
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];
+    } else if (!refresh) {
+      // genres are cached for a day, so make sure this isn't a bad old answer
+      return getAllGenres(refresh: true);
     } else {
       throw const HttpException("No genres found.");
     }
@@ -59,7 +62,7 @@ class AnimeRepoImpl implements AnimeRepo {
     if (response.data?.isNotEmpty == true && response.data != null) {
       return response.data ?? [];
     } else {
-      throw const HttpException("No recommendataions found.");
+      throw const HttpException("No recommendations found.");
     }
   }
 

@@ -11,6 +11,7 @@ import 'package:denuanime/features/people/presentation/person_details_view.dart'
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -176,40 +177,46 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         ],
       ),
 
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          //* active search, tap x to go back to the top people list
-          if (_lastRequest.q != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: InputChip(
-                label: Text(
-                  'Results for "${_lastRequest.q}"',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+      body: SafeArea(
+        // landscape: clear of the display cutout
+        top: false,
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            //* active search, tap x to go back to the top people list
+            if (_lastRequest.q != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: InputChip(
+                  label: Text(
+                    'Results for "${_lastRequest.q}"',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onDeleted: _clearSearch,
+                  deleteButtonTooltipMessage: 'Clear search',
                 ),
-                onDeleted: _clearSearch,
-                deleteButtonTooltipMessage: 'Clear search',
+              ),
+            Expanded(
+              child: BlocBuilder<PeopleCubit, PeopleState>(
+                buildWhen: (p, c) => p.people != c.people,
+                builder: (context, state) {
+                  return switch (state.people) {
+                    AsyncIdle() || AsyncLoading() => _buildSkeleton(),
+                    AsyncFailure(:final message) => ErrorRetry(
+                      message: message,
+                      onRetry: () => context.read<PeopleCubit>().searchPeople(
+                        _lastRequest,
+                      ),
+                    ),
+                    AsyncData(:final value) => _buildResults(value),
+                  };
+                },
               ),
             ),
-          Expanded(
-            child: BlocBuilder<PeopleCubit, PeopleState>(
-              buildWhen: (p, c) => p.people != c.people,
-              builder: (context, state) {
-                return switch (state.people) {
-                  AsyncIdle() || AsyncLoading() => _buildSkeleton(),
-                  AsyncFailure(:final message) => ErrorRetry(
-                    message: message,
-                    onRetry: () =>
-                        context.read<PeopleCubit>().searchPeople(_lastRequest),
-                  ),
-                  AsyncData(:final value) => _buildResults(value),
-                };
-              },
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -235,10 +242,12 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
 
-          onRefresh: () => context.read<PeopleCubit>().searchPeople(
-            _lastRequest,
-            refresh: true,
-          ),
+          onRefresh: () => refreshWithMessage(context, [
+            context.read<PeopleCubit>().searchPeople(
+              _lastRequest,
+              refresh: true,
+            ),
+          ]),
         ),
         SliverList.builder(
           itemCount: people.length,
@@ -252,6 +261,10 @@ class _SearchPersonViewState extends State<SearchPersonView> {
               },
             );
           },
+        ),
+        // keeps the last row off the home indicator
+        SliverToBoxAdapter(
+          child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
         ),
       ],
     );

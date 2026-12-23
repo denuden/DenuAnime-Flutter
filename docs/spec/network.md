@@ -10,3 +10,4 @@ How the app talks to the Tenrai API (4 requests/second, 120/minute): pacing requ
 | NET-5 | Pull-to-refresh always fetches fresh data from the network. | refresh must not show stale cache | done | `test/utils/network/api_client_test.dart` "NET-5 …" + manual: pull to refresh on each of the 6 screens |
 | NET-6 | Identical requests in flight at the same time share one network call and get the same answer. | two widgets asking for the same thing cost two calls | done | `test/utils/network/api_client_test.dart` "NET-6 …" |
 | NET-7 | The app version is 1.0.3. | fix release | done | `pubspec.yaml` 1.0.3+4 |
+| NET-8 | A 200 answer that isn't JSON (a Wi-Fi login page) counts as a failure and is never cached; an empty genre list is asked for again before it is believed. | one bad answer hid the genres for a day | done | `test/utils/network/api_client_test.dart` "NET-8 …" |

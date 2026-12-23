@@ -97,12 +97,15 @@ class PersonDetailsViewSkeleton extends StatelessWidget {
 
                   Row(
                     children: [
-                      Text(
-                        ' Unknown Name',
-                        style: Theme.of(context).textTheme.titleMedium,
+                      Flexible(
+                        child: Text(
+                          ' Unknown Name',
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
                       const SizedBox(width: 10),
-                      const Text("sgwegw"),
+                      const Flexible(child: Text("sgwegw", maxLines: 1)),
                     ],
                   ),
                   const Text("Alternate name:  NA"),
@@ -113,11 +116,13 @@ class PersonDetailsViewSkeleton extends StatelessWidget {
                     children: [
                       const Icon(Icons.calendar_month, size: 20),
                       const SizedBox(width: 8),
-                      Text(
-                        "MMMM dd, yyyy",
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.copyWith(color: inversePrimary),
+                      Flexible(
+                        child: Text(
+                          "MMMM dd, yyyy",
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: inversePrimary),
+                        ),
                       ),
                     ],
                   ),
