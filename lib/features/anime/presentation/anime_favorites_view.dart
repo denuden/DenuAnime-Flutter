@@ -87,6 +87,7 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
             overflow: TextOverflow.ellipsis,
           ),
           behavior: SnackBarBehavior.floating,
+          persist: false,
           action: SnackBarAction(
             label: 'Undo',
             onPressed: () => favoriteCubit.toggleFavorites(
@@ -271,11 +272,10 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     final visible = _applyFilter(all);
     final isGrid = screenView == ScreenView.grid;
 
-    //? image 150 + padding, taller when the text is scaled up
-    final listRowHeight = math.max(
-      168.0,
-      MediaQuery.textScalerOf(context).scale(140) + 8,
-    );
+    //? image 150 + padding, taller when the text is scaled up. Scales the
+    //? text's own 14px: Android scales larger sizes less.
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final listRowHeight = math.max(168.0, 56 + 112 * textScale);
     const gridItemHeight =
         350.0; //?item height indicated in anime_grid_item.dart
     const gridRowHeight = gridItemHeight + 8; // + mainAxisSpacing
@@ -296,12 +296,26 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     return Expanded(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final colWidth = (constraints.maxWidth - gap) / 2;
-          final rows = isGrid ? (visible.length / 2).ceil() : visible.length;
+          // same rule as animeGridDelegate: 2 columns on phones, more if wider
+          final columns = math.max(
+            1,
+            (constraints.maxWidth /
+                    (animeGridDelegate.maxCrossAxisExtent + gap))
+                .ceil(),
+          );
+          final colWidth =
+              (constraints.maxWidth - gap * (columns - 1)) / columns;
+          final rows = isGrid
+              ? (visible.length / columns).ceil()
+              : visible.length;
           final totalHeight = rows * (isGrid ? gridRowHeight : listRowHeight);
 
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
+            // keeps the last row off the home indicator
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
             child: SizedBox(
               height: totalHeight,
               child: Stack(
@@ -312,9 +326,9 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
                       duration: const Duration(milliseconds: 400),
                       curve: Curves.easeInOutCubic,
                       top: isGrid
-                          ? (i ~/ 2) * gridRowHeight
+                          ? (i ~/ columns) * gridRowHeight
                           : i * listRowHeight,
-                      left: isGrid ? (i % 2) * (colWidth + gap) : 0,
+                      left: isGrid ? (i % columns) * (colWidth + gap) : 0,
                       width: isGrid ? colWidth : constraints.maxWidth,
                       height: isGrid ? gridItemHeight : listRowHeight,
                       child: isGrid
@@ -328,6 +342,8 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
                             )
                           : FavoritesListItem(
                               animeDetailsModel: anime,
+                              onTap: () =>
+                                  _onNavigateToAnimeDetails(anime.mal_id ?? -1),
                               onPressedFavorite: (isFav) =>
                                   onAddToFavorites(anime, isFav),
                             ),

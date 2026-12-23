@@ -41,7 +41,6 @@ class PersonCharacterItem extends StatelessWidget {
 
               const SizedBox(width: 16),
               Expanded(
-                flex: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -53,22 +52,15 @@ class PersonCharacterItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(voicesModel.anime?.title ?? '---'),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: AlignmentGeometry.centerEnd,
-                  child: Text(
-                    voicesModel.role ?? 'No role',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: inversePrimary,
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 4),
+                    Text(
+                      voicesModel.role ?? 'No role',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: inversePrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],

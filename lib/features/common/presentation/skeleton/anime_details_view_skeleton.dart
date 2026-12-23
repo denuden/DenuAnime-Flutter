@@ -136,12 +136,14 @@ class AnimeDetailsViewSkeleton extends StatelessWidget {
                                 children: [
                                   const Icon(Icons.calendar_month_outlined),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    animeDetails.aired?.string ?? 'Not aired',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(color: white),
+                                  Expanded(
+                                    child: Text(
+                                      animeDetails.aired?.string ?? 'Not aired',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(color: white),
+                                    ),
                                   ),
                                 ],
                               ),

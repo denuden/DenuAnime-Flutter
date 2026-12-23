@@ -85,11 +85,15 @@ class CharacterCubit extends Cubit<CharacterState> {
     await _loadVoiceActor(index, voices[index].person?.mal_id ?? 0);
   }
 
+  // drops the answer for a voice actor picked before the current one
+  int _voiceActorId = 0;
+
   Future<void> _loadVoiceActor(
     int index,
     int personId, {
     bool refresh = false,
   }) async {
+    final id = ++_voiceActorId;
     emit(
       state.copyWith(
         selectedVoiceActor: const AsyncLoading(),
@@ -102,10 +106,10 @@ class CharacterCubit extends Cubit<CharacterState> {
         personId,
         refresh: refresh,
       );
-      if (isClosed) return;
+      if (isClosed || id != _voiceActorId) return;
       emit(state.copyWith(selectedVoiceActor: AsyncData(person)));
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || id != _voiceActorId) return;
       emit(state.copyWith(selectedVoiceActor: AsyncFailure(errorMessage(e))));
     }
   }

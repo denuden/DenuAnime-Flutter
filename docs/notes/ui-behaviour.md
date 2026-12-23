@@ -8,3 +8,7 @@
 - **Favorites Undo** (`anime_favorites_view.dart`): the snackbar shows only after `FavoriteCubit.toggleFavorites` returns true. Undo re-adds with `FavoriteAnimeRequest.restoreAddedAt` / `restoreWatchState` (from `AnimeDetailsModel.added_at_date` / `watch_state`), so the item keeps its place in Recently Added. The cubit and messenger are captured before the await, so Undo works after leaving the screen.
 - **External link chips:** `externalLinkLabels` adds the language subdomain or host to names that repeat ("Wikipedia (EN)" / "(JA)").
 - **Accessibility labels:** hearts (`FavoriteButton`) say Add to / Remove from favorites; Favorites toggle segments and the back-to-top FABs have tooltips.
+- **Filter values live in one place:** `DropdownMenuFilter` holds the labels and API values for type, status and rating; Explore's sheet builds its dropdowns from them. Tenrai's rating codes are `r17` (R) and `r` (R+).
+- **Home keeps one `_carouselRequest`** for loading, refresh and Try again. The chosen genres live in `AnimeCubit._selectedGenres`, so reloading the genre list doesn't clear them.
+- **Explore's genre picker reads `AnimeRepo` directly.** The sheet sits above Explore's own cubit, so `AnimeCubit` there is Home's.
+- **Favorites rows have a fixed height** (they animate with `AnimatedPositioned`), worked out from the text size. Change the formula when a row gets another line.

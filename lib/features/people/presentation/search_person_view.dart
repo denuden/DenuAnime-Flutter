@@ -176,40 +176,46 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         ],
       ),
 
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          //* active search, tap x to go back to the top people list
-          if (_lastRequest.q != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: InputChip(
-                label: Text(
-                  'Results for "${_lastRequest.q}"',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+      body: SafeArea(
+        // landscape: clear of the display cutout
+        top: false,
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            //* active search, tap x to go back to the top people list
+            if (_lastRequest.q != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: InputChip(
+                  label: Text(
+                    'Results for "${_lastRequest.q}"',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onDeleted: _clearSearch,
+                  deleteButtonTooltipMessage: 'Clear search',
                 ),
-                onDeleted: _clearSearch,
-                deleteButtonTooltipMessage: 'Clear search',
+              ),
+            Expanded(
+              child: BlocBuilder<PeopleCubit, PeopleState>(
+                buildWhen: (p, c) => p.people != c.people,
+                builder: (context, state) {
+                  return switch (state.people) {
+                    AsyncIdle() || AsyncLoading() => _buildSkeleton(),
+                    AsyncFailure(:final message) => ErrorRetry(
+                      message: message,
+                      onRetry: () => context.read<PeopleCubit>().searchPeople(
+                        _lastRequest,
+                      ),
+                    ),
+                    AsyncData(:final value) => _buildResults(value),
+                  };
+                },
               ),
             ),
-          Expanded(
-            child: BlocBuilder<PeopleCubit, PeopleState>(
-              buildWhen: (p, c) => p.people != c.people,
-              builder: (context, state) {
-                return switch (state.people) {
-                  AsyncIdle() || AsyncLoading() => _buildSkeleton(),
-                  AsyncFailure(:final message) => ErrorRetry(
-                    message: message,
-                    onRetry: () =>
-                        context.read<PeopleCubit>().searchPeople(_lastRequest),
-                  ),
-                  AsyncData(:final value) => _buildResults(value),
-                };
-              },
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -252,6 +258,10 @@ class _SearchPersonViewState extends State<SearchPersonView> {
               },
             );
           },
+        ),
+        // keeps the last row off the home indicator
+        SliverToBoxAdapter(
+          child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
         ),
       ],
     );

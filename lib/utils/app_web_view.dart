@@ -28,19 +28,21 @@ class _AppWebViewState extends State<AppWebView> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (_) {
+            if (!mounted) return;
             setState(() {
               _isLoading = true;
               _hasError = false;
             });
           },
           onPageFinished: (_) {
+            if (!mounted) return;
             setState(() {
               _isLoading = false;
             });
           },
           onWebResourceError: (error) {
             // a broken image or script shouldn't hide the whole page
-            if (error.isForMainFrame == false) return;
+            if (error.isForMainFrame == false || !mounted) return;
             setState(() {
               _isLoading = false;
               _hasError = true;
@@ -48,7 +50,7 @@ class _AppWebViewState extends State<AppWebView> {
           },
           onHttpError: (_) {
             // the site shows its own error page, so just stop the spinner
-            setState(() => _isLoading = false);
+            if (mounted) setState(() => _isLoading = false);
           },
         ),
       )
@@ -58,8 +60,9 @@ class _AppWebViewState extends State<AppWebView> {
   @override
   Widget build(BuildContext context) {
     // Android back goes to the previous web page first, then closes the browser.
+    // On iOS that would also block the swipe back, which just closes it.
     return PopScope(
-      canPop: false,
+      canPop: Theme.of(context).platform == TargetPlatform.iOS,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (await _controller.canGoBack()) {

@@ -1,3 +1,4 @@
+import 'package:denuanime/utils/anime_labels.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/presentation/common/visited_row.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
@@ -15,7 +16,7 @@ class RecentsListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final visited = anime.date_visited;
-    final season = [anime.season?.toUpperCase(), anime.year].nonNulls.join(' ');
+    final season = seasonLabel(anime.season, anime.year);
 
     return InkWell(
       onTap: onTap,
@@ -37,7 +38,7 @@ class RecentsListItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (season.isNotEmpty)
+                if (season != null)
                   Text(
                     season,
                     style: textTheme.titleSmall?.copyWith(
@@ -57,7 +58,7 @@ class RecentsListItem extends StatelessWidget {
                     const Icon(Icons.star, color: primary, size: 20),
                     const SizedBox(width: 4),
                     Text(
-                      anime.score?.toString() ?? '--',
+                      scoreLabel(anime.score),
                       style: textTheme.titleSmall?.copyWith(
                         color: primaryDark,
                         fontSize: 14,

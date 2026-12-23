@@ -7,7 +7,6 @@ import 'package:denuanime/features/anime/data/request/get_anime_details_full_req
 import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/anime_state.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
-import 'package:denuanime/features/anime/domain/cubits/favorite_state.dart';
 import 'package:denuanime/features/anime/domain/cubits/recents_cubit.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
@@ -17,7 +16,6 @@ import 'package:denuanime/features/anime/presentation/common/external_info_secti
 import 'package:denuanime/features/anime/presentation/common/broadcast_section.dart';
 import 'package:denuanime/features/anime/presentation/common/scores_section.dart';
 import 'package:denuanime/features/anime/presentation/common/sypnosis_section.dart';
-import 'package:denuanime/features/auth/domain/entities/auth_failure.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:denuanime/features/common/presentation/error_retry.dart';
 import 'package:denuanime/features/common/presentation/error_with_back_button.dart';
@@ -60,6 +58,9 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
   final ScrollController _controller = ScrollController();
   bool _showFab = false;
   bool _isVisitSaved = false;
+
+  static const _shortCharacterCount = 10;
+  bool _showAllCharacters = false;
 
   //? ============= function
   void onAddToFavorites(AnimeDetailsModel data, bool isFav) {
@@ -144,35 +145,25 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
               child: const Icon(Icons.arrow_upward),
             )
           : null,
-      body: BlocListener<FavoriteCubit, FavoriteState>(
-        listenWhen: (previous, current) =>
-            previous.addFavorite != current.addFavorite,
+      body: BlocConsumer<AnimeCubit, AnimeState>(
+        listenWhen: (p, c) => p.animeDetails != c.animeDetails,
         listener: (context, state) {
-          if (state.addFavorite case AuthFailure(:final message)) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(message)));
+          if (state.animeDetails case AsyncData(:final value)) {
+            _saveVisit(value);
           }
         },
-        child: BlocConsumer<AnimeCubit, AnimeState>(
-          listenWhen: (p, c) => p.animeDetails != c.animeDetails,
-          listener: (context, state) {
-            if (state.animeDetails case AsyncData(:final value)) {
-              _saveVisit(value);
-            }
-          },
-          buildWhen: (p, c) => p.animeDetails != c.animeDetails,
-          builder: (context, state) {
-            return switch (state.animeDetails) {
-              AsyncIdle() ||
-              AsyncLoading() => AnimeDetailsViewSkeleton(isLoading: true),
-              AsyncFailure(:final message) => ErrorWithBackButton(
-                child: ErrorRetry(message: message, onRetry: _load),
-              ),
-              AsyncData(:final value) => _buildContent(context, value),
-            };
-          },
-        ),
+        buildWhen: (p, c) => p.animeDetails != c.animeDetails,
+        builder: (context, state) {
+          return switch (state.animeDetails) {
+            AsyncIdle() || AsyncLoading() => ErrorWithBackButton(
+              child: AnimeDetailsViewSkeleton(isLoading: true),
+            ),
+            AsyncFailure(:final message) => ErrorWithBackButton(
+              child: ErrorRetry(message: message, onRetry: _load),
+            ),
+            AsyncData(:final value) => _buildContent(context, value),
+          };
+        },
       ),
     );
   }
@@ -191,7 +182,8 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             //* ====== appbar
             SliverAppBar(
               centerTitle: false,
-              expandedHeight: 350,
+              // leaves room for the content in landscape
+              expandedHeight: min(350, MediaQuery.sizeOf(context).height * 0.7),
               pinned: true,
               backgroundColor: background,
 
@@ -287,9 +279,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  (animeDetails.title_english ??
-                                          animeDetails.title) ??
-                                      'No english title',
+                                  animeDetails.displayTitle,
                                   style: Theme.of(context).textTheme.titleLarge,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -326,7 +316,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              animeDetails.title_english ?? 'No english title',
+                              animeDetails.displayTitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleMedium,
@@ -418,19 +408,15 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           padding: const EdgeInsets.only(left: AppSpacing.sm),
                           child: Row(
                             children: [
-                              Text(
-                                "Characters",
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodyLarge?.copyWith(color: white),
+                              Expanded(
+                                child: Text(
+                                  "Characters",
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.bodyLarge?.copyWith(color: white),
+                                ),
                               ),
-                              const Spacer(),
-                              TextButton(
-                                onPressed: () {
-                                  //TODO
-                                },
-                                child: const Text("See all"),
-                              ),
+                              _CharactersToggle(),
                             ],
                           ),
                         ),
@@ -462,7 +448,9 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                             ),
                           ),
                         AsyncData(:final value) => SliverList.builder(
-                          itemCount: min(value.length, 10),
+                          itemCount: _showAllCharacters
+                              ? value.length
+                              : min(value.length, _shortCharacterCount),
                           itemBuilder: (context, index) =>
                               PersonCardWithCharacterItem(
                                 animeCharactersModel: value[index],
@@ -474,9 +462,35 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                 ],
               ),
             ),
+
+            // room under the last row so the back-to-top button doesn't cover it
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 88 + MediaQuery.paddingOf(context).bottom,
+              ),
+            ),
           ],
         ),
       ],
+    );
+  }
+
+  // hidden when the short list already shows everyone
+  Widget _CharactersToggle() {
+    return BlocBuilder<AnimeCubit, AnimeState>(
+      buildWhen: (p, c) => p.characters != c.characters,
+      builder: (context, state) {
+        final count = switch (state.characters) {
+          AsyncData(:final value) => value.length,
+          _ => 0,
+        };
+        if (count <= _shortCharacterCount) return const SizedBox.shrink();
+        return TextButton(
+          onPressed: () =>
+              setState(() => _showAllCharacters = !_showAllCharacters),
+          child: Text(_showAllCharacters ? "Show less" : "See all"),
+        );
+      },
     );
   }
 
@@ -500,7 +514,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                 children: [
                   //* season and status
                   Text(
-                    "${animeDetails.season?.toUpperCase() ?? '---'} ${animeDetails.year ?? ''} \u2022 ${animeDetails.status?.toUpperCase() ?? 'No Updates'}",
+                    "${animeDetails.seasonText} \u2022 ${animeDetails.status?.toUpperCase() ?? 'No Updates'}",
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -547,7 +561,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                         itemSize: 28,
                       ),
                       const SizedBox(width: 4),
-                      Text("(${animeDetails.score ?? '--'})"),
+                      Text("(${animeDetails.scoreText})"),
                     ],
                   ),
                 ],

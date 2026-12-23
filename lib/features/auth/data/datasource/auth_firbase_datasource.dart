@@ -29,6 +29,10 @@ class AuthFirebaseDatasource {
     );
   }
 
+  Future<void> sendPasswordReset(String email) {
+    return auth.sendPasswordResetEmail(email: email);
+  }
+
   /// Opens the Google account picker, then signs in to Firebase with the
   /// chosen account. Throws [GoogleSignInException] when the picker is closed.
   Future<UserCredential> signInWithGoogle() async {

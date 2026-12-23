@@ -96,7 +96,7 @@ class AnimeGridItem extends StatelessWidget {
                   AnimeStatusChip(animeDetailsModel: data),
                   const SizedBox(height: 12),
                   Text(
-                    (data.title_english ?? data.title) ?? 'No english title',
+                    data.displayTitle,
                     style: Theme.of(context).textTheme.titleSmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -106,7 +106,7 @@ class AnimeGridItem extends StatelessWidget {
                     children: [
                       const Icon(Icons.star, color: primary, size: 16),
                       Text(
-                        data.score?.toString() ?? '--',
+                        data.scoreText,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: primarySoft,
                           fontWeight: FontWeight.bold,
@@ -115,7 +115,7 @@ class AnimeGridItem extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          "${data.season?.toUpperCase() ?? '--'}, ${data.year ?? '--'}",
+                          data.seasonText,
                           textAlign: TextAlign.end,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

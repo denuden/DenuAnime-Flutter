@@ -87,7 +87,7 @@ class DropdownMenuFilter extends StatelessWidget {
     '',
     'airing',
     'complete',
-    'airing',
+    'upcoming',
   ];
 
   static const List<String> orderLabels = [
@@ -122,6 +122,8 @@ class DropdownMenuFilter extends StatelessWidget {
         ),
       ),
       animated: true,
+      // the tap that closes the menu must not open the anime under it
+      consumeOutsideTap: true,
       builder: (context, controller, child) {
         return FilledButton.icon(
           style: const ButtonStyle(
@@ -159,12 +161,16 @@ class DropdownMenuFilter extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16.0),
-                        child: Text(
-                          "STATUS",
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 16.0),
+                          child: Text(
+                            "STATUS",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ),
                       //* ====== DESC or ASC SORT
@@ -404,6 +410,8 @@ class DropdownMenuFilter extends StatelessWidget {
 
         Expanded(
           child: ListView.builder(
+            // two lists side by side can't share the page's scroll controller
+            primary: false,
             physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.zero,
             itemCount: labels.length,

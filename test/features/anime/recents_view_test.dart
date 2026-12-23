@@ -98,7 +98,7 @@ void main() {
 
     expect(find.text('Anime 1'), findsOneWidget);
     expect(find.text('9.2'), findsOneWidget);
-    expect(find.text('FALL, 2023'), findsOneWidget);
+    expect(find.text('FALL 2023'), findsOneWidget);
     expect(find.byIcon(Icons.schedule), findsOneWidget);
     expect(find.byType(FavoriteButton), findsNothing);
   });

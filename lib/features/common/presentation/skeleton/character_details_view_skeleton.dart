@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class CharacterDetailsViewSkeleton extends StatelessWidget {
-  const CharacterDetailsViewSkeleton({super.key});
+  /// Same as the real page, so nothing jumps when it loads.
+  final double headerHeight;
+
+  const CharacterDetailsViewSkeleton({super.key, required this.headerHeight});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +17,7 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
         Skeletonizer.sliver(
           enabled: true,
           child: SliverAppBar(
-            expandedHeight: 350,
+            expandedHeight: headerHeight,
             pinned: true,
             backgroundColor: background,
 
@@ -102,7 +105,7 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
                   ),
 
                   //*voice actors
-                  const SizedBox(width: 12),
+                  const SizedBox(height: 12),
 
                   Row(
                     children: [
@@ -132,7 +135,7 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
 
                   //? ----- voice actor list
                   SizedBox(
-                    height: 160,
+                    height: PersonCardLanguageItem.heightOf(context),
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       itemCount: 6,
@@ -170,13 +173,15 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
                                 color: primaryGlow,
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                "About the Voice Actor/Actress",
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(
-                                      color: inversePrimary,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  "About the Voice Actor/Actress",
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: inversePrimary,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
                               ),
                             ],
                           ),
@@ -184,14 +189,15 @@ class CharacterDetailsViewSkeleton extends StatelessWidget {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              Text(
-                                "Birthdate:  ?? #)}",
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(color: white, height: 1.5),
-                                maxLines: 6,
-                                overflow: TextOverflow.ellipsis,
+                              Expanded(
+                                child: Text(
+                                  "Birthdate: Jan 01, 2000\nFavorites: 1,000",
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(color: white, height: 1.5),
+                                  maxLines: 6,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              const Spacer(),
                               TextButton(
                                 onPressed: () {
                                   //GO to person page

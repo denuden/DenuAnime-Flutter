@@ -1,3 +1,6 @@
+import 'package:denuanime/features/anime/data/request/favorite_anime_request.dart';
+import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
+import 'package:denuanime/features/anime/domain/entities/exception/add_favorite_exception.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
 import 'package:denuanime/features/auth/domain/entities/auth_failure.dart';
 import 'package:denuanime/features/auth/presentation/views/login_view.dart';
@@ -7,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../anime/fake_favorites_repo.dart';
 import '../auth/fake_auth_repo.dart';
 
 /// A scrollable page that reports when it is first built.
@@ -44,14 +48,22 @@ class _PageState extends State<_Page> {
 
 void main() {
   late FakeAuthRepo auth;
+  late FakeFavoritesRepo favoritesRepo;
+  late FavoriteCubit favorites;
   late List<String> loaded;
 
   Future<void> pumpShell(WidgetTester tester, {bool isGuest = false}) async {
     auth = FakeAuthRepo(isGuest ? null : testUser);
+    favoritesRepo = FakeFavoritesRepo();
+    favorites = FavoriteCubit(animeRepo: favoritesRepo);
+    addTearDown(favorites.close);
     loaded = [];
     await tester.pumpWidget(
-      BlocProvider(
-        create: (_) => AuthCubit(authRepo: auth),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => AuthCubit(authRepo: auth)),
+          BlocProvider.value(value: favorites),
+        ],
         child: MaterialApp(
           theme: darkMode,
           home: MainShell(
@@ -189,4 +201,36 @@ void main() {
       expect(find.byType(Drawer), findsOneWidget);
     },
   );
+
+  const request = FavoriteAnimeRequest(
+    mal_id: 1,
+    title: 'One',
+    image_url: '',
+    score: 0,
+    season: '---',
+    year: 0,
+    isFav: false,
+  );
+
+  testWidgets('APP-18 a guest who taps a heart is asked to sign in', (
+    tester,
+  ) async {
+    await pumpShell(tester, isGuest: true);
+    favoritesRepo.error = Exception('no user');
+    await favorites.toggleFavorites(request);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to save favorites'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginView), findsOneWidget);
+  });
+
+  testWidgets('APP-18 a failed favorite says so', (tester) async {
+    await pumpShell(tester);
+    favoritesRepo.error = FavoriteException('It failed');
+    await favorites.toggleFavorites(request);
+    await tester.pumpAndSettle();
+    expect(find.text('It failed'), findsOneWidget);
+  });
 }

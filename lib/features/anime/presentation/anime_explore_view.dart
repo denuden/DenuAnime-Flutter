@@ -104,88 +104,94 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
         ],
       ),
 
-      body: BlocBuilder<AnimeCubit, AnimeState>(
-        buildWhen: (p, c) =>
-            p.animes != c.animes ||
-            p.isLoadingMore != c.isLoadingMore ||
-            p.hasNextPage != c.hasNextPage,
-        builder: (context, state) {
-          return switch (state.animes) {
-            AsyncIdle() || AsyncLoading() => GridView.builder(
-              gridDelegate: animeGridDelegate,
-              itemCount: 8,
-              itemBuilder: (context, index) => const SerachAnimeItemSkeleton(),
-            ),
-
-            AsyncFailure(:final message) => ErrorRetry(
-              message: message,
-              onRetry: () =>
-                  context.read<AnimeCubit>().searchAnime(_requestHolder!),
-            ),
-
-            AsyncData(:final value) when value.isEmpty => const EmptyMessage(
-              message: "No animes found. Try changing the filters.",
-            ),
-
-            //? data list
-            AsyncData(:final value) => CustomScrollView(
-              controller: _scrollController,
-              // bouncing is what makes pull-to-refresh work, also on Android
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
+      body: SafeArea(
+        // landscape: clear of the display cutout
+        top: false,
+        bottom: false,
+        child: BlocBuilder<AnimeCubit, AnimeState>(
+          buildWhen: (p, c) =>
+              p.animes != c.animes ||
+              p.isLoadingMore != c.isLoadingMore ||
+              p.hasNextPage != c.hasNextPage,
+          builder: (context, state) {
+            return switch (state.animes) {
+              AsyncIdle() || AsyncLoading() => GridView.builder(
+                gridDelegate: animeGridDelegate,
+                itemCount: 8,
+                itemBuilder: (context, index) =>
+                    const SerachAnimeItemSkeleton(),
               ),
-              slivers: [
-                CupertinoSliverRefreshControl(
-                  refreshTriggerPullDistance: 180,
-                  onRefresh: () => context.read<AnimeCubit>().searchAnime(
-                    _requestHolder!,
-                    refresh: true,
-                  ),
-                ),
 
-                SliverGrid.builder(
-                  gridDelegate: animeGridDelegate,
-                  itemCount: value.length,
-                  itemBuilder: (context, index) {
-                    final data = value[index];
-                    return AnimeGridItem(
-                      data: data,
-                      onNavigateToAnimeDetails: _onNavigateToAnimeDetails,
-                      onAddtoFavorites: (isFav) {
-                        onAddToFavorites(data, isFav);
-                      },
-                    );
-                  },
-                ),
+              AsyncFailure(:final message) => ErrorRetry(
+                message: message,
+                onRetry: () =>
+                    context.read<AnimeCubit>().searchAnime(_requestHolder!),
+              ),
 
-                //* load-more spinner, under the grid
-                if (state.isLoadingMore)
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  )
-                else if (!state.hasNextPage)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      // extra bottom room keeps it off the home indicator
-                      padding: const EdgeInsets.all(AppSpacing.lg).copyWith(
-                        bottom:
-                            AppSpacing.lg +
-                            MediaQuery.paddingOf(context).bottom,
-                      ),
-                      child: Text(
-                        "You've reached the end",
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+              AsyncData(:final value) when value.isEmpty => const EmptyMessage(
+                message: "No animes found. Try changing the filters.",
+              ),
+
+              //? data list
+              AsyncData(:final value) => CustomScrollView(
+                controller: _scrollController,
+                // bouncing is what makes pull-to-refresh work, also on Android
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                slivers: [
+                  CupertinoSliverRefreshControl(
+                    refreshTriggerPullDistance: 180,
+                    onRefresh: () => context.read<AnimeCubit>().searchAnime(
+                      _requestHolder!,
+                      refresh: true,
                     ),
                   ),
-              ],
-            ),
-          };
-        },
+
+                  SliverGrid.builder(
+                    gridDelegate: animeGridDelegate,
+                    itemCount: value.length,
+                    itemBuilder: (context, index) {
+                      final data = value[index];
+                      return AnimeGridItem(
+                        data: data,
+                        onNavigateToAnimeDetails: _onNavigateToAnimeDetails,
+                        onAddtoFavorites: (isFav) {
+                          onAddToFavorites(data, isFav);
+                        },
+                      );
+                    },
+                  ),
+
+                  //* load-more spinner, under the grid
+                  if (state.isLoadingMore)
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    )
+                  else if (!state.hasNextPage)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        // extra bottom room keeps it off the home indicator
+                        padding: const EdgeInsets.all(AppSpacing.lg).copyWith(
+                          bottom:
+                              AppSpacing.lg +
+                              MediaQuery.paddingOf(context).bottom,
+                        ),
+                        child: Text(
+                          "You've reached the end",
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            };
+          },
+        ),
       ),
     );
   }

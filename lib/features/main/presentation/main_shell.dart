@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:denuanime/features/anime/domain/cubits/favorite_state.dart';
+import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/presentation/anime_favorites_view.dart';
 import 'package:denuanime/features/anime/presentation/recents_view.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
@@ -101,6 +103,23 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
+  // Here and not on each page, so it shows wherever the heart was tapped.
+  void _onFavoriteChanged(BuildContext context, Async<void> result) {
+    if (result is! AsyncFailure<void>) return;
+    final isGuest = context.read<AuthCubit>().state.user == null;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        isGuest
+            ? SnackBar(
+                content: const Text("Sign in to save favorites"),
+                persist: false,
+                action: SnackBarAction(label: "Sign in", onPressed: _onSignIn),
+              )
+            : SnackBar(content: Text(result.message)),
+      );
+  }
+
   @override
   void dispose() {
     for (final controller in _scrollControllers) {
@@ -127,10 +146,26 @@ class _MainShellState extends State<MainShell> {
           setState(() => _selectedIndex = 0);
         }
       },
-      child: BlocListener<AuthCubit, AuthState>(
-        listenWhen: (previous, current) =>
-            previous.submission != current.submission,
-        listener: _onSubmissionChanged,
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AuthCubit, AuthState>(
+            listenWhen: (previous, current) =>
+                previous.submission != current.submission,
+            listener: _onSubmissionChanged,
+          ),
+          BlocListener<FavoriteCubit, FavoriteState>(
+            listenWhen: (previous, current) =>
+                previous.addFavorite != current.addFavorite,
+            listener: (context, state) =>
+                _onFavoriteChanged(context, state.addFavorite),
+          ),
+          BlocListener<FavoriteCubit, FavoriteState>(
+            listenWhen: (previous, current) =>
+                previous.toggleWatchState != current.toggleWatchState,
+            listener: (context, state) =>
+                _onFavoriteChanged(context, state.toggleWatchState),
+          ),
+        ],
         child: PrimaryScrollController(
           controller: _scrollControllers[_selectedIndex],
           child: Scaffold(

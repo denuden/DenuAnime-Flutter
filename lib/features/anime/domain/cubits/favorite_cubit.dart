@@ -18,7 +18,8 @@ class FavoriteCubit extends Cubit<FavoriteState> {
   FavoriteCubit({required this.animeRepo}) : super(const FavoriteState());
 
   /// Returns true when the write went through, so callers can follow up
-  /// (e.g. the Undo snackbar) only on success.
+  /// (e.g. the Undo snackbar) only on success. Offline it's true as well: the
+  /// change is already on the phone.
   Future<bool> toggleFavorites(FavoriteAnimeRequest request) async {
     emit(state.copyWith(addFavorite: const AsyncLoading()));
 
@@ -37,7 +38,7 @@ class FavoriteCubit extends Cubit<FavoriteState> {
       if (isClosed) return false;
       emit(state.copyWith(addFavorite: AsyncFailure(_favoriteError(e))));
       emit(state.copyWith(savingIds: {...state.savingIds}..remove(id)));
-      return false;
+      return e is FavoriteException && e.isQueued;
     }
   }
 
@@ -80,7 +81,7 @@ class FavoriteCubit extends Cubit<FavoriteState> {
       },
       onError: (Object e) {
         debugPrint('favorites error: $e');
-        emit(state.copyWith(favorites: AsyncFailure(e.toString())));
+        emit(state.copyWith(favorites: AsyncFailure(errorMessage(e))));
       },
     );
   }

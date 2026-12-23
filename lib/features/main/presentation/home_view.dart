@@ -60,6 +60,14 @@ class _HomeViewState extends State<HomeView> {
   final CarouselController _carouselController = CarouselController();
   var filteredGenre = '';
 
+  // what the carousel shows now, so refresh and Try again keep the filters
+  SearchAnimeRequest _carouselRequest = const SearchAnimeRequest(
+    type: "tv",
+    order_by: "popularity",
+    limit: "10",
+    sort: "asc",
+  );
+
   //? ============ functions
   void _onAddToFavorites(AnimeDetailsModel data, bool isFav) {
     context.read<FavoriteCubit>().toggleFavorites(
@@ -142,17 +150,16 @@ class _HomeViewState extends State<HomeView> {
     final status = DropdownMenuFilter.statusApiValues[selectedStatus];
     final order = DropdownMenuFilter.orderApiValues[selectedOrder];
 
-    context.read<AnimeCubit>().searchAnime(
-      SearchAnimeRequest(
-        type: type.isEmpty ? null : type,
-        rating: rating.isEmpty ? null : rating,
-        status: status.isEmpty ? null : status,
-        genres: filteredGenre,
-        order_by: order.isEmpty ? null : order,
-        limit: "25",
-        sort: selectedSort ? "desc" : "asc",
-      ),
+    _carouselRequest = SearchAnimeRequest(
+      type: type.isEmpty ? null : type,
+      rating: rating.isEmpty ? null : rating,
+      status: status.isEmpty ? null : status,
+      genres: filteredGenre,
+      order_by: order.isEmpty ? null : order,
+      limit: "25",
+      sort: selectedSort ? "desc" : "asc",
     );
+    _loadCarousel();
   }
 
   Future<void> _loadPeople({bool refresh = false}) =>
@@ -165,16 +172,9 @@ class _HomeViewState extends State<HomeView> {
         refresh: refresh,
       );
 
-  Future<void> _loadCarousel({bool refresh = false}) =>
-      context.read<AnimeCubit>().searchAnime(
-        const SearchAnimeRequest(
-          type: "tv",
-          order_by: "popularity",
-          limit: "10",
-          sort: "asc",
-        ),
-        refresh: refresh,
-      );
+  Future<void> _loadCarousel({bool refresh = false}) => context
+      .read<AnimeCubit>()
+      .searchAnime(_carouselRequest, refresh: refresh);
 
   Future<void> _loadRecommendations({bool refresh = false}) =>
       context.read<AnimeCubit>().getAllRecommendations(
@@ -300,6 +300,12 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   };
                 },
+              ),
+            ),
+            // keeps the last row off the home indicator
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: AppSpacing.sm + MediaQuery.paddingOf(context).bottom,
               ),
             ),
             //*===== END COLUMN
@@ -504,7 +510,7 @@ class _HomeViewState extends State<HomeView> {
                   const HomeCarouselItemsSkeleton(isLoading: true),
                 AsyncFailure(:final message) => ErrorRetry(
                   message: message,
-                  onRetry: _searchAnime,
+                  onRetry: _loadCarousel,
                 ),
 
                 AsyncData(:final value) when value.isEmpty =>
@@ -648,15 +654,24 @@ class _HomeViewState extends State<HomeView> {
                 segments: const <ButtonSegment<RecentSegmentedButton>>[
                   ButtonSegment<RecentSegmentedButton>(
                     value: RecentSegmentedButton.recent,
-                    label: Text("Recent"),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text("Recent"),
+                    ),
                   ),
                   ButtonSegment<RecentSegmentedButton>(
                     value: RecentSegmentedButton.ongoing,
-                    label: Text("Ongoing"),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text("Ongoing"),
+                    ),
                   ),
                   ButtonSegment<RecentSegmentedButton>(
                     value: RecentSegmentedButton.upcoming,
-                    label: Text("Upcoming"),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text("Upcoming"),
+                    ),
                   ),
                 ],
                 selected: {recentSegmentedButton},

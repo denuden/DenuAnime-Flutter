@@ -174,157 +174,169 @@ class _AnimeSearchViewState extends State<AnimeSearchView> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          //* active search, tap x to go back to the default list
-          if (_lastRequest.q != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: InputChip(
-                label: Text(
-                  'Results for "${_lastRequest.q}"',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+      body: SafeArea(
+        // landscape: clear of the display cutout
+        top: false,
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            //* active search, tap x to go back to the default list
+            if (_lastRequest.q != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: InputChip(
+                  label: Text(
+                    'Results for "${_lastRequest.q}"',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onDeleted: _clearSearch,
+                  deleteButtonTooltipMessage: 'Clear search',
                 ),
-                onDeleted: _clearSearch,
-                deleteButtonTooltipMessage: 'Clear search',
               ),
-            ),
 
-          BlocBuilder<AnimeCubit, AnimeState>(
-            buildWhen: (previous, current) => previous.animes != current.animes,
-            builder: (context, state) {
-              return switch (state.animes) {
-                AsyncIdle() || AsyncLoading() => Expanded(
-                  child: GridView.builder(
-                    gridDelegate: animeGridDelegate,
-                    itemCount: 8,
-                    itemBuilder: (context, index) =>
-                        const SerachAnimeItemSkeleton(),
+            BlocBuilder<AnimeCubit, AnimeState>(
+              buildWhen: (previous, current) =>
+                  previous.animes != current.animes,
+              builder: (context, state) {
+                return switch (state.animes) {
+                  AsyncIdle() || AsyncLoading() => Expanded(
+                    child: GridView.builder(
+                      gridDelegate: animeGridDelegate,
+                      itemCount: 8,
+                      itemBuilder: (context, index) =>
+                          const SerachAnimeItemSkeleton(),
+                    ),
                   ),
-                ),
 
-                AsyncFailure(:final message) => Expanded(
-                  child: ErrorRetry(
-                    message: message,
-                    onRetry: () =>
-                        context.read<AnimeCubit>().searchAnime(_lastRequest),
+                  AsyncFailure(:final message) => Expanded(
+                    child: ErrorRetry(
+                      message: message,
+                      onRetry: () =>
+                          context.read<AnimeCubit>().searchAnime(_lastRequest),
+                    ),
                   ),
-                ),
-                AsyncData(:final value) when value.isEmpty => const Expanded(
-                  child: EmptyMessage(message: "No anime matches your search"),
-                ),
-                AsyncData(:final value) => Expanded(
-                  child: GridView.builder(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    gridDelegate: animeGridDelegate,
-                    itemCount: value.length,
-                    itemBuilder: (context, index) {
-                      final data = value[index];
-                      return Card.filled(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(
-                            AppRadius.card,
+                  AsyncData(:final value) when value.isEmpty => const Expanded(
+                    child: EmptyMessage(
+                      message: "No anime matches your search",
+                    ),
+                  ),
+                  AsyncData(:final value) => Expanded(
+                    child: GridView.builder(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      gridDelegate: animeGridDelegate,
+                      itemCount: value.length,
+                      itemBuilder: (context, index) {
+                        final data = value[index];
+                        return Card.filled(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadiusGeometry.circular(
+                              AppRadius.card,
+                            ),
                           ),
-                        ),
-                        child: InkWell(
-                          onTap: () {
-                            _onNavigateToAnimeDetails(data.mal_id ?? -1);
-                          },
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              //* === imgae
-                              ClipRRect(
-                                borderRadius: BorderRadiusGeometry.circular(8),
-                                child: CustomImageNetwork(
-                                  data.images?.jpg?.large_image_url ?? '',
-                                  height: 350,
-                                ),
-                              ),
-
-                              //* ==== gradient black
-                              const DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      Colors.transparent,
-                                      Colors.black87,
-                                    ],
-                                    stops: [0.4, 1],
+                          child: InkWell(
+                            onTap: () {
+                              _onNavigateToAnimeDetails(data.mal_id ?? -1);
+                            },
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                //* === imgae
+                                ClipRRect(
+                                  borderRadius: BorderRadiusGeometry.circular(
+                                    8,
+                                  ),
+                                  child: CustomImageNetwork(
+                                    data.images?.jpg?.large_image_url ?? '',
+                                    height: 350,
                                   ),
                                 ),
-                              ),
 
-                              //* ======= Anime titles
-                              Positioned(
-                                left: 8,
-                                right: 8,
-                                bottom: 12,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      (data.title_english ?? data.title) ??
-                                          'No english title',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleSmall,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
+                                //* ==== gradient black
+                                const DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.transparent,
+                                        Colors.black87,
+                                      ],
+                                      stops: [0.4, 1],
                                     ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.star,
-                                          color: primary,
-                                          size: 16,
-                                        ),
-                                        Text(
-                                          data.score?.toString() ?? '--',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(color: inversePrimary),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            "${data.season?.toUpperCase() ?? '--'}, ${data.year ?? '--'}",
-                                            textAlign: TextAlign.end,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
 
+                                //* ======= Anime titles
+                                Positioned(
+                                  left: 8,
+                                  right: 8,
+                                  bottom: 12,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        data.displayTitle,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleSmall,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.star,
+                                            color: primary,
+                                            size: 16,
+                                          ),
+                                          Text(
+                                            data.scoreText,
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodySmall
                                                 ?.copyWith(
-                                                  letterSpacing: 0.1,
                                                   color: inversePrimary,
                                                 ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              data.seasonText,
+                                              textAlign: TextAlign.end,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    letterSpacing: 0.1,
+                                                    color: inversePrimary,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-              };
-            },
-          ),
-        ],
+                };
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

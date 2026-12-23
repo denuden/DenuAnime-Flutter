@@ -88,13 +88,16 @@ class AnimeCubit extends Cubit<AnimeState> {
 
   // * ================== end search anime
 
+  // kept here so that loading the genres again doesn't clear the choice
+  final Set<int> _selectedGenres = {};
+
   Future<void> getAllGenres({bool refresh = false}) async {
     emit(state.copyWith(genres: const AsyncLoading()));
 
     try {
       final genres = await animeRepo.getAllGenres(refresh: refresh);
       if (isClosed) return;
-      emit(state.copyWith(genres: AsyncData(genres)));
+      emit(state.copyWith(genres: AsyncData(_withSelection(genres))));
     } on HttpException catch (e) {
       if (isClosed) return;
       emit(state.copyWith(genres: AsyncFailure(e.message)));
@@ -204,12 +207,24 @@ class AnimeCubit extends Cubit<AnimeState> {
     final current = state.genres;
     if (current is! AsyncData<List<GenreModel>>) return '';
 
-    final updatedGenres = current.value.map((genre) {
-      if (genre.mal_id == malId) {
-        return genre.copyWith(is_selected: selected);
-      }
-      return genre;
-    }).toList();
+    selected ? _selectedGenres.add(malId) : _selectedGenres.remove(malId);
+    final updatedGenres = _withSelection(current.value);
+    emit(state.copyWith(genres: AsyncData(updatedGenres)));
+
+    return updatedGenres
+        .where((g) => g.is_selected)
+        .map((g) => g.mal_id.toString())
+        .join(',');
+  }
+
+  List<GenreModel> _withSelection(List<GenreModel> genres) {
+    if (_selectedGenres.isEmpty && !genres.any((g) => g.is_selected)) {
+      return genres;
+    }
+    final updatedGenres = [
+      for (final genre in genres)
+        genre.copyWith(is_selected: _selectedGenres.contains(genre.mal_id)),
+    ];
 
     updatedGenres.sort((a, b) {
       // Selected first
@@ -221,11 +236,6 @@ class AnimeCubit extends Cubit<AnimeState> {
       return (a.name ?? '').compareTo(b.name ?? '');
     });
 
-    emit(state.copyWith(genres: AsyncData(updatedGenres)));
-
-    return updatedGenres
-        .where((g) => g.is_selected)
-        .map((g) => g.mal_id.toString())
-        .join(',');
+    return updatedGenres;
   }
 }

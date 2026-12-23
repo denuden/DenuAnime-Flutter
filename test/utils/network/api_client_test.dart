@@ -209,8 +209,8 @@ void main() {
             429,
           ),
         );
-        await expectLater(a, is429);
-        await expectLater(b, is429);
+        // listen to both before either fails
+        await Future.wait([expectLater(a, is429), expectLater(b, is429)]);
         expect(adapter.calls, hasLength(3)); // one try + 2 retries, shared
       },
     );
@@ -228,8 +228,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       gate.complete();
 
-      await expectLater(a, throwsA(isA<DioException>()));
-      await expectLater(b, throwsA(isA<DioException>()));
+      await Future.wait([
+        expectLater(a, throwsA(isA<DioException>())),
+        expectLater(b, throwsA(isA<DioException>())),
+      ]);
       expect(adapter.calls, hasLength(1));
     });
   });

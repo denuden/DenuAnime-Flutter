@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:denuanime/features/character/domain/cubits/character_cubit.dart';
 import 'package:denuanime/features/character/domain/cubits/character_state.dart';
 import 'package:denuanime/features/character/domain/entities/character_full_model.dart';
@@ -60,15 +62,12 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
   //for detecting spoiler tag
   final regex = RegExp(r'\[Spoiler\](.*?)\[/Spoiler\]', dotAll: true);
 
+  // leaves room for the content in landscape
+  double get _headerHeight => min(500, MediaQuery.sizeOf(context).height * 0.7);
+
   //? ========== functions
   void _onNavigateToPersonDetails(int id) {
-    Navigator.of(context).push(
-      MaterialPageRoute<PersonDetailsView>(
-        builder: (context) {
-          return PersonDetailsView(id: id);
-        },
-      ),
-    );
+    Navigator.of(context).push(PersonDetailsView.route(id));
   }
 
   void _onOpenWebProfile(String url) {
@@ -98,8 +97,9 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
         buildWhen: (p, c) => p.character != c.character,
         builder: (context, state) {
           return switch (state.character) {
-            AsyncIdle() ||
-            AsyncLoading() => const CharacterDetailsViewSkeleton(),
+            AsyncIdle() || AsyncLoading() => CharacterDetailsViewSkeleton(
+              headerHeight: _headerHeight,
+            ),
             AsyncFailure(:final message) => ErrorWithBackButton(
               child: ErrorRetry(
                 message: message,
@@ -125,7 +125,7 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
       slivers: [
         //* ====== appbar
         SliverAppBar(
-          expandedHeight: 500,
+          expandedHeight: _headerHeight,
           pinned: true,
           backgroundColor: background,
 
@@ -365,7 +365,7 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
               const Text("No voice actor/actress found.")
             else
               SizedBox(
-                height: 160,
+                height: PersonCardLanguageItem.heightOf(context),
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: voices.length,

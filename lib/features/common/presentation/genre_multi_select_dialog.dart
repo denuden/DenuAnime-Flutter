@@ -66,86 +66,93 @@ class _GenreMultiSelectDialogState extends State<GenreMultiSelectDialog> {
 
               const SizedBox(height: 12),
 
-              // Search
-              TextField(
-                onChanged: (value) {
-                  setState(() {
-                    if (value.isEmpty) {
-                      filteredItems = widget.items;
-                    } else {
-                      filteredItems = widget.items
-                          .where(
-                            (e) => (e.name ?? '---').toLowerCase().contains(
-                              value.toLowerCase(),
-                            ),
-                          )
-                          .toList();
-                    }
-                  });
-                },
-                enableInlinePrediction: false,
-                autocorrect: false,
-                decoration: InputDecoration(
-                  hintText: 'Search ${widget.title.toLowerCase()}...',
-                  prefixIcon: const Icon(Icons.search),
-                  isDense: true,
-                  constraints: const BoxConstraints(
-                    minHeight: 46,
-                    maxHeight: 46,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Selected count
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  '${selectedItems.length} selected',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-
-              // Chips
+              // scrolls together: with the keyboard open there is little room
               Expanded(
                 child: SingleChildScrollView(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: List.generate(filteredItems.length, (index) {
-                      return FilterChip(
-                        label: Text(filteredItems[index].name ?? '---'),
-                        selected: filteredItems[index].isSelected,
-                        selectedColor: Theme.of(context).colorScheme.primary,
-                        checkmarkColor: background,
-                        labelStyle: TextStyle(
-                          color: filteredItems[index].isSelected
-                              ? background
-                              : white,
-                        ),
-                        onSelected: (_) {
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Search
+                      TextField(
+                        onChanged: (value) {
                           setState(() {
-                            final item = filteredItems[index];
-                            //mutating the shared object
-                            item.isSelected = !item.isSelected;
-
-                            //shallow list copy, containing references to the same objects.
-                            selectedItems = widget.items
-                                .where((e) => e.isSelected)
-                                .toList();
+                            if (value.isEmpty) {
+                              filteredItems = widget.items;
+                            } else {
+                              filteredItems = widget.items
+                                  .where(
+                                    (e) => (e.name ?? '---')
+                                        .toLowerCase()
+                                        .contains(value.toLowerCase()),
+                                  )
+                                  .toList();
+                            }
                           });
                         },
-                        showCheckmark: true,
-                      );
-                    }),
+                        enableInlinePrediction: false,
+                        autocorrect: false,
+                        decoration: InputDecoration(
+                          hintText: 'Search ${widget.title.toLowerCase()}...',
+                          prefixIcon: const Icon(Icons.search),
+                          isDense: true,
+                          constraints: const BoxConstraints(minHeight: 46),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Selected count
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          '${selectedItems.length} selected',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+
+                      // Chips
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: List.generate(filteredItems.length, (index) {
+                          return FilterChip(
+                            label: Text(filteredItems[index].name ?? '---'),
+                            selected: filteredItems[index].isSelected,
+                            selectedColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                            checkmarkColor: background,
+                            labelStyle: TextStyle(
+                              color: filteredItems[index].isSelected
+                                  ? background
+                                  : white,
+                            ),
+                            onSelected: (_) {
+                              setState(() {
+                                final item = filteredItems[index];
+                                //mutating the shared object
+                                item.isSelected = !item.isSelected;
+
+                                //shallow list copy, containing references to the same objects.
+                                selectedItems = widget.items
+                                    .where((e) => e.isSelected)
+                                    .toList();
+                              });
+                            },
+                            showCheckmark: true,
+                          );
+                        }),
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -55,12 +55,7 @@ class ExternalInfoSection extends StatelessWidget {
                     width: 24,
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    "STUDIOS",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: white),
-                  ),
+                  const Expanded(child: _SectionTitle("STUDIOS")),
                 ],
               ),
               const SizedBox(height: 8),
@@ -101,12 +96,7 @@ class ExternalInfoSection extends StatelessWidget {
                     width: 24,
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    "PRODUCERS",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: white),
-                  ),
+                  const Expanded(child: _SectionTitle("PRODUCERS")),
                 ],
               ),
               const SizedBox(height: 8),
@@ -149,12 +139,7 @@ class ExternalInfoSection extends StatelessWidget {
                     width: 24,
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    "LICENSORS",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: white),
-                  ),
+                  const Expanded(child: _SectionTitle("LICENSORS")),
                 ],
               ),
               const SizedBox(height: 8),
@@ -198,12 +183,7 @@ class ExternalInfoSection extends StatelessWidget {
                     width: 24,
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    "STREAMING",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: white),
-                  ),
+                  const Expanded(child: _SectionTitle("STREAMING")),
                 ],
               ),
               const SizedBox(height: 8),
@@ -247,12 +227,7 @@ class ExternalInfoSection extends StatelessWidget {
                     width: 24,
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    "EXTERNAL",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: white),
-                  ),
+                  const Expanded(child: _SectionTitle("EXTERNAL")),
                 ],
               ),
               const SizedBox(height: 8),
@@ -273,7 +248,7 @@ class ExternalInfoSection extends StatelessWidget {
                           ),
                         );
                       })
-                    : [const Text("No external found.")],
+                    : [const Text("No external links")],
               ),
             ],
           ),
@@ -296,12 +271,7 @@ class ExternalInfoSection extends StatelessWidget {
                     width: 24,
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    "RELATED MEDIA",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: white),
-                  ),
+                  const Expanded(child: _SectionTitle("RELATED MEDIA")),
                 ],
               ),
 
@@ -316,7 +286,7 @@ class ExternalInfoSection extends StatelessWidget {
                           onTap: (entry) => _openEntry(context, entry),
                         );
                       })
-                    : [const Text("No external found.")],
+                    : [const Text("No related media")],
               ),
             ],
           ),
@@ -338,12 +308,7 @@ class ExternalInfoSection extends StatelessWidget {
                     width: 24,
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    "THEME SONGS",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: white),
-                  ),
+                  const Expanded(child: _SectionTitle("THEME SONGS")),
                 ],
               ),
               const SizedBox(height: 16),
@@ -396,11 +361,13 @@ class ExternalInfoSection extends StatelessWidget {
               width: 20,
             ),
             const SizedBox(width: 16),
-            Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: primary),
+            Expanded(
+              child: Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: primary),
+              ),
             ),
           ],
         ),
@@ -409,11 +376,10 @@ class ExternalInfoSection extends StatelessWidget {
           children: songs?.isNotEmpty == true
               ? List.generate(songs!.length, (index) {
                   final match = regex.firstMatch(songs[index] ?? '');
-                  if (match == null) return const SizedBox();
-
-                  final songTitle = match.group(1)!;
-                  final artist = match.group(2)!;
-                  final episodes = match.group(3) ?? '';
+                  // a song written another way still shows, just not split up
+                  final songTitle = match?.group(1) ?? songs[index] ?? '---';
+                  final artist = match?.group(2);
+                  final episodes = match?.group(3) ?? '';
                   final hasEpisodes = episodes.isNotEmpty;
 
                   return Padding(
@@ -455,44 +421,52 @@ class ExternalInfoSection extends StatelessWidget {
                                     style: Theme.of(context).textTheme.bodyLarge
                                         ?.copyWith(color: white),
                                   ),
-                                  Text(
-                                    artist,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium,
-                                  ),
+                                  if (artist != null)
+                                    Text(
+                                      artist,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
+                                    ),
                                 ],
                               ),
                             ),
                             const SizedBox(width: 8),
                             if (hasEpisodes)
-                              Chip(
-                                labelPadding: const EdgeInsets.all(0),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    8,
-                                  ),
-                                  side: const BorderSide(
-                                    color: primary,
-                                    width: 1,
-                                  ),
-                                ),
-                                label: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.calendar_month,
+                              Flexible(
+                                child: Chip(
+                                  labelPadding: const EdgeInsets.all(0),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadiusGeometry.circular(
+                                      8,
+                                    ),
+                                    side: const BorderSide(
                                       color: primary,
-                                      size: 16,
+                                      width: 1,
                                     ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      episodes,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(color: primary),
-                                    ),
-                                  ],
+                                  ),
+                                  label: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.calendar_month,
+                                        color: primary,
+                                        size: 16,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          episodes,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(color: primary),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                           ],
@@ -574,6 +548,25 @@ class ExternalInfoSection extends StatelessWidget {
 
         const SizedBox(height: 16),
       ],
+    );
+  }
+}
+
+/// Shrinks instead of breaking the word with large text.
+class _SectionTitle extends StatelessWidget {
+  final String text;
+
+  const _SectionTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: white),
+      ),
     );
   }
 }

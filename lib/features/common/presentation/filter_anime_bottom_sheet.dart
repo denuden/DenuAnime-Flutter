@@ -1,11 +1,10 @@
+import 'package:denuanime/features/main/presentation/common/dropdown_menu_filter.dart';
+import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/anime/data/request/search_anime_request.dart';
-import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
-import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
 import 'package:denuanime/features/common/entities/genre_filter_item_model.dart';
 import 'package:denuanime/features/common/presentation/dialog/show_loading_dialog.dart';
 import 'package:denuanime/features/common/presentation/genre_multi_select_dialog.dart';
 import 'package:denuanime/theme/dark_mode.dart';
-import 'package:denuanime/utils/core/async_value.dart';
 import 'package:denuanime/utils/core/error_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,6 +24,8 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   bool _excludeUnapproved = false;
 
   late TextEditingController _searchController;
+  final _titleFocus = FocusNode();
+  final _sheetController = DraggableScrollableController();
 
   String _type = '';
   String _status = '';
@@ -46,35 +47,29 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   DateTime? _selectedStartDate;
   DateTime? _selectedEndDate;
 
-  static const List<DropdownMenuEntry<String>> typeEntries = [
-    DropdownMenuEntry(value: '', label: 'All'),
-    DropdownMenuEntry(value: 'tv', label: 'TV'),
-    DropdownMenuEntry(value: 'movie', label: 'Movie'),
-    DropdownMenuEntry(value: 'ova', label: 'OVA'),
-    DropdownMenuEntry(value: 'special', label: 'Special'),
-    DropdownMenuEntry(value: 'ona', label: 'ONA'),
-    DropdownMenuEntry(value: 'music', label: 'Music'),
-    DropdownMenuEntry(value: 'cm', label: 'CM'),
-    DropdownMenuEntry(value: 'pv', label: 'PV'),
-    DropdownMenuEntry(value: 'tv_special', label: 'TV Special'),
+  // same labels and API values as Home's filter
+  static List<DropdownMenuEntry<String>> _entries(
+    List<String> values,
+    List<String> labels,
+  ) => [
+    for (final (i, value) in values.indexed)
+      DropdownMenuEntry(value: value, label: labels[i]),
   ];
 
-  static const List<DropdownMenuEntry<String>> statusEntries = [
-    DropdownMenuEntry(value: '', label: 'All'),
-    DropdownMenuEntry(value: 'airing', label: 'Airing'),
-    DropdownMenuEntry(value: 'complete', label: 'Completed'),
-    DropdownMenuEntry(value: 'upcoming', label: 'Upcoming'),
-  ];
+  static final typeEntries = _entries(
+    DropdownMenuFilter.typeApiValues,
+    DropdownMenuFilter.typeLabels,
+  );
 
-  static const List<DropdownMenuEntry<String>> ratingEntries = [
-    DropdownMenuEntry(value: '', label: 'All'),
-    DropdownMenuEntry(value: 'g', label: 'G - All Ages'),
-    DropdownMenuEntry(value: 'pg', label: 'PG - Children'),
-    DropdownMenuEntry(value: 'pg13', label: 'PG-13 - Teens 13 or older'),
-    DropdownMenuEntry(value: 'r', label: 'R - 17+ (violence & profanity)'),
-    DropdownMenuEntry(value: 'rx17', label: 'R+ - Mild Nudity'),
-    DropdownMenuEntry(value: 'rx', label: 'Rx - Hentai'),
-  ];
+  static final statusEntries = _entries(
+    DropdownMenuFilter.statusApiValues,
+    DropdownMenuFilter.statusLabels,
+  );
+
+  static final ratingEntries = _entries(
+    DropdownMenuFilter.ratingApiValues,
+    DropdownMenuFilter.ratingLabels,
+  );
 
   static const List<DropdownMenuEntry<String>> orderByEntries = [
     DropdownMenuEntry(value: '', label: 'Default'),
@@ -100,6 +95,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
+    _titleFocus.addListener(_growForKeyboard);
 
     //put previous values of filter
     _searchController.text = widget.request.q ?? '';
@@ -135,6 +131,18 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   void dispose() {
     super.dispose();
     _searchController.dispose();
+    _titleFocus.dispose();
+    _sheetController.dispose();
+  }
+
+  // at half height the keyboard leaves no room to see the title being typed
+  void _growForKeyboard() {
+    if (!_titleFocus.hasFocus || !_sheetController.isAttached) return;
+    _sheetController.animateTo(
+      0.9,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
   }
 
   //* ============= build request
@@ -244,26 +252,19 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
     required String title,
     required String selectedIds,
   }) async {
-    final cubit = context.read<AnimeCubit>();
+    // not through AnimeCubit: here that is Home's, and its chips would reload
+    final repo = context.read<AnimeRepo>();
 
     final loading = showLoadingDialog(context, message: 'Loading genres...');
 
     try {
-      await cubit.getAllGenres();
+      final genres = await repo.getAllGenres();
 
       if (!mounted) return null;
 
       hideLoadingDialog(loading);
 
-      final genres = cubit.state.genres;
-
-      if (genres is! AsyncData<List<GenreModel>>) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Couldn't load genres, try again")),
-        );
-        return null;
-      }
-      final items = genres.value
+      final items = genres
           .map(
             (e) => GenreFilterItemModel(
               isSelected: selectedIds
@@ -297,6 +298,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
+      controller: _sheetController,
       initialChildSize: 0.5,
       maxChildSize: 0.90,
       minChildSize: 0.5,
@@ -330,21 +332,23 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                             padding: const EdgeInsets.all(16.0),
                             child: Row(
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Filters',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleMedium,
-                                    ),
-                                    const SizedBox(height: 4),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Filters',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium,
+                                      ),
+                                      const SizedBox(height: 4),
 
-                                    const Text('Refine your anime search'),
-                                  ],
+                                      const Text('Refine your anime search'),
+                                    ],
+                                  ),
                                 ),
-                                const Spacer(),
 
                                 TextButton.icon(
                                   onPressed: () {
@@ -405,21 +409,26 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                               MainAxisAlignment.spaceBetween,
                                           children: [
                                             Icon(
-                                              Icons.check,
+                                              _sfw
+                                                  ? Icons.check
+                                                  : Icons.shield_outlined,
                                               color: _sfw
                                                   ? inversePrimary
                                                   : null,
                                             ),
-                                            Text(
-                                              "Safe for Work",
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                    color: _sfw
-                                                        ? inversePrimary
-                                                        : null,
-                                                  ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                "Safe for Work",
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      color: _sfw
+                                                          ? inversePrimary
+                                                          : null,
+                                                    ),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -463,16 +472,19 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                                   ? inversePrimary
                                                   : null,
                                             ),
-                                            Text(
-                                              "SFW Strict",
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                    color: _sfwStrict
-                                                        ? inversePrimary
-                                                        : null,
-                                                  ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                "SFW Strict",
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      color: _sfwStrict
+                                                          ? inversePrimary
+                                                          : null,
+                                                    ),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -520,16 +532,19 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                                   ? inversePrimary
                                                   : null,
                                             ),
-                                            Text(
-                                              "Exclude Unapproved",
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                    color: _excludeUnapproved
-                                                        ? inversePrimary
-                                                        : null,
-                                                  ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                "Exclude Unapproved",
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      color: _excludeUnapproved
+                                                          ? inversePrimary
+                                                          : null,
+                                                    ),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -548,6 +563,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                             "Search by Title",
                             TextField(
                               controller: _searchController,
+                              focusNode: _titleFocus,
                               autocorrect: false,
                               textInputAction: TextInputAction.search,
                               decoration: InputDecoration(
@@ -637,25 +653,35 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                             context,
                             Icons.scoreboard,
                             "Score Range",
-                            RangeSlider(
-                              min: 0,
-                              max: 9.9,
-                              values: _scoreRangeValues,
-                              divisions: 99,
-                              labels: RangeLabels(
-                                _scoreRangeValues.start.toStringAsFixed(1),
-                                _scoreRangeValues.end.toStringAsFixed(1),
-                              ),
-                              onChanged: (RangeValues values) {
-                                setState(() {
-                                  _scoreRangeValues = RangeValues(
-                                    double.parse(
-                                      values.start.toStringAsFixed(1),
-                                    ),
-                                    double.parse(values.end.toStringAsFixed(1)),
-                                  );
-                                });
-                              },
+                            Column(
+                              children: [
+                                // the slider shows its numbers only while dragged
+                                Text(
+                                  "${_scoreRangeValues.start.toStringAsFixed(1)} to ${_scoreRangeValues.end.toStringAsFixed(1)}",
+                                ),
+                                RangeSlider(
+                                  min: 0,
+                                  max: 9.9,
+                                  values: _scoreRangeValues,
+                                  divisions: 99,
+                                  labels: RangeLabels(
+                                    _scoreRangeValues.start.toStringAsFixed(1),
+                                    _scoreRangeValues.end.toStringAsFixed(1),
+                                  ),
+                                  onChanged: (RangeValues values) {
+                                    setState(() {
+                                      _scoreRangeValues = RangeValues(
+                                        double.parse(
+                                          values.start.toStringAsFixed(1),
+                                        ),
+                                        double.parse(
+                                          values.end.toStringAsFixed(1),
+                                        ),
+                                      );
+                                    });
+                                  },
+                                ),
+                              ],
                             ),
                           ),
 
@@ -778,11 +804,13 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                       color: primaryDark,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      "Exclude Genres",
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleSmall,
+                                    Expanded(
+                                      child: Text(
+                                        "Exclude Genres",
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleSmall,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -902,7 +930,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                     child: Container(
                                       height: 46,
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
+                                        horizontal: 12,
                                       ),
                                       decoration: BoxDecoration(
                                         border: Border.all(color: textHint),
@@ -911,9 +939,15 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                       child: Row(
                                         children: [
                                           Expanded(
-                                            child: Text(
-                                              _formatDate(_selectedStartDate) ??
-                                                  '---',
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                _formatDate(
+                                                      _selectedStartDate,
+                                                    ) ??
+                                                    '---',
+                                              ),
                                             ),
                                           ),
                                           const Icon(
@@ -953,7 +987,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                     child: Container(
                                       height: 46,
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
+                                        horizontal: 12,
                                       ),
                                       decoration: BoxDecoration(
                                         border: Border.all(color: textHint),
@@ -962,9 +996,13 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                       child: Row(
                                         children: [
                                           Expanded(
-                                            child: Text(
-                                              _formatDate(_selectedEndDate) ??
-                                                  '---',
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                _formatDate(_selectedEndDate) ??
+                                                    '---',
+                                              ),
                                             ),
                                           ),
                                           const Icon(
@@ -1054,7 +1092,12 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                   child: Icon(icon, color: primaryDark),
                 ),
                 const SizedBox(width: 8),
-                Text(title, style: Theme.of(context).textTheme.titleSmall),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
               ],
             ),
 

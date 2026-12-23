@@ -1,7 +1,7 @@
 # Specs
 
-- [app.md](app.md): app-wide behaviour: errors and logging, expandable sections, landscape, search, accessibility labels, favorites undo, large text (APP)
-- [auth.md](auth.md): Google sign-in, sign-out, same-email accounts (AUTH)
+- [app.md](app.md): app-wide behaviour: errors and logging, expandable sections, landscape, search, accessibility labels, favorites, filters, large text (APP)
+- [auth.md](auth.md): Google sign-in, sign-out, same-email accounts, email errors, password reset (AUTH)
 - [network.md](network.md): Tenrai API rate limit, 429 retry, response cache, duplicate requests (NET)
 - [recents.md](recents.md): visited anime history in Firestore, paging, grid/list, guests and offline (REC)
 - [navigation.md](navigation.md): drawer pages, back behaviour, sign-out dialog, guest drawer, drawer swipe (NAV)
