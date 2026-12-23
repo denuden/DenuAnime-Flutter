@@ -59,8 +59,7 @@ class AnimeCarouselItem extends StatelessWidget {
                       Align(
                         alignment: AlignmentGeometry.topLeft,
                         child: Text(
-                          (animeDetails.title_english ?? animeDetails.title) ??
-                              'No english title',
+                          animeDetails.displayTitle,
                           style: Theme.of(context).textTheme.bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w500,
@@ -93,7 +92,7 @@ class AnimeCarouselItem extends StatelessWidget {
 
                           Flexible(
                             child: Text(
-                              "${animeDetails.year ?? '0000'}, ${animeDetails.season ?? '---'}",
+                              animeDetails.seasonText,
                               textAlign: TextAlign.end,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -107,7 +106,7 @@ class AnimeCarouselItem extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              "Score: ${animeDetails.score ?? '---'}",
+                              "Score: ${animeDetails.scoreText}",
                               style: Theme.of(context).textTheme.bodySmall,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

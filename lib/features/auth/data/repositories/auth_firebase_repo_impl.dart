@@ -1,3 +1,4 @@
+import 'package:denuanime/features/auth/data/email_auth_error.dart';
 import 'package:denuanime/features/auth/data/datasource/auth_firbase_datasource.dart';
 import 'package:denuanime/features/auth/data/google_sign_in_error.dart';
 import 'package:denuanime/features/auth/data/request/register_request.dart';
@@ -47,26 +48,24 @@ class AuthFirebaseRepoImpl implements AuthRepo {
 
       final user = credential?.user;
       if (user == null) {
-        throw const AuthFailure(
-          "Something went wrong with user being null. Please try again",
-        );
+        throw const AuthFailure(EmailAuthErrorText.generic);
       }
 
       //update user's display name
       try {
         await user.updateDisplayName(request.name);
       } catch (e) {
-        throw AuthFailure(e.toString());
+        throw AuthFailure(emailAuthErrorMessage(e));
       }
 
       return _toAppUser(user);
     } on FirebaseAuthException catch (e) {
       _log(e);
-      throw AuthFailure(e.message ?? "User cannot be registered", code: e.code);
+      throw AuthFailure(emailAuthErrorMessage(e), code: e.code);
     } on AuthFailure {
       rethrow;
     } catch (e) {
-      throw AuthFailure("Registration Failed: $e");
+      throw AuthFailure(emailAuthErrorMessage(e));
     }
   }
 
@@ -79,19 +78,31 @@ class AuthFirebaseRepoImpl implements AuthRepo {
 
       final user = credential?.user;
       if (user == null) {
-        throw const AuthFailure(
-          "Something went wrong with user being null. Please try again",
-        );
+        throw const AuthFailure(EmailAuthErrorText.generic);
       }
 
       return _toAppUser(user);
     } on FirebaseAuthException catch (e) {
       _log(e);
-      throw AuthFailure(e.message ?? "Invalid credentials", code: e.code);
+      throw AuthFailure(emailAuthErrorMessage(e), code: e.code);
     } on AuthFailure {
       rethrow;
     } catch (e) {
-      throw AuthFailure("Authentication Failed: $e");
+      throw AuthFailure(emailAuthErrorMessage(e));
+    }
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await datasource.sendPasswordReset(email.trim());
+    } on FirebaseAuthException catch (e) {
+      _log(e);
+      // saying so would tell anyone which emails have an account
+      if (e.code == 'user-not-found') return;
+      throw AuthFailure(emailAuthErrorMessage(e), code: e.code);
+    } catch (e) {
+      throw AuthFailure(emailAuthErrorMessage(e));
     }
   }
 

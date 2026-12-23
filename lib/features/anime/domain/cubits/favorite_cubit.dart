@@ -17,28 +17,36 @@ class FavoriteCubit extends Cubit<FavoriteState> {
 
   FavoriteCubit({required this.animeRepo}) : super(const FavoriteState());
 
-  /// Returns true when the write went through, so callers can follow up
-  /// (e.g. the Undo snackbar) only on success.
-  Future<bool> toggleFavorites(FavoriteAnimeRequest request) async {
-    emit(state.copyWith(addFavorite: const AsyncLoading()));
+  // Offline a change is only reported after 10 s. If the same anime was changed
+  // again meanwhile (Undo), the older result says nothing.
+  int _changeId = 0;
+  final Map<int, int> _latestChange = {};
 
+  Future<void> toggleFavorites(FavoriteAnimeRequest request) async {
     //ads the saving ids to load only the one getting saved
     final id = request.mal_id;
-    emit(state.copyWith(savingIds: {...state.savingIds, id}));
+    final change = _latestChange[id] = ++_changeId;
+    emit(
+      state.copyWith(
+        addFavorite: const AsyncLoading(),
+        savingIds: {...state.savingIds, id},
+      ),
+    );
+
+    Async<void> result = const AsyncIdle();
     try {
       await animeRepo.toggleFavorites(request);
-
-      emit(state.copyWith(savingIds: {...state.savingIds}..remove(id)));
-
-      if (isClosed) return true;
-      emit(state.copyWith(addFavorite: const AsyncIdle()));
-      return true;
     } catch (e) {
-      if (isClosed) return false;
-      emit(state.copyWith(addFavorite: AsyncFailure(_favoriteError(e))));
-      emit(state.copyWith(savingIds: {...state.savingIds}..remove(id)));
-      return false;
+      result = AsyncFailure(_favoriteError(e));
     }
+    if (isClosed || _latestChange[id] != change) return;
+    _latestChange.remove(id);
+    emit(
+      state.copyWith(
+        addFavorite: result,
+        savingIds: {...state.savingIds}..remove(id),
+      ),
+    );
   }
 
   Future<void> toggleWatchState(ToggleWatchStateRequest request) async {
@@ -80,7 +88,7 @@ class FavoriteCubit extends Cubit<FavoriteState> {
       },
       onError: (Object e) {
         debugPrint('favorites error: $e');
-        emit(state.copyWith(favorites: AsyncFailure(e.toString())));
+        emit(state.copyWith(favorites: AsyncFailure(errorMessage(e))));
       },
     );
   }

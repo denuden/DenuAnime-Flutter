@@ -164,6 +164,9 @@ class _RegisterViewState extends State<RegisterView> {
                     decoration: InputDecoration(
                       labelText: "Password",
                       suffixIcon: IconButton(
+                        tooltip: obscureText
+                            ? 'Show password'
+                            : 'Hide password',
                         onPressed: () {
                           setState(() {
                             obscureText = !obscureText;

@@ -55,7 +55,7 @@ class ScoresSection extends StatelessWidget {
                             const Icon(Icons.star, color: primary),
                             const SizedBox(width: 4),
                             Text(
-                              animeDetails.score?.toString() ?? '--',
+                              animeDetails.scoreText,
                               style: Theme.of(
                                 context,
                               ).textTheme.titleLarge?.copyWith(color: white),
@@ -64,9 +64,12 @@ class ScoresSection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        textAlign: TextAlign.center,
-                        "${NumberFormat.decimalPattern().format(animeDetails.scored_by ?? 0)}\nusers",
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          textAlign: TextAlign.center,
+                          "${NumberFormat.decimalPattern().format(animeDetails.scored_by ?? 0)}\nusers",
+                        ),
                       ),
                     ],
                   ),
@@ -108,11 +111,16 @@ class ScoresSection extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 8),
 
-                                Text(
-                                  "#${animeDetails.rank ?? '--'}",
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(color: white),
-                                  textAlign: TextAlign.center,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    "#${animeDetails.rank ?? '--'}",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(color: white),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ],
                             ),
@@ -151,13 +159,18 @@ class ScoresSection extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
 
-                                Text(
-                                  NumberFormat.decimalPattern().format(
-                                    animeDetails.members ?? 0,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    NumberFormat.decimalPattern().format(
+                                      animeDetails.members ?? 0,
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(color: white),
+                                    textAlign: TextAlign.center,
                                   ),
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(color: white),
-                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),
@@ -205,13 +218,18 @@ class ScoresSection extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
 
-                                Text(
-                                  animeDetails.popularity != null
-                                      ? "#${NumberFormat.decimalPattern().format(animeDetails.popularity)}"
-                                      : "#--",
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(color: white),
-                                  textAlign: TextAlign.center,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    animeDetails.popularity != null
+                                        ? "#${NumberFormat.decimalPattern().format(animeDetails.popularity)}"
+                                        : "#--",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(color: white),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ],
                             ),
@@ -249,13 +267,18 @@ class ScoresSection extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
 
-                                Text(
-                                  NumberFormat.decimalPattern().format(
-                                    animeDetails.favorites ?? 0,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    NumberFormat.decimalPattern().format(
+                                      animeDetails.favorites ?? 0,
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(color: white),
+                                    textAlign: TextAlign.center,
                                   ),
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(color: white),
-                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),

@@ -121,7 +121,7 @@ class AnimeHorizontalCardItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      model.entry?.title_english ?? 'Unknown Title',
+                      model.entry?.displayTitle ?? 'Unknown Title',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: inversePrimary,
                         fontWeight: FontWeight.w600,
@@ -157,7 +157,7 @@ class AnimeHorizontalCardItem extends StatelessWidget {
                     //?==== youtube title
                     const SizedBox(height: 12),
                     Text(
-                      model.entry?.trailer?.title ?? 'Unknown youtube title',
+                      model.entry?.trailer?.title ?? 'No trailer yet',
                       maxLines: 3,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),

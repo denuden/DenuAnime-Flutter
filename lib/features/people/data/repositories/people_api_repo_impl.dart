@@ -18,11 +18,8 @@ class PeopleApiRepoImpl implements PeopleRepo {
   }) async {
     final response = await api.searchPeople(request, refresh: refresh);
 
-    if (response.data?.isNotEmpty == true && response.data != null) {
-      return response.data ?? [];
-    } else {
-      throw const HttpException("No people found matching the details.");
-    }
+    // no match is an answer, not an error
+    return response.data ?? [];
   }
 
   @override

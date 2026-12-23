@@ -18,8 +18,17 @@ void main() {
         sleep: clock.sleep,
       ),
     );
+    // right after the limiter: the adapter is reached a few steps later, when
+    // the fake clock may have moved on
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          startedAt.add(clock.now);
+          handler.next(options);
+        },
+      ),
+    );
     dio.httpClientAdapter = FakeAdapter((options, i) async {
-      startedAt.add(clock.now);
       return jsonBody({'ok': i});
     });
     return dio;

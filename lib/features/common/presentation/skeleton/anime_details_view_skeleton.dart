@@ -136,12 +136,14 @@ class AnimeDetailsViewSkeleton extends StatelessWidget {
                                 children: [
                                   const Icon(Icons.calendar_month_outlined),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    animeDetails.aired?.string ?? 'Not aired',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(color: white),
+                                  Expanded(
+                                    child: Text(
+                                      animeDetails.aired?.string ?? 'Not aired',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(color: white),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -189,13 +191,15 @@ class AnimeDetailsViewSkeleton extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                Text(
-                  "Characters",
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(color: white),
+                Expanded(
+                  child: Text(
+                    "Characters",
+                    maxLines: 1,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: white),
+                  ),
                 ),
-                const Spacer(),
                 TextButton(
                   onPressed: () {
                     //TODO

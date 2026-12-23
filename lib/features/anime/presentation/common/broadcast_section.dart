@@ -38,10 +38,13 @@ class BroadcastSection extends StatelessWidget {
                       children: [
                         const Icon(Icons.calendar_today_rounded),
                         const SizedBox(height: 8),
-                        Text(
-                          "BROADCAST",
-                          style: Theme.of(context).textTheme.bodySmall,
-                          textAlign: TextAlign.center,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "BROADCAST",
+                            style: Theme.of(context).textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                         const SizedBox(height: 6),
 
@@ -77,10 +80,13 @@ class BroadcastSection extends StatelessWidget {
                       children: [
                         const Icon(Icons.video_collection_rounded),
                         const SizedBox(height: 8),
-                        Text(
-                          "EPISODES",
-                          style: Theme.of(context).textTheme.bodySmall,
-                          textAlign: TextAlign.center,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "EPISODES",
+                            style: Theme.of(context).textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                         const SizedBox(height: 4),
 
@@ -117,10 +123,13 @@ class BroadcastSection extends StatelessWidget {
                       children: [
                         const Icon(Icons.access_time_filled_rounded),
                         const SizedBox(height: 8),
-                        Text(
-                          "DURATION",
-                          style: Theme.of(context).textTheme.bodySmall,
-                          textAlign: TextAlign.center,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "DURATION",
+                            style: Theme.of(context).textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                         const SizedBox(height: 4),
 
@@ -189,7 +198,13 @@ class BroadcastSection extends StatelessWidget {
 
                   //*rating
                   const SizedBox(width: 8),
-                  _buildRating(context),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 110),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _buildRating(context),
+                    ),
+                  ),
                 ],
               ),
             ),

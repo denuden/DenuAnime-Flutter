@@ -5,8 +5,13 @@ import 'package:flutter/material.dart';
 /// line when both don't fit.
 class SyncedListHeader extends StatelessWidget {
   final String label;
+  final bool isSyncing;
 
-  const SyncedListHeader({super.key, required this.label});
+  const SyncedListHeader({
+    super.key,
+    required this.label,
+    this.isSyncing = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +24,19 @@ class SyncedListHeader extends StatelessWidget {
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: style?.copyWith(
               color: inversePrimary,
               fontWeight: FontWeight.w500,
             ),
           ),
-          Text("Synced across devices", style: style),
+          Text(
+            isSyncing ? "Syncing..." : "Synced across devices",
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
         ],
       ),
     );

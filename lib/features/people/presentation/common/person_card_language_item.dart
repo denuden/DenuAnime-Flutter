@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:denuanime/features/anime/domain/entities/voice_actor_model.dart';
 import 'package:denuanime/features/common/presentation/custom_image_network.dart';
 import 'package:denuanime/theme/dark_mode.dart';
@@ -21,6 +23,12 @@ class PersonCardLanguageItem extends StatelessWidget {
     required this.onClickWebProfile,
   });
 
+  /// For the horizontal list: grows with the text's own 14px.
+  static double heightOf(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return max(160, 84 + 76 * textScale);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -37,7 +45,7 @@ class PersonCardLanguageItem extends StatelessWidget {
                   //*Image
                   ClipOval(
                     child: Skeleton.replace(
-                      replacement: const Bone.circle(size: 80),
+                      replacement: const Bone.circle(size: 100),
                       child: CustomImageNetwork(
                         voiceActorModel.person?.images?.jpg?.image_url ?? '',
                         width: 100,
@@ -72,6 +80,8 @@ class PersonCardLanguageItem extends StatelessWidget {
 
                         Text(
                           voiceActorModel.person?.name ?? '---',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
