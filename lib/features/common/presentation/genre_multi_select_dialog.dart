@@ -35,7 +35,10 @@ class _GenreMultiSelectDialogState extends State<GenreMultiSelectDialog> {
 
     return Dialog(
       backgroundColor: theme.colorScheme.secondary,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: 24,
+        vertical: MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 40,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 650),
@@ -44,34 +47,34 @@ class _GenreMultiSelectDialogState extends State<GenreMultiSelectDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-
-                  IconButton(
-                    tooltip: 'Close',
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
               // scrolls together: with the keyboard open there is little room
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Header
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.title,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+
+                          IconButton(
+                            tooltip: 'Close',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 12),
+
                       // Search
                       TextField(
                         onChanged: (value) {

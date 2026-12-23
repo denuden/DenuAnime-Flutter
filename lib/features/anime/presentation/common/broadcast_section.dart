@@ -198,7 +198,13 @@ class BroadcastSection extends StatelessWidget {
 
                   //*rating
                   const SizedBox(width: 8),
-                  _buildRating(context),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 110),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _buildRating(context),
+                    ),
+                  ),
                 ],
               ),
             ),

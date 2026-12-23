@@ -32,34 +32,34 @@ class SearchPeopleCardItemsSkeleton extends StatelessWidget {
 
             const SizedBox(width: 16),
             //*name
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.favorite),
-                    SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.favorite),
+                      SizedBox(width: 6),
 
-                    Text("wewrwerwerewrewr"),
-                  ],
-                ),
+                      Flexible(child: Text("wewrwerwerewrewr", maxLines: 1)),
+                    ],
+                  ),
 
-                const SizedBox(height: 10),
-                Text(
-                  '---fwfwfwfwf',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontSize: 18),
-                ),
-                Text(
-                  "---------",
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Text(
+                    '---fwfwfwfwf',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleSmall?.copyWith(fontSize: 18),
+                  ),
+                  Text(
+                    "---------",
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
             ),
-
-            const Spacer(),
 
             IconButton(
               onPressed: () {},

@@ -105,11 +105,19 @@ class AnimeGridItem extends StatelessWidget {
                   Row(
                     children: [
                       const Icon(Icons.star, color: primary, size: 16),
-                      Text(
-                        data.scoreText,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: primarySoft,
-                          fontWeight: FontWeight.bold,
+                      // shrinks only with very large text
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 48),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            data.scoreText,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: primarySoft,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),

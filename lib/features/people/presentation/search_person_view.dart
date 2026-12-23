@@ -11,6 +11,7 @@ import 'package:denuanime/features/people/presentation/person_details_view.dart'
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -241,10 +242,12 @@ class _SearchPersonViewState extends State<SearchPersonView> {
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
 
-          onRefresh: () => context.read<PeopleCubit>().searchPeople(
-            _lastRequest,
-            refresh: true,
-          ),
+          onRefresh: () => refreshWithMessage(context, [
+            context.read<PeopleCubit>().searchPeople(
+              _lastRequest,
+              refresh: true,
+            ),
+          ]),
         ),
         SliverList.builder(
           itemCount: people.length,

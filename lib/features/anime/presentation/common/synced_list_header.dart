@@ -19,12 +19,19 @@ class SyncedListHeader extends StatelessWidget {
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: style?.copyWith(
               color: inversePrimary,
               fontWeight: FontWeight.w500,
             ),
           ),
-          Text("Synced across devices", style: style),
+          Text(
+            "Synced across devices",
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
         ],
       ),
     );

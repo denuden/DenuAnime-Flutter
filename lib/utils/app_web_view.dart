@@ -18,6 +18,13 @@ class _AppWebViewState extends State<AppWebView> {
   bool _isLoading = true;
   bool _hasError = false;
 
+  // the page that failed, which may not be the first one
+  late Uri _lastUri = _secure(Uri.parse(widget.url));
+
+  // both phones block plain http pages, and some of the API's links use it
+  static Uri _secure(Uri uri) =>
+      uri.isScheme('http') ? uri.replace(scheme: 'https') : uri;
+
   @override
   void initState() {
     super.initState();
@@ -27,8 +34,9 @@ class _AppWebViewState extends State<AppWebView> {
       ..enableZoom(true)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageStarted: (_) {
+          onPageStarted: (url) {
             if (!mounted) return;
+            _lastUri = _secure(Uri.tryParse(url) ?? _lastUri);
             setState(() {
               _isLoading = true;
               _hasError = false;
@@ -54,7 +62,7 @@ class _AppWebViewState extends State<AppWebView> {
           },
         ),
       )
-      ..loadRequest(Uri.parse(widget.url));
+      ..loadRequest(_lastUri);
   }
 
   @override
@@ -82,21 +90,26 @@ class _AppWebViewState extends State<AppWebView> {
             onPressed: () => Navigator.pop(context),
           ),
         ),
-        body: Stack(
-          children: [
-            WebViewWidget(controller: _controller),
+        body: SafeArea(
+          top: false,
+          child: Stack(
+            children: [
+              WebViewWidget(controller: _controller),
 
-            if (_isLoading) const Center(child: CircularProgressIndicator()),
+              if (_isLoading) const Center(child: CircularProgressIndicator()),
 
-            if (_hasError)
-              ColoredBox(
-                color: secondary,
-                child: ErrorRetry(
-                  message: 'Cannot load website',
-                  onRetry: _controller.reload,
+              if (_hasError)
+                ColoredBox(
+                  color: secondary,
+                  child: ErrorRetry(
+                    message: 'Cannot load website',
+                    // not reload(): on iOS that does nothing when no page has
+                    // loaded yet
+                    onRetry: () => _controller.loadRequest(_lastUri),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

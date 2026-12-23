@@ -65,15 +65,17 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
     );
   }
 
-  Future<void> onAddToFavorites(AnimeDetailsModel data, bool isFav) async {
-    // grabbed before the await so Undo still works after leaving this screen
+  void onAddToFavorites(AnimeDetailsModel data, bool isFav) {
+    // grabbed now so Undo still works after leaving this screen
     final favoriteCubit = context.read<FavoriteCubit>();
     final messenger = ScaffoldMessenger.of(context);
 
-    final ok = await favoriteCubit.toggleFavorites(_request(data, isFav));
+    favoriteCubit.toggleFavorites(_request(data, isFav));
 
-    //? removed for real: offer Undo, which re-adds it with its old date and watch state
-    if (!isFav || !ok) return;
+    //? the row is gone at once, also offline, so Undo shows at once too. It re-adds
+    //? the anime with its old date and watch state. If the removal fails,
+    //? MainShell's message replaces this one.
+    if (!isFav) return;
     final title = data.title_english ?? data.title;
     messenger
       ..hideCurrentSnackBar()
@@ -163,6 +165,25 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
   }
 
   Widget _buildBody(int numberOfSaved) {
+    // landscape or large text: one row of chips leaves room for the list
+    final isTight =
+        MediaQuery.sizeOf(context).height < 500 ||
+        MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
+    final chips = [
+      for (final (i, label) in _filters.indexed)
+        ChoiceChip(
+          label: Text(label),
+          selected: _selectedIndex == i,
+          showCheckmark: false,
+          selectedColor: primary,
+          backgroundColor: Colors.transparent,
+          labelStyle: TextStyle(
+            color: _selectedIndex == i ? background : white,
+          ),
+          onSelected: (_) => setState(() => _selectedIndex = i),
+        ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -172,24 +193,13 @@ class _AnimeFavoritesView extends State<AnimeFavoritesView> {
           SyncedListHeader(label: "$numberOfSaved saved"),
           const SizedBox(height: 12),
           //*Chips
-          Wrap(
-            alignment: WrapAlignment.start,
-            spacing: 8,
-            children: [
-              for (final (i, label) in _filters.indexed)
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _selectedIndex == i,
-                  showCheckmark: false,
-                  selectedColor: primary,
-                  backgroundColor: Colors.transparent,
-                  labelStyle: TextStyle(
-                    color: _selectedIndex == i ? background : white,
-                  ),
-                  onSelected: (_) => setState(() => _selectedIndex = i),
-                ),
-            ],
-          ),
+          if (isTight)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(spacing: 8, children: chips),
+            )
+          else
+            Wrap(alignment: WrapAlignment.start, spacing: 8, children: chips),
 
           //* list
           const SizedBox(height: 16),

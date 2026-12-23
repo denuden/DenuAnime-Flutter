@@ -33,6 +33,7 @@ import 'package:denuanime/features/people/presentation/search_person_view.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -139,12 +140,7 @@ class _HomeViewState extends State<HomeView> {
   }
 
   void _searchAnime() {
-    setState(() {
-      currentCarouselIndex = 0;
-    });
-    if (_carouselController.hasClients) {
-      _carouselController.jumpTo(0);
-    }
+    _resetCarousel();
     final type = DropdownMenuFilter.typeApiValues[selectedType];
     final rating = DropdownMenuFilter.ratingApiValues[selectedRating];
     final status = DropdownMenuFilter.statusApiValues[selectedStatus];
@@ -162,7 +158,7 @@ class _HomeViewState extends State<HomeView> {
     _loadCarousel();
   }
 
-  Future<void> _loadPeople({bool refresh = false}) =>
+  Future<String?> _loadPeople({bool refresh = false}) =>
       context.read<PeopleCubit>().searchPeople(
         const SearchPeopleRequest(
           order_by: "favorites",
@@ -172,17 +168,28 @@ class _HomeViewState extends State<HomeView> {
         refresh: refresh,
       );
 
-  Future<void> _loadCarousel({bool refresh = false}) => context
-      .read<AnimeCubit>()
-      .searchAnime(_carouselRequest, refresh: refresh);
+  Future<String?> _loadCarousel({bool refresh = false}) async {
+    final reason = await context.read<AnimeCubit>().searchAnime(
+      _carouselRequest,
+      refresh: refresh,
+    );
+    // the new list starts at its first card
+    if (mounted && reason == null) _resetCarousel();
+    return reason;
+  }
 
-  Future<void> _loadRecommendations({bool refresh = false}) =>
+  void _resetCarousel() {
+    setState(() => currentCarouselIndex = 0);
+    if (_carouselController.hasClients) _carouselController.jumpTo(0);
+  }
+
+  Future<String?> _loadRecommendations({bool refresh = false}) =>
       context.read<AnimeCubit>().getAllRecommendations(
         const GetRecommendationsRequest(limit: "2", sfw: "true"),
         refresh: refresh,
       );
 
-  Future<void> _loadRecents({bool refresh = false}) =>
+  Future<String?> _loadRecents({bool refresh = false}) =>
       switch (recentSegmentedButton) {
         RecentSegmentedButton.recent =>
           context.read<AnimeCubit>().getLatestSchedules(refresh: refresh),
@@ -193,13 +200,13 @@ class _HomeViewState extends State<HomeView> {
       };
 
   // All at once: the Dio rate limiter (ApiClient) paces them under Tenrai's cap.
-  Future<void> _loadAll({bool refresh = false}) => Future.wait([
+  List<Future<String?>> _loadAll({bool refresh = false}) => [
     _loadPeople(refresh: refresh),
     context.read<AnimeCubit>().getAllGenres(refresh: refresh),
     _loadCarousel(refresh: refresh),
     _loadRecommendations(refresh: refresh),
     _loadRecents(refresh: refresh),
-  ]);
+  ];
 
   @override
   void initState() {
@@ -250,7 +257,8 @@ class _HomeViewState extends State<HomeView> {
             CupertinoSliverRefreshControl(
               refreshTriggerPullDistance: 180,
 
-              onRefresh: () => _loadAll(refresh: true),
+              onRefresh: () =>
+                  refreshWithMessage(context, _loadAll(refresh: true)),
             ),
             //*-------------- People List
             SliverToBoxAdapter(child: _TopPeopleSection(context)),
@@ -374,6 +382,13 @@ class _HomeViewState extends State<HomeView> {
                   compact: true,
                 ),
               ),
+              AsyncData(:final value) when value.isEmpty => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: Text(
+                  "No people found",
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
               AsyncData(:final value) => SizedBox(
                 height: stripHeight,
                 child: ListView.builder(
@@ -459,7 +474,8 @@ class _HomeViewState extends State<HomeView> {
                       compact: true,
                     ),
                     AsyncData(:final value) => SizedBox(
-                      height: 40,
+                      // grows with the chips' own 10px text
+                      height: 26 + MediaQuery.textScalerOf(context).scale(14),
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         itemCount: value.length,

@@ -27,6 +27,8 @@ import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/app_web_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
+import 'package:denuanime/features/common/presentation/header_titles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -93,7 +95,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
     );
   }
 
-  Future<void> _load({bool refresh = false}) => Future.wait([
+  List<Future<String?>> _load({bool refresh = false}) => [
     context.read<AnimeCubit>().getAnimeDetailsFull(
       GetAnimeDetailsFullRequest(id: widget.id),
       refresh: refresh,
@@ -102,7 +104,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
       GetAnimeDetailsFullRequest(id: widget.id),
       refresh: refresh,
     ),
-  ]);
+  ];
 
   @override
   void initState() {
@@ -168,6 +170,8 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
     );
   }
 
+  double get _headerHeight => min(350, MediaQuery.sizeOf(context).height * 0.7);
+
   //?================== main info
   Widget _buildContent(BuildContext context, AnimeDetailsModel animeDetails) {
     return Stack(
@@ -183,7 +187,7 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             SliverAppBar(
               centerTitle: false,
               // leaves room for the content in landscape
-              expandedHeight: min(350, MediaQuery.sizeOf(context).height * 0.7),
+              expandedHeight: _headerHeight,
               pinned: true,
               backgroundColor: background,
 
@@ -229,13 +233,13 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                   final currentHeight = constraints.maxHeight;
 
                   final isExpanded = currentHeight > kToolbarHeight + 100;
-                  final opacity = ((currentHeight - kToolbarHeight) / 300)
-                      .clamp(0.0, 1.0);
                   // 0 when expanded, 1 when fully collapsed (toolbar + status bar)
-                  final collapsedHeight =
-                      kToolbarHeight + MediaQuery.paddingOf(context).top;
-                  final collapse = (1 - (currentHeight - collapsedHeight) / 300)
-                      .clamp(0.0, 1.0);
+                  final collapse = HeaderTitles.collapseOf(
+                    context,
+                    currentHeight: currentHeight,
+                    expandedHeight: _headerHeight,
+                  );
+
                   return Stack(
                     fit: StackFit.expand,
 
@@ -269,38 +273,31 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
 
                       //* anime name expanded
                       if (isExpanded)
-                        Positioned(
-                          left: 16 + MediaQuery.paddingOf(context).left,
-                          right: 16 + MediaQuery.paddingOf(context).right,
-                          bottom: 20,
-                          child: Opacity(
-                            opacity: opacity,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  animeDetails.displayTitle,
-                                  style: Theme.of(context).textTheme.titleLarge,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  animeDetails.title_japanese ??
-                                      'No japanese title',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  animeDetails.title ?? '---',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                        HeaderTitles(
+                          expandedHeight: _headerHeight,
+                          collapse: collapse,
+                          children: [
+                            Text(
+                              animeDetails.displayTitle,
+                              style: Theme.of(context).textTheme.titleLarge,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
+                            const SizedBox(height: 4),
+                            Text(
+                              animeDetails.title_japanese ??
+                                  'No japanese title',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              animeDetails.title ?? '---',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
 
                       //* Collapsed title
@@ -315,11 +312,16 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
                           bottom: 12,
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              animeDetails.displayTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleMedium,
+                            // the bar's height is fixed, so its text is capped like
+                            // AppBar's own title
+                            child: MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: 1.34,
+                              child: Text(
+                                animeDetails.displayTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             ),
                           ),
                         ),
@@ -332,7 +334,8 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             //* --  refresher
             CupertinoSliverRefreshControl(
               refreshTriggerPullDistance: 180,
-              onRefresh: () => _load(refresh: true),
+              onRefresh: () =>
+                  refreshWithMessage(context, _load(refresh: true)),
             ),
 
             // landscape: content slivers stay clear of the cutout; the header stays full-bleed

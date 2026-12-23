@@ -12,6 +12,7 @@ import 'package:denuanime/features/common/presentation/skeleton/serach_anime_ite
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -64,7 +65,9 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
   void _onScroll() {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 400) {
-      context.read<AnimeCubit>().loadMoreAnime();
+      // after a failure only the Retry button loads again
+      final cubit = context.read<AnimeCubit>();
+      if (!cubit.state.didLoadMoreFail) cubit.loadMoreAnime();
     }
   }
 
@@ -112,6 +115,7 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
           buildWhen: (p, c) =>
               p.animes != c.animes ||
               p.isLoadingMore != c.isLoadingMore ||
+              p.didLoadMoreFail != c.didLoadMoreFail ||
               p.hasNextPage != c.hasNextPage,
           builder: (context, state) {
             return switch (state.animes) {
@@ -142,10 +146,12 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
                 slivers: [
                   CupertinoSliverRefreshControl(
                     refreshTriggerPullDistance: 180,
-                    onRefresh: () => context.read<AnimeCubit>().searchAnime(
-                      _requestHolder!,
-                      refresh: true,
-                    ),
+                    onRefresh: () => refreshWithMessage(context, [
+                      context.read<AnimeCubit>().searchAnime(
+                        _requestHolder!,
+                        refresh: true,
+                      ),
+                    ]),
                   ),
 
                   SliverGrid.builder(
@@ -165,10 +171,27 @@ class _AnimeExploreViewState extends State<AnimeExploreView> {
 
                   //* load-more spinner, under the grid
                   if (state.isLoadingMore)
-                    const SliverToBoxAdapter(
+                    SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: CircularProgressIndicator()),
+                        padding: const EdgeInsets.all(24).copyWith(
+                          bottom: 24 + MediaQuery.paddingOf(context).bottom,
+                        ),
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                    )
+                  else if (state.didLoadMoreFail)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.sm).copyWith(
+                          bottom:
+                              AppSpacing.sm +
+                              MediaQuery.paddingOf(context).bottom,
+                        ),
+                        child: ErrorRetry(
+                          message: '',
+                          compact: true,
+                          onRetry: context.read<AnimeCubit>().loadMoreAnime,
+                        ),
                       ),
                     )
                   else if (!state.hasNextPage)

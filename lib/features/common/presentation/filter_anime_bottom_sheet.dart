@@ -287,8 +287,24 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
       hideLoadingDialog(loading);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Couldn't load genres. ${errorMessage(e)}")),
+      // a snackbar would show behind this sheet
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: background,
+          title: const Text("Couldn't load genres"),
+          content: Text(
+            errorMessage(e),
+            maxLines: 6,
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
       );
 
       return null;
@@ -297,9 +313,12 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // very large text leaves no room for the filters in half a screen
+    final isLargeText = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.5;
+
     return DraggableScrollableSheet(
       controller: _sheetController,
-      initialChildSize: 0.5,
+      initialChildSize: isLargeText ? 0.9 : 0.5,
       maxChildSize: 0.90,
       minChildSize: 0.5,
       expand: false,
@@ -1024,37 +1043,40 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                   ),
 
                   //* ===== buttons
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.pop(context, null);
-                            },
-                            icon: const Icon(Icons.close, color: primary),
-                            label: const Text('Cancel'),
+                  // landscape with the keyboard open has no room for them
+                  if (MediaQuery.viewInsetsOf(context).bottom == 0 ||
+                      MediaQuery.sizeOf(context).height > 500)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                Navigator.pop(context, null);
+                              },
+                              icon: const Icon(Icons.close, color: primary),
+                              label: const Text('Cancel'),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              final request = buildSearchRequest();
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                final request = buildSearchRequest();
 
-                              Navigator.pop(context, request);
-                            },
-                            icon: const Icon(Icons.filter_alt),
-                            label: const Text('Apply Filters'),
+                                Navigator.pop(context, request);
+                              },
+                              icon: const Icon(Icons.filter_alt),
+                              label: const Text('Apply Filters'),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

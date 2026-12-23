@@ -174,6 +174,7 @@ ThemeData darkMode = ThemeData(
     fillColor: tertiary,
 
     hintStyle: const TextStyle(color: textHint, fontSize: 14),
+    errorMaxLines: 3,
 
     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
     suffixIconColor: textHint,

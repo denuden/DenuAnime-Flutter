@@ -39,6 +39,8 @@ class AnimeState {
 
   final bool isLoadingMore;
 
+  final bool didLoadMoreFail;
+
   final String animeInitial;
 
   const AnimeState({
@@ -47,6 +49,7 @@ class AnimeState {
     this.animes = const AsyncIdle(),
     this.hasNextPage = false,
     this.isLoadingMore = false,
+    this.didLoadMoreFail = false,
 
     this.recommendations = const AsyncIdle(),
 
@@ -65,6 +68,7 @@ class AnimeState {
     Async<List<AnimeDetailsModel>>? animes,
     bool? hasNextPage,
     bool? isLoadingMore,
+    bool? didLoadMoreFail,
 
     Async<List<RecommendationModel>>? recommendations,
 
@@ -82,6 +86,7 @@ class AnimeState {
       animes: animes ?? this.animes,
       hasNextPage: hasNextPage ?? this.hasNextPage,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      didLoadMoreFail: didLoadMoreFail ?? this.didLoadMoreFail,
 
       recommendations: recommendations ?? this.recommendations,
 

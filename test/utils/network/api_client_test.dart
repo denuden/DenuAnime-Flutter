@@ -44,6 +44,28 @@ void main() {
       expect(cache.maxStale, const Duration(hours: 24));
     });
 
+    test('NET-8 a 200 that is not JSON fails and is not kept', () async {
+      final adapter = FakeAdapter(
+        (o, i) async => i == 0
+            ? ResponseBody.fromString(
+                '<html>Wi-Fi login</html>',
+                200,
+                headers: {
+                  Headers.contentTypeHeader: ['text/html'],
+                },
+              )
+            : jsonBody({'ok': 1}),
+      );
+      final dio = build(adapter);
+      Future<Response<Map<String, dynamic>>> genres() => dio.get(
+        '/genres/anime',
+        options: ApiCache.options(keepFor: ApiCache.genresTtl),
+      );
+
+      await expectLater(genres(), throwsA(isA<DioException>()));
+      expect((await genres()).data, {'ok': 1});
+    });
+
     test('NET-4 failed responses are not cached', () async {
       final adapter = FakeAdapter(
         (o, i) async =>

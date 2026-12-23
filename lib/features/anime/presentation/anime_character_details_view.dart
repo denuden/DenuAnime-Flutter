@@ -21,6 +21,8 @@ import 'package:denuanime/utils/datetime_formatter.dart';
 import 'package:denuanime/utils/truncate_text.dart';
 import 'package:denuanime/utils/reveal_section.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
+import 'package:denuanime/features/common/presentation/header_titles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -141,15 +143,12 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
               final currentHeight = constraints.maxHeight;
 
               final isExpanded = currentHeight > kToolbarHeight + 100;
-              final opacity = ((currentHeight - kToolbarHeight) / 300).clamp(
-                0.0,
-                1.0,
-              );
               // 0 when expanded, 1 when fully collapsed (toolbar + status bar)
-              final collapsedHeight =
-                  kToolbarHeight + MediaQuery.paddingOf(context).top;
-              final collapse = (1 - (currentHeight - collapsedHeight) / 300)
-                  .clamp(0.0, 1.0);
+              final collapse = HeaderTitles.collapseOf(
+                context,
+                currentHeight: currentHeight,
+                expandedHeight: _headerHeight,
+              );
 
               return Stack(
                 fit: StackFit.expand,
@@ -185,34 +184,31 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
 
                   //* Character name
                   if (isExpanded)
-                    Positioned(
-                      left: 16 + MediaQuery.paddingOf(context).left,
-                      right: 16 + MediaQuery.paddingOf(context).right,
-                      bottom: 20,
-                      child: Opacity(
-                        opacity: opacity,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              character.name ?? '',
-                              style: Theme.of(
-                                context,
-                              ).textTheme.titleLarge?.copyWith(color: white),
-                            ),
-                            Text(
-                              character.name_kanji ?? '',
-                              style: Theme.of(
-                                context,
-                              ).textTheme.titleSmall?.copyWith(color: white),
-                            ),
-                            Text(
-                              widget.role,
-                              style: Theme.of(context).textTheme.bodyLarge,
-                            ),
-                          ],
+                    HeaderTitles(
+                      expandedHeight: _headerHeight,
+                      collapse: collapse,
+                      children: [
+                        Text(
+                          character.name ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleLarge?.copyWith(color: white),
                         ),
-                      ),
+                        Text(
+                          character.name_kanji ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall?.copyWith(color: white),
+                        ),
+                        Text(
+                          widget.role,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
                     ),
 
                   //* Collapsed title
@@ -223,11 +219,16 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                       bottom: 12,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(
-                          character.name ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium,
+                        // the bar's height is fixed, so its text is capped like
+                        // AppBar's own title
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.34,
+                          child: Text(
+                            character.name ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                         ),
                       ),
                     ),
@@ -240,10 +241,12 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
         //* ====== refresh
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
-          onRefresh: () => context.read<CharacterCubit>().loadCharacter(
-            widget.id,
-            refresh: true,
-          ),
+          onRefresh: () => refreshWithMessage(context, [
+            context.read<CharacterCubit>().loadCharacter(
+              widget.id,
+              refresh: true,
+            ),
+          ]),
         ),
 
         // landscape: content slivers stay clear of the cutout; the header stays full-bleed
@@ -316,13 +319,15 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          Text(
-                            "Voice Actors",
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: white,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                          Expanded(
+                            child: Text(
+                              "Voice Actors",
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
                           ),
                         ],
                       ),
@@ -330,7 +335,10 @@ class _AnimeCharacterDetailsViewState extends State<AnimeCharacterDetailsView> {
                       //? ----- voice actor list
                       _VoiceActorSection(context),
 
-                      const SizedBox(height: 32),
+                      // clear of Android's 3-button bar
+                      SizedBox(
+                        height: 32 + MediaQuery.paddingOf(context).bottom,
+                      ),
                     ], //*end
                   ),
                 ),

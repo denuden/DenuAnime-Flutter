@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:denuanime/features/anime/data/request/favorite_anime_request.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/add_favorite_exception.dart';
@@ -9,6 +12,7 @@ import 'package:denuanime/features/anime/presentation/common/anime_grid_item.dar
 import 'package:denuanime/features/anime/domain/cubits/recents_cubit.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
 import 'package:denuanime/theme/dark_mode.dart';
+import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,11 +137,68 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('APP-13 removing offline offers Undo as well', (tester) async {
+  testWidgets('APP-13 Undo puts the anime back with its old watch state', (
+    tester,
+  ) async {
     await pumpFavorites(tester);
-    repo.error = FavoriteException('offline', true);
     await tester.tap(find.byType(FavoriteButton).first);
     await tester.pumpAndSettle();
-    expect(find.text('Undo'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(repo.requests, hasLength(2));
+    expect(repo.requests.first.isFav, isTrue);
+    expect(repo.requests.last.isFav, isFalse);
+    expect(repo.requests.last.mal_id, repo.requests.first.mal_id);
+    expect(repo.requests.last.restoreWatchState, 'unfinished');
   });
+
+  testWidgets('APP-13 offline, Undo shows at once', (tester) async {
+    await pumpFavorites(tester);
+    repo.pending = Completer<void>();
+    await tester.tap(find.byType(FavoriteButton).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Undo'), findsOneWidget);
+    repo.pending!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  test('APP-13 after Undo, the old removal reports nothing', () async {
+    final repo = FakeFavoritesRepo();
+    final cubit = FavoriteCubit(animeRepo: repo);
+    addTearDown(cubit.close);
+    const removal = FavoriteAnimeRequest(
+      mal_id: 1,
+      title: 'One',
+      image_url: '',
+      score: 0,
+      season: '---',
+      year: 0,
+      isFav: true,
+    );
+    final offline = repo.pending = Completer<void>();
+    final removing = cubit.toggleFavorites(removal);
+    repo.pending = null;
+    await cubit.toggleFavorites(removal);
+    offline.completeError(FavoriteException('It will be removed'));
+    await removing;
+    expect(cubit.state.addFavorite, isA<AsyncIdle<void>>());
+    expect(cubit.state.savingIds, isEmpty);
+  });
+
+  for (final (name, size, scale) in [
+    ('landscape', const Size(800, 390), 2.0),
+    ('a small phone', const Size(320, 568), 3.1),
+  ]) {
+    testWidgets('APP-20 the list keeps room on $name with large text', (
+      tester,
+    ) async {
+      await pumpFavorites(tester, size: size, textScale: scale);
+      expect(tester.takeException(), isNull);
+      final list = find.byWidgetPredicate(
+        (w) => w is SingleChildScrollView && w.scrollDirection == Axis.vertical,
+      );
+      expect(tester.getSize(list).height, greaterThan(120));
+    });
+  }
 }

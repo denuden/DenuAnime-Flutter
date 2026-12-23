@@ -80,6 +80,8 @@ class PersonCardLanguageItem extends StatelessWidget {
 
                         Text(
                           voiceActorModel.person?.name ?? '---',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),

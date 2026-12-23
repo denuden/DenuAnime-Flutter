@@ -117,7 +117,7 @@ class HomeDrawer extends StatelessWidget {
                             mainAxisSize: MainAxisSize.max,
                             children: [
                               ListTile(
-                                title: const Text("Home"),
+                                title: const _MenuTitle("Home"),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadiusGeometry.circular(
                                     8,
@@ -130,7 +130,7 @@ class HomeDrawer extends StatelessWidget {
                                 leading: const Icon(Icons.home_filled),
                               ),
                               ListTile(
-                                title: const Text("Favorites"),
+                                title: const _MenuTitle("Favorites"),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadiusGeometry.circular(
                                     8,
@@ -143,7 +143,7 @@ class HomeDrawer extends StatelessWidget {
                                 leading: const Icon(Icons.favorite),
                               ),
                               ListTile(
-                                title: const Text("Recents"),
+                                title: const _MenuTitle("Recents"),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadiusGeometry.circular(
                                     8,
@@ -265,4 +265,18 @@ class HomeDrawer extends StatelessWidget {
     );
     if (confirmed == true) onSignOut();
   }
+}
+
+/// Very large text shrinks instead of breaking the word.
+class _MenuTitle extends StatelessWidget {
+  final String text;
+
+  const _MenuTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Text(text),
+  );
 }

@@ -1,4 +1,5 @@
 import 'package:denuanime/features/anime/data/request/favorite_anime_request.dart';
+import 'package:denuanime/features/anime/data/request/toggle_watch_state_request.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/add_favorite_exception.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
@@ -224,6 +225,16 @@ void main() {
     await tester.tap(find.widgetWithText(SnackBarAction, 'Sign in'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginView), findsOneWidget);
+  });
+
+  testWidgets('APP-18 a watch state that failed says so', (tester) async {
+    await pumpShell(tester);
+    favoritesRepo.error = FavoriteException('It failed');
+    await favorites.toggleWatchState(
+      ToggleWatchStateRequest(mal_id: 1, watch_state: 'finished'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('It failed'), findsOneWidget);
   });
 
   testWidgets('APP-18 a failed favorite says so', (tester) async {

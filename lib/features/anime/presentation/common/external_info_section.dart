@@ -433,7 +433,11 @@ class ExternalInfoSection extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             if (hasEpisodes)
-                              Flexible(
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth:
+                                      MediaQuery.sizeOf(context).width * 0.35,
+                                ),
                                 child: Chip(
                                   labelPadding: const EdgeInsets.all(0),
                                   shape: RoundedRectangleBorder(

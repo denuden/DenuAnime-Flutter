@@ -16,6 +16,7 @@ import 'package:denuanime/utils/core/async_value.dart';
 import 'package:denuanime/utils/datetime_formatter.dart';
 import 'package:denuanime/utils/reveal_section.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:denuanime/features/common/presentation/refresh_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -147,16 +148,13 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
         //* Refresh
         CupertinoSliverRefreshControl(
           refreshTriggerPullDistance: 180,
-          onRefresh: () async {
-            setState(() {
-              _currentPage = 0;
-            });
+          onRefresh: () => refreshWithMessage(context, [
             //call full details people
-            await context.read<PeopleCubit>().getFullPeopleDetails(
+            context.read<PeopleCubit>().getFullPeopleDetails(
               widget.id,
               refresh: true,
-            );
-          },
+            ),
+          ]),
         ),
 
         //* Header
@@ -195,14 +193,16 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                   children: [
                     const Icon(Icons.calendar_month, size: 20),
                     const SizedBox(width: 8),
-                    Text(
-                      DateTimeFormatter.formatFromIso(
-                        person.birthday ?? '',
-                        "MMMM dd, yyyy",
+                    Expanded(
+                      child: Text(
+                        DateTimeFormatter.formatFromIso(
+                          person.birthday ?? '',
+                          "MMMM dd, yyyy",
+                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: inversePrimary),
                       ),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: inversePrimary),
                     ),
                   ],
                 ),
@@ -213,13 +213,15 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                   children: [
                     const Icon(Icons.favorite, size: 20),
                     const SizedBox(width: 8),
-                    Text(
-                      NumberFormat.decimalPattern().format(
-                        person.favorites ?? 0,
+                    Expanded(
+                      child: Text(
+                        NumberFormat.decimalPattern().format(
+                          person.favorites ?? 0,
+                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: inversePrimary),
                       ),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: inversePrimary),
                     ),
                   ],
                 ),

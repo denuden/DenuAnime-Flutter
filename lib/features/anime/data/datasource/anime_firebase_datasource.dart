@@ -54,7 +54,6 @@ class AnimeFirebaseDatasource {
         request.isFav
             ? "You're offline. It will be removed once you're online"
             : "You're offline. It will be added once you're online",
-        true,
       );
     } catch (e) {
       throw FavoriteException(errorMessage(e));
@@ -91,7 +90,6 @@ class AnimeFirebaseDatasource {
     } on TimeoutException {
       throw FavoriteException(
         "You're offline. It will be updated once you're online",
-        true,
       );
     } catch (e) {
       throw FavoriteException(errorMessage(e));

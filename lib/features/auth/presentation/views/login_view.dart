@@ -62,15 +62,21 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
+  // the shared loading state would otherwise spin on "Sign in"
+  bool _isSendingReset = false;
+
   // uses the email typed above, so there is no extra page
   Future<void> _forgotPassword() async {
     if (!(_emailKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
 
+    setState(() => _isSendingReset = true);
     final isSent = await context.read<AuthCubit>().sendPasswordReset(
       _email.text,
     );
-    if (!isSent || !mounted) return;
+    if (!mounted) return;
+    setState(() => _isSendingReset = false);
+    if (!isSent) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -197,7 +203,10 @@ class _LoginViewState extends State<LoginView> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: isLoading ? null : _submit,
-                          child: isLoading && !state.isGoogleLoading
+                          child:
+                              isLoading &&
+                                  !state.isGoogleLoading &&
+                                  !_isSendingReset
                               ? const SizedBox(
                                   height: 20,
                                   width: 20,
@@ -218,9 +227,9 @@ class _LoginViewState extends State<LoginView> {
 
                   //* tappable now
                   TextButton(
-                    onPressed: _forgotPassword,
+                    onPressed: _isSendingReset ? null : _forgotPassword,
                     child: Text(
-                      "Forgot password?",
+                      _isSendingReset ? "Sending link..." : "Forgot password?",
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: .6),
                       ),
@@ -247,13 +256,17 @@ class _LoginViewState extends State<LoginView> {
                           color: Colors.white.withValues(alpha: .15),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          "or continue with",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: .5),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 180),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            "or continue with",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: .5),
+                            ),
                           ),
                         ),
                       ),

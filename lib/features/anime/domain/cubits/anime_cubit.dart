@@ -21,49 +21,58 @@ class AnimeCubit extends Cubit<AnimeState> {
 
   // drops responses from older searches that finish late
   int _searchId = 0;
+  bool _isRefreshing = false;
+
+  // Every load below returns the reason when it failed, or null. A failed
+  // refresh keeps the old data, so the screen shows the reason in a snackbar.
 
   // * ================== search anime
-  Future<void> searchAnime(
+  Future<String?> searchAnime(
     SearchAnimeRequest request, {
     bool refresh = false,
   }) async {
     final id = ++_searchId;
-    _currentRequest = request.copyWith(page: () => 1);
+    final firstPage = request.copyWith(page: () => 1);
+    final animes = state.animes.loading(refresh: refresh);
+    _isRefreshing = animes is AsyncData;
+    if (!_isRefreshing) _currentRequest = firstPage;
     emit(
       state.copyWith(
-        animes: const AsyncLoading(),
-        hasNextPage: false,
+        animes: animes,
+        hasNextPage: _isRefreshing && state.hasNextPage,
         isLoadingMore: false,
+        didLoadMoreFail: _isRefreshing && state.didLoadMoreFail,
       ),
     );
     try {
-      final result = await animeRepo.searchAnime(
-        _currentRequest,
-        refresh: refresh,
-      );
+      final result = await animeRepo.searchAnime(firstPage, refresh: refresh);
 
-      if (isClosed || id != _searchId) return;
+      if (isClosed || id != _searchId) return null;
+      _isRefreshing = false;
+      _currentRequest = firstPage;
       emit(
         state.copyWith(
           animes: AsyncData(result.items),
           hasNextPage: result.hasNextPage,
+          didLoadMoreFail: false,
         ),
       );
-    } on HttpException catch (e) {
-      if (isClosed || id != _searchId) return;
-      emit(state.copyWith(animes: AsyncFailure(e.message.toString())));
+      return null;
     } catch (e) {
-      if (isClosed || id != _searchId) return;
-      emit(state.copyWith(animes: AsyncFailure(errorMessage(e))));
+      if (isClosed || id != _searchId) return null;
+      _isRefreshing = false;
+      final message = _reason(e);
+      emit(state.copyWith(animes: state.animes.failed(message)));
+      return message;
     }
   }
 
   Future<void> loadMoreAnime() async {
     final current = state.animes;
     if (current is! AsyncData<List<AnimeDetailsModel>>) return;
-    if (state.isLoadingMore || !state.hasNextPage) return;
+    if (_isRefreshing || state.isLoadingMore || !state.hasNextPage) return;
 
-    emit(state.copyWith(isLoadingMore: true));
+    emit(state.copyWith(isLoadingMore: true, didLoadMoreFail: false));
 
     final id = _searchId;
     final nextPage = (_currentRequest.page ?? 1) + 1;
@@ -82,123 +91,150 @@ class AnimeCubit extends Cubit<AnimeState> {
       );
     } catch (e) {
       if (isClosed || id != _searchId) return;
-      emit(state.copyWith(isLoadingMore: false));
+      emit(state.copyWith(isLoadingMore: false, didLoadMoreFail: true));
     }
   }
+
+  // HttpException texts are the app's own, written by the repos
+  String _reason(Object e) => e is HttpException ? e.message : errorMessage(e);
 
   // * ================== end search anime
 
   // kept here so that loading the genres again doesn't clear the choice
   final Set<int> _selectedGenres = {};
 
-  Future<void> getAllGenres({bool refresh = false}) async {
-    emit(state.copyWith(genres: const AsyncLoading()));
+  Future<String?> getAllGenres({bool refresh = false}) async {
+    emit(state.copyWith(genres: state.genres.loading(refresh: refresh)));
 
     try {
       final genres = await animeRepo.getAllGenres(refresh: refresh);
-      if (isClosed) return;
+      if (isClosed) return null;
       emit(state.copyWith(genres: AsyncData(_withSelection(genres))));
-    } on HttpException catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(genres: AsyncFailure(e.message)));
+      return null;
     } catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(genres: AsyncFailure(errorMessage(e))));
+      if (isClosed) return null;
+      final message = _reason(e);
+      emit(state.copyWith(genres: state.genres.failed(message)));
+      return message;
     }
   }
 
-  Future<void> getAllRecommendations(
+  Future<String?> getAllRecommendations(
     GetRecommendationsRequest request, {
     bool refresh = false,
   }) async {
-    emit(state.copyWith(recommendations: const AsyncLoading()));
+    emit(
+      state.copyWith(
+        recommendations: state.recommendations.loading(refresh: refresh),
+      ),
+    );
 
     try {
       final result = await animeRepo.getRecommendations(
         request,
         refresh: refresh,
       );
-      if (isClosed) return;
+      if (isClosed) return null;
       emit(state.copyWith(recommendations: AsyncData(result)));
+      return null;
     } catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(recommendations: AsyncFailure(errorMessage(e))));
+      if (isClosed) return null;
+      final message = _reason(e);
+      emit(
+        state.copyWith(recommendations: state.recommendations.failed(message)),
+      );
+      return message;
     }
   }
 
-  Future<void> getAnimeDetailsFull(
+  Future<String?> getAnimeDetailsFull(
     GetAnimeDetailsFullRequest request, {
     bool refresh = false,
   }) async {
-    emit(state.copyWith(animeDetails: const AsyncLoading()));
+    emit(
+      state.copyWith(
+        animeDetails: state.animeDetails.loading(refresh: refresh),
+      ),
+    );
 
     try {
       final result = await animeRepo.getAnimeDetailsFull(
         request,
         refresh: refresh,
       );
-      if (isClosed) return;
+      if (isClosed) return null;
       emit(state.copyWith(animeDetails: AsyncData(result)));
-    } on HttpException catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(animeDetails: AsyncFailure(e.message.toString())));
+      return null;
     } catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(animeDetails: AsyncFailure(errorMessage(e))));
+      if (isClosed) return null;
+      final message = _reason(e);
+      emit(state.copyWith(animeDetails: state.animeDetails.failed(message)));
+      return message;
     }
   }
 
-  Future<void> getAnimeCharacters(
+  Future<String?> getAnimeCharacters(
     GetAnimeDetailsFullRequest request, {
     bool refresh = false,
   }) async {
-    emit(state.copyWith(characters: const AsyncLoading()));
+    emit(
+      state.copyWith(characters: state.characters.loading(refresh: refresh)),
+    );
 
     try {
       final result = await animeRepo.getAnimeCharacters(
         request,
         refresh: refresh,
       );
-      if (isClosed) return;
+      if (isClosed) return null;
       emit(state.copyWith(characters: AsyncData(result)));
-    } on HttpException catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(characters: AsyncFailure(e.message.toString())));
+      return null;
     } catch (e) {
-      if (isClosed) return;
-      emit(state.copyWith(characters: AsyncFailure(errorMessage(e))));
+      if (isClosed) return null;
+      final message = _reason(e);
+      emit(state.copyWith(characters: state.characters.failed(message)));
+      return message;
     }
   }
 
-  Future<void> getLatestSchedules({bool refresh = false}) =>
-      _loadRecents(() => animeRepo.getLatestSchedules(refresh: refresh));
+  Future<String?> getLatestSchedules({bool refresh = false}) => _loadRecents(
+    () => animeRepo.getLatestSchedules(refresh: refresh),
+    refresh: refresh,
+  );
 
-  Future<void> getSeasonalAnimeCurrent({bool refresh = false}) =>
-      _loadRecents(() => animeRepo.getSeasonalAnimeCurrent(refresh: refresh));
+  Future<String?> getSeasonalAnimeCurrent({bool refresh = false}) =>
+      _loadRecents(
+        () => animeRepo.getSeasonalAnimeCurrent(refresh: refresh),
+        refresh: refresh,
+      );
 
-  Future<void> getSeasonalAnimeUpcoming({bool refresh = false}) =>
-      _loadRecents(() => animeRepo.getSeasonalAnimeUpcoming(refresh: refresh));
+  Future<String?> getSeasonalAnimeUpcoming({bool refresh = false}) =>
+      _loadRecents(
+        () => animeRepo.getSeasonalAnimeUpcoming(refresh: refresh),
+        refresh: refresh,
+      );
 
   // latest recents load wins: a tab switch or pull-to-refresh while one is
   // still queued must go through, and the older answer is dropped
   int _recentsId = 0;
 
-  Future<void> _loadRecents(
-    Future<List<AnimeDetailsModel>> Function() fetch,
-  ) async {
+  Future<String?> _loadRecents(
+    Future<List<AnimeDetailsModel>> Function() fetch, {
+    required bool refresh,
+  }) async {
     final id = ++_recentsId;
-    emit(state.copyWith(recents: const AsyncLoading()));
+    emit(state.copyWith(recents: state.recents.loading(refresh: refresh)));
 
     try {
       final result = await fetch();
-      if (isClosed || id != _recentsId) return;
+      if (isClosed || id != _recentsId) return null;
       emit(state.copyWith(recents: AsyncData(result)));
-    } on HttpException catch (e) {
-      if (isClosed || id != _recentsId) return;
-      emit(state.copyWith(recents: AsyncFailure(e.message.toString())));
+      return null;
     } catch (e) {
-      if (isClosed || id != _recentsId) return;
-      emit(state.copyWith(recents: AsyncFailure(errorMessage(e))));
+      if (isClosed || id != _recentsId) return null;
+      final message = _reason(e);
+      emit(state.copyWith(recents: state.recents.failed(message)));
+      return message;
     }
   }
 

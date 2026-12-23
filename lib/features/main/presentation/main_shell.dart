@@ -74,6 +74,8 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _onSignIn() {
+    // the snackbar's button can outlive this page
+    if (!mounted) return;
     _closeDrawer();
     Navigator.of(
       context,
