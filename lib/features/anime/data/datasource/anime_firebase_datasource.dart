@@ -5,6 +5,7 @@ import 'package:denuanime/features/anime/data/request/favorite_anime_request.dar
 import 'package:denuanime/features/anime/data/request/toggle_watch_state_request.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/add_favorite_exception.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/no_user_exception.dart';
+import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/utils/core/error_message.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -96,4 +97,50 @@ class AnimeFirebaseDatasource {
       throw FavoriteException(errorMessage(e));
     }
   }
+
+  //* ============= recents
+  // Top-level collection: one doc per user and anime, so a revisit overwrites
+  // the same doc and no read is needed first.
+  Future<void> saveRecent(RecentAnimeModel anime) async {
+    final currentUser = firebaseAuth.currentUser ?? (throw NoUserException());
+
+    await firebaseFirestore
+        .collection("recents")
+        .doc("${currentUser.uid}_${anime.mal_id}")
+        .set({
+          'userId': currentUser.uid,
+          'mal_id': anime.mal_id,
+          'title': anime.title,
+          'image_url': anime.image_url,
+          'score': anime.score,
+          'season': anime.season,
+          'year': anime.year,
+          'date_visited': FieldValue.serverTimestamp(),
+        });
+  }
+
+  Query<Map<String, dynamic>> _recentsQuery(int limit) {
+    final currentUser = firebaseAuth.currentUser ?? (throw NoUserException());
+
+    return firebaseFirestore
+        .collection("recents")
+        .where("userId", isEqualTo: currentUser.uid)
+        .orderBy("date_visited", descending: true)
+        .limit(limit);
+  }
+
+  // Metadata changes too: when the cached answer is already right, they are the
+  // only sign that the server has confirmed it. They cost no extra reads.
+  Stream<QuerySnapshot<Map<String, dynamic>>> watchRecents({
+    required int limit,
+  }) => _recentsQuery(limit).snapshots(includeMetadataChanges: true);
+
+  // Server only: offline, the cache could answer with a short page, which
+  // would look like the end of the history.
+  Future<QuerySnapshot<Map<String, dynamic>>> getRecentsBefore(
+    DateTime before, {
+    required int limit,
+  }) => _recentsQuery(limit)
+      .startAfter([Timestamp.fromDate(before)])
+      .get(const GetOptions(source: Source.server));
 }

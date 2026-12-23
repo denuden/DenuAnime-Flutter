@@ -20,8 +20,15 @@ class ExternalInfoSection extends StatelessWidget {
     required this.data,
     required this.onTap,
   });
-  void _navigateToAnimeDetails(BuildContext context, int id) {
-    Navigator.of(context).push(AnimeDetailsView.route(id));
+
+  // Manga and anime ids overlap, so only an anime may open the details page.
+  void _openEntry(BuildContext context, EntryModel entry) {
+    final id = entry.mal_id;
+    if (entry.type == 'anime' && id != null) {
+      Navigator.of(context).push(AnimeDetailsView.route(id));
+    } else if (entry.url case final url? when url.isNotEmpty) {
+      onTap(url);
+    }
   }
 
   @override
@@ -306,9 +313,7 @@ class ExternalInfoSection extends StatelessWidget {
                           context: context,
                           entry: data.relations?[index].entry,
                           relation: data.relations?[index].relation,
-                          onTap: (id) {
-                            _navigateToAnimeDetails(context, id);
-                          },
+                          onTap: (entry) => _openEntry(context, entry),
                         );
                       })
                     : [const Text("No external found.")],
@@ -506,7 +511,7 @@ class ExternalInfoSection extends StatelessWidget {
     required BuildContext context,
     required List<EntryModel>? entry,
     required String? relation,
-    required void Function(int) onTap,
+    required void Function(EntryModel) onTap,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,9 +529,7 @@ class ExternalInfoSection extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4.0),
                     child: InkWell(
-                      onTap: () {
-                        onTap(entry?[index].mal_id ?? -1);
-                      },
+                      onTap: () => onTap(entry![index]),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [

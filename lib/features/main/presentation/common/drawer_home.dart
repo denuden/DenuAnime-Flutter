@@ -12,6 +12,9 @@ class HomeDrawer extends StatelessWidget {
   final void Function(int) onSelect;
   final void Function() onSignOut;
 
+  /// Set for guests: replaces the sign-out button with a sign-in one.
+  final VoidCallback? onSignIn;
+
   const HomeDrawer({
     super.key,
     required this.selected,
@@ -20,6 +23,7 @@ class HomeDrawer extends StatelessWidget {
     this.photo,
     required this.onSelect,
     required this.onSignOut,
+    this.onSignIn,
   });
 
   @override
@@ -44,161 +48,192 @@ class HomeDrawer extends StatelessWidget {
             child: BackgroundGlow(color: primaryDeep, size: 70),
           ),
           // scrolls on short screens/landscape, still pins the user card to the bottom
-          LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    children: [
-                      //* HEADER
-                      DrawerHeader(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: primary, width: 2),
-                                image: const DecorationImage(
-                                  image: AssetImage(
-                                    'assets/splash_logo_only.png',
+          SafeArea(
+            top: false,
+            right: false,
+            bottom: false,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
+                        //* HEADER
+                        DrawerHeader(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 60,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: primary, width: 2),
+                                  image: const DecorationImage(
+                                    image: AssetImage(
+                                      'assets/splash_logo_only.png',
+                                    ),
+                                    fit: BoxFit.cover,
                                   ),
-                                  fit: BoxFit.cover,
                                 ),
                               ),
-                            ),
 
-                            const SizedBox(width: 16),
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "DenuAnime",
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
+                              const SizedBox(width: 16),
+                              // the header's height is fixed, so large text shrinks to fit
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "DenuAnime",
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium,
+                                      ),
+                                      Text(
+                                        "Anime companion app",
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                Text(
-                                  "Anime companion app",
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      //* NAVIGATION
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            ListTile(
-                              title: const Text("Home"),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadiusGeometry.circular(8),
                               ),
-                              onTap: () => onSelect(0),
-                              selected: selected == 0,
-                              selectedTileColor: primary,
-                              selectedColor: inversePrimary,
-                              leading: const Icon(Icons.home_filled),
-                            ),
-                            ListTile(
-                              title: const Text("Favorites"),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadiusGeometry.circular(8),
-                              ),
-                              onTap: () => onSelect(1),
-                              selected: selected == 1,
-                              selectedTileColor: primary,
-                              selectedColor: inversePrimary,
-                              leading: const Icon(Icons.favorite),
-                            ),
-                            ListTile(
-                              title: const Text("Recents"),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadiusGeometry.circular(8),
-                              ),
-                              onTap: () => onSelect(2),
-                              selected: selected == 2,
-                              selectedTileColor: primary,
-                              selectedColor: inversePrimary,
-                              leading: const Icon(Icons.history),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const Spacer(),
-
-                      Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          color: Colors.white.withValues(alpha: .05),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: .08),
+                            ],
                           ),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            UserAvatar(name: name, photo: photo),
 
-                            const SizedBox(width: 16),
-                            //*names
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(fontSize: 14),
+                        //* NAVIGATION
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.max,
+                            children: [
+                              ListTile(
+                                title: const Text("Home"),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadiusGeometry.circular(
+                                    8,
                                   ),
-                                  Text(
-                                    email,
-                                    overflow: TextOverflow.ellipsis,
-
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            //* signout button
-                            IconButton(
-                              tooltip: 'Sign out',
-                              onPressed: () => _confirmSignOut(context),
-                              icon: SvgPicture.asset(
-                                'assets/icons/ic_signout.svg',
-                                colorFilter: const ColorFilter.mode(
-                                  white,
-                                  BlendMode.srcIn,
                                 ),
-                                height: 24,
-                                width: 24,
+                                onTap: () => onSelect(0),
+                                selected: selected == 0,
+                                selectedTileColor: primary,
+                                selectedColor: inversePrimary,
+                                leading: const Icon(Icons.home_filled),
                               ),
-                            ),
-                          ],
+                              ListTile(
+                                title: const Text("Favorites"),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadiusGeometry.circular(
+                                    8,
+                                  ),
+                                ),
+                                onTap: () => onSelect(1),
+                                selected: selected == 1,
+                                selectedTileColor: primary,
+                                selectedColor: inversePrimary,
+                                leading: const Icon(Icons.favorite),
+                              ),
+                              ListTile(
+                                title: const Text("Recents"),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadiusGeometry.circular(
+                                    8,
+                                  ),
+                                ),
+                                onTap: () => onSelect(2),
+                                selected: selected == 2,
+                                selectedTileColor: primary,
+                                selectedColor: inversePrimary,
+                                leading: const Icon(Icons.history),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
 
-                      const SizedBox(height: 24),
-                    ],
+                        const Spacer(),
+
+                        Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            color: Colors.white.withValues(alpha: .05),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: .08),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              UserAvatar(name: name, photo: photo),
+
+                              const SizedBox(width: 16),
+                              //*names
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(fontSize: 14),
+                                    ),
+                                    Text(
+                                      email,
+                                      overflow: TextOverflow.ellipsis,
+
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              //* signout button
+                              if (onSignIn != null)
+                                IconButton(
+                                  tooltip: 'Sign in',
+                                  onPressed: onSignIn,
+                                  icon: const Icon(Icons.login, color: white),
+                                )
+                              else
+                                IconButton(
+                                  tooltip: 'Sign out',
+                                  onPressed: () => _confirmSignOut(context),
+                                  icon: SvgPicture.asset(
+                                    'assets/icons/ic_signout.svg',
+                                    colorFilter: const ColorFilter.mode(
+                                      white,
+                                      BlendMode.srcIn,
+                                    ),
+                                    height: 24,
+                                    width: 24,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+
+                        // clear of the system navigation bar
+                        SizedBox(
+                          height: 24 + MediaQuery.paddingOf(context).bottom,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

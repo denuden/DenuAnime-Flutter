@@ -3,6 +3,7 @@ import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_state.dart';
 import 'package:denuanime/features/auth/presentation/common/background.dart';
 import 'package:denuanime/features/auth/presentation/common/google_sign_in_button.dart';
+import 'package:denuanime/features/auth/presentation/views/register_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -201,6 +202,16 @@ class _LoginViewState extends State<LoginView> {
                         color: Colors.white.withValues(alpha: .6),
                       ),
                     ),
+                  ),
+
+                  // guests come here without passing the landing page
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute<RegisterView>(
+                        builder: (_) => const RegisterView(),
+                      ),
+                    ),
+                    child: const Text("Create account"),
                   ),
 
                   //*======= social login

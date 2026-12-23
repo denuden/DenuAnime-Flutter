@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:denuanime/features/anime/data/datasource/anime_api_datasource.dart';
 import 'package:denuanime/features/anime/data/datasource/anime_firebase_datasource.dart';
 import 'package:denuanime/features/anime/data/request/favorite_anime_request.dart';
@@ -11,10 +12,10 @@ import 'package:denuanime/features/anime/domain/entities/anime_characters_model.
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/list_exception.dart';
 import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
+import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recommendation_model.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/common/entities/paginated_result_model.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 class AnimeRepoImpl implements AnimeRepo {
   final AnimeApiDatasource api;
@@ -155,4 +156,28 @@ class AnimeRepoImpl implements AnimeRepo {
   Future<void> toggleWatchState(ToggleWatchStateRequest request) async {
     return await firebase.toggleWatchState(request);
   }
+
+  @override
+  Future<void> saveRecent(RecentAnimeModel anime) => firebase.saveRecent(anime);
+
+  @override
+  Stream<RecentsPage> watchRecents({required int limit}) => firebase
+      .watchRecents(limit: limit)
+      .map(
+        (snapshot) => (
+          animes: _toRecents(snapshot),
+          isFromCache: snapshot.metadata.isFromCache,
+        ),
+      );
+
+  @override
+  Future<List<RecentAnimeModel>> getRecentsBefore(
+    DateTime before, {
+    required int limit,
+  }) async => _toRecents(await firebase.getRecentsBefore(before, limit: limit));
+
+  List<RecentAnimeModel> _toRecents(
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  ) =>
+      RecentAnimeModel.listFromFirebase(snapshot.docs.map((doc) => doc.data()));
 }

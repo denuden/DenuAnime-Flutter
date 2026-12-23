@@ -17,3 +17,6 @@ App-wide behaviour that isn't owned by one feature: how errors and logs show, ex
 | APP-12 | "You've reached the end" on Explore sits above the home indicator. | it sat on the gesture bar | done | manual: Explore to the end on a gesture-nav phone |
 | APP-13 | Removing a favorite on the Favorites screen shows a snackbar with Undo, and Undo adds it back with its original added date and watch state. | no way to undo a mis-tap | done | manual: remove a favorite, Undo → same spot in Recently Added, same watch state |
 | APP-14 | The app version is 1.0.2. | release | done | `pubspec.yaml` 1.0.2+3 |
+| APP-15 | With large text on a small phone, the Favorites and Recents titles and headers, the drawer header, and Home's Top People and Recommendations rows don't overflow. | overflow stripes and cut text | done | `test/features/anime/recents_view_test.dart` "APP-15 …" (list header); manual: font size at maximum, open the drawer and scroll Home |
+| APP-16 | In landscape, Home, Favorites and Recents keep clear of the display cutout. | content sat under the notch | done | manual: landscape on a cutout phone |
+| APP-17 | In Related Media, an anime opens its details; a manga or anything else opens its web page. | manga and anime ids overlap, so an unrelated anime opened | done | `test/features/anime/related_media_test.dart` "APP-17 …" |

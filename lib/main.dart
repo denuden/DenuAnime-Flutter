@@ -5,6 +5,7 @@ import 'package:denuanime/features/anime/data/datasource/anime_api_datasource.da
 import 'package:denuanime/features/anime/data/datasource/anime_firebase_datasource.dart';
 import 'package:denuanime/features/anime/data/repositories/anime_repo_impl.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
+import 'package:denuanime/features/anime/domain/cubits/recents_cubit.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/auth/data/datasource/auth_firbase_datasource.dart';
 import 'package:denuanime/features/auth/data/repositories/auth_firebase_repo_impl.dart';
@@ -115,6 +116,8 @@ class MainApp extends StatelessWidget {
           BlocProvider(
             create: (context) => FavoriteCubit(animeRepo: animeRepo),
           ),
+          //* Recents Cubit
+          BlocProvider(create: (context) => RecentsCubit(animeRepo: animeRepo)),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,

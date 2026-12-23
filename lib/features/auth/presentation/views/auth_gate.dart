@@ -1,8 +1,9 @@
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
+import 'package:denuanime/features/anime/domain/cubits/recents_cubit.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_cubit.dart';
 import 'package:denuanime/features/auth/domain/cubits/auth_state.dart';
 import 'package:denuanime/features/auth/presentation/views/landing_view.dart';
-import 'package:denuanime/features/main/presentation/home_view.dart';
+import 'package:denuanime/features/main/presentation/main_shell.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter/material.dart';
@@ -36,7 +37,7 @@ class _AuthGateState extends State<AuthGate> {
           AuthStatus.unknown => const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           ),
-          AuthStatus.authenticated => const HomeView(),
+          AuthStatus.authenticated => const MainShell(),
           AuthStatus.unauthenticated => const LandingView(),
         };
       },
@@ -46,6 +47,7 @@ class _AuthGateState extends State<AuthGate> {
           favorites.start();
         } else {
           favorites.stop();
+          context.read<RecentsCubit>().stop();
         }
 
         // Login or logout: close anything pushed on top (login page, settings…)
