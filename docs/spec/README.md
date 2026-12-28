@@ -7,4 +7,4 @@
 - [navigation.md](navigation.md): drawer pages, back behaviour, sign-out dialog, guest drawer, drawer swipe (NAV)
 - [profile.md](profile.md): account page: edit, verify email, password, email, delete account (PROF)
 - [legal.md](legal.md): Privacy Policy and Terms pages (LEG)
-- [play-store.md](play-store.md): adult content, policy links, fan app notice, backups (PLAY)
+- [play-store.md](play-store.md): adult content, age line, policy links, fan app notice, backups (PLAY)

@@ -33,7 +33,7 @@ An anime companion app for Android. Find your next anime, look up the characters
 - **Characters and voice actors.** Each character's bio, pictures and voice actors, and each voice actor's bio, roles and photos. Search people by name, or browse the top people.
 - **Favorites.** Save any anime and mark it "Up Next" or "Watched". View them as a list or a grid, and filter them. They're stored in your account, so they sync across devices.
 - **Recents.** Every anime you open is kept in your account, last visited first, as a list or a grid.
-- **Account.** Email and Google sign-in, and registration, with Firebase Auth.
+- **Account.** Email and Google sign-in, and registration, with Firebase Auth. A Profile page to change your name, photo, email or password, or delete your account and its data.
 - **Loading and empty states.** Skeleton placeholders while content loads, and a clear message with Retry when something is empty or fails.
 
 ## Tech stack
@@ -46,6 +46,10 @@ An anime companion app for Android. Find your next anime, look up the characters
 
 ## Data
 Anime, character and people data comes from MyAnimeList through the [Tenrai API](https://api.tenrai.org), a Jikan-compatible API. DenuAnime is a fan project and isn't affiliated with MyAnimeList, Tenrai or any studio. All anime titles, images and trademarks belong to their owners.
+
+The app leaves out anime rated for adults or nudity. Some titles still have mature themes, so it's recommended for ages 18 and over.
+
+[Privacy Policy](https://denu-anime.web.app/privacy) · [Terms](https://denu-anime.web.app/terms)
 
 ## How it was built
 I built DenuAnime myself, starting in June 2026: the app structure, the Cubit and feature-folder patterns, the API layer, the screens, and Firebase sign-in and favorites. Claude Code guided me through releasing the APK and writing this README, and helped find UI/UX issues with screen responsiveness.

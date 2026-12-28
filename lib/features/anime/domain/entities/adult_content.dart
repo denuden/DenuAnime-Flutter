@@ -8,6 +8,7 @@ extension AdultAnime on AnimeDetailsModel {
   /// The API marks these by rating, by genre, or by both.
   bool get isAdult =>
       (rating ?? '').startsWith('Rx') ||
+      (rating ?? '').startsWith('R+') ||
       (genres ?? const <GenreModel>[]).any((genre) => genre.isAdult) ||
       (explicit_genres ?? const <dynamic>[]).any(
         (genre) =>
