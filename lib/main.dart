@@ -20,9 +20,13 @@ import 'package:denuanime/features/people/data/repositories/people_api_repo_impl
 import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/people/domain/repositories/people_repo.dart';
 import 'package:denuanime/features/people/domain/cubits/people_cubit.dart';
+import 'package:denuanime/features/profile/data/repositories/profile_firebase_repo_impl.dart';
+import 'package:denuanime/features/profile/domain/repositories/profile_repo.dart';
+import 'package:denuanime/features/profile/presentation/email_link_handler.dart';
 import 'package:denuanime/firebase_options.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/api_client.dart';
+import 'package:denuanime/utils/core/offline_data.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -49,6 +53,11 @@ Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   // FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await const OfflineData().clearIfAsked(
+    FirebaseAuth.instance,
+    FirebaseFirestore.instance,
+  );
 
   // Ideal time to initialize
   // await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
@@ -90,6 +99,14 @@ class MainApp extends StatelessWidget {
   late final AuthFirebaseDatasource authFirebaseDatasource =
       AuthFirebaseDatasource(FirebaseAuth.instance, GoogleSignIn.instance);
   late final AuthRepo authRepo = AuthFirebaseRepoImpl(authFirebaseDatasource);
+  late final ProfileRepo profileRepo = ProfileFirebaseRepoImpl(
+    authFirebaseDatasource,
+    FirebaseFirestore.instance,
+  );
+
+  //* -------- for email links, which arrive outside of any page
+  final navigatorKey = GlobalKey<NavigatorState>();
+  final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
   //* -------------------------
   @override
@@ -102,6 +119,7 @@ class MainApp extends StatelessWidget {
         RepositoryProvider<AnimeRepo>(create: (context) => animeRepo),
         RepositoryProvider<CharacterRepo>(create: (context) => characterRepo),
         RepositoryProvider<AuthRepo>(create: (context) => authRepo),
+        RepositoryProvider<ProfileRepo>(create: (context) => profileRepo),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -120,23 +138,30 @@ class MainApp extends StatelessWidget {
           //* Recents Cubit
           BlocProvider(create: (context) => RecentsCubit(animeRepo: animeRepo)),
         ],
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: darkMode,
-          // Android's 3-button bar would get a light strip over the dark app
-          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-            value: const SystemUiOverlayStyle(
-              // light clock and icons, also on pages without an app bar
-              statusBarBrightness: Brightness.dark,
-              statusBarIconBrightness: Brightness.light,
-              statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.transparent,
-              systemNavigationBarIconBrightness: Brightness.light,
-              systemNavigationBarContrastEnforced: false,
+        child: EmailLinkHandler(
+          profileRepo: profileRepo,
+          navigatorKey: navigatorKey,
+          messengerKey: messengerKey,
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            scaffoldMessengerKey: messengerKey,
+            debugShowCheckedModeBanner: false,
+            theme: darkMode,
+            // Android's 3-button bar would get a light strip over the dark app
+            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: const SystemUiOverlayStyle(
+                // light clock and icons, also on pages without an app bar
+                statusBarBrightness: Brightness.dark,
+                statusBarIconBrightness: Brightness.light,
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: Colors.transparent,
+                systemNavigationBarIconBrightness: Brightness.light,
+                systemNavigationBarContrastEnforced: false,
+              ),
+              child: child!,
             ),
-            child: child!,
+            home: const AuthGate(),
           ),
-          home: const AuthGate(),
         ),
       ),
     );

@@ -45,8 +45,10 @@ void main() {
           builder: (c) {
             context = c;
             final avatar =
-                const UserAvatar(name: 'Ken', photo: url).build(c) as Container;
-            image = (avatar.child! as ClipOval).child! as CachedNetworkImage;
+                const UserAvatar(name: 'Ken', photo: url).build(c)
+                    as ExcludeSemantics;
+            final circle = avatar.child! as Container;
+            image = (circle.child! as ClipOval).child! as CachedNetworkImage;
             return const SizedBox();
           },
         ),

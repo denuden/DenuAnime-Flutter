@@ -16,9 +16,12 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
+  late bool _isStarting;
+
   @override
   void initState() {
     super.initState();
+    _isStarting = context.read<AuthCubit>().state.status == AuthStatus.unknown;
     debugPrint(context.read<AuthCubit>().state.status.toString());
     if (context.read<AuthCubit>().state.status == AuthStatus.authenticated) {
       context.read<FavoriteCubit>().start();
@@ -48,6 +51,13 @@ class _AuthGateState extends State<AuthGate> {
         } else {
           favorites.stop();
           context.read<RecentsCubit>().stop();
+        }
+
+        // The first answer after the app starts isn't a login or logout, and
+        // could close the dialog of an email link that opened the app.
+        if (_isStarting) {
+          _isStarting = false;
+          return;
         }
 
         // Login or logout: close anything pushed on top (login page, settings…)

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
@@ -6,9 +8,12 @@ import 'package:flutter/material.dart';
 /// while it loads, or when it fails to load.
 class UserAvatar extends StatelessWidget {
   final String name;
-  final String? photo;
 
-  const UserAvatar({super.key, required this.name, this.photo});
+  /// A web address, or the path of a photo kept on this phone.
+  final String? photo;
+  final double size;
+
+  const UserAvatar({super.key, required this.name, this.photo, this.size = 36});
 
   @override
   Widget build(BuildContext context) {
@@ -22,30 +27,40 @@ class UserAvatar extends StatelessWidget {
           name.trim().isEmpty
               ? '?'
               : name.trim().characters.first.toUpperCase(),
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(color: primary),
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: primary,
+            fontSize: size / 2.25,
+          ),
         ),
       ),
     );
 
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: primary, width: 3),
-      ),
-      child: url.isEmpty
-          ? letter
-          : ClipOval(
-              child: CachedNetworkImage(
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (_, _) => letter,
-                errorWidget: (_, _, _) => letter,
+    // the name is always written next to it
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: primary, width: 3),
+        ),
+        child: url.isEmpty
+            ? letter
+            : ClipOval(
+                child: url.startsWith('/')
+                    ? Image.file(
+                        File(url),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => letter,
+                      )
+                    : CachedNetworkImage(
+                        imageUrl: url,
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) => letter,
+                        errorWidget: (_, _, _) => letter,
+                      ),
               ),
-            ),
+      ),
     );
   }
 }

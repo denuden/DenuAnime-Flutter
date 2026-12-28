@@ -1,7 +1,7 @@
 name: denuanime
 description: "An anime companion application"
 publish_to: "none"
-version: 2.0.1+5
+version: 2.1.0+6
 
 environment:
   sdk: ^3.11.5
@@ -27,6 +27,8 @@ dependencies:
   cached_network_image: ^3.4.1
   dio_cache_interceptor: ^4.1.0
   google_sign_in: ^7.2.0
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

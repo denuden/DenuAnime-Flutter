@@ -10,6 +10,7 @@ import 'package:denuanime/features/auth/presentation/views/login_view.dart';
 import 'package:denuanime/features/common/presentation/dialog/show_loading_dialog.dart';
 import 'package:denuanime/features/main/presentation/common/drawer_home.dart';
 import 'package:denuanime/features/main/presentation/home_view.dart';
+import 'package:denuanime/features/profile/presentation/profile_view.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,6 +81,13 @@ class _MainShellState extends State<MainShell> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<LoginView>(builder: (_) => const LoginView()));
+  }
+
+  void _openProfile() {
+    _closeDrawer();
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<ProfileView>(builder: (_) => const ProfileView()));
   }
 
   void _onSubmissionChanged(BuildContext context, AuthState state) {
@@ -187,6 +195,7 @@ class _MainShellState extends State<MainShell> {
               onSelect: _onMenuSelection,
               onSignOut: () => context.read<AuthCubit>().signOut(),
               onSignIn: user == null ? _onSignIn : null,
+              onOpenProfile: user == null ? null : _openProfile,
               name: user == null ? 'Guest' : user.name ?? 'No display name',
               email: user == null
                   ? 'Not signed in'

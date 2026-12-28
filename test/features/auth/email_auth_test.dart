@@ -56,6 +56,17 @@ void main() {
     expect(text('invalid-credential'), EmailAuthErrorText.wrongCredentials);
     expect(text('user-not-found'), text('wrong-password'));
     expect(text('network-request-failed'), ErrorText.offline);
+    for (final message in [
+      'An internal error has occurred. [ Failed to connect to www.googleapis.com ]',
+      'I/O error during system call, Software caused connection abort',
+    ]) {
+      expect(
+        emailAuthErrorMessage(
+          FirebaseAuthException(code: 'unknown', message: message),
+        ),
+        ErrorText.offline,
+      );
+    }
     expect(text('internal-error'), EmailAuthErrorText.generic);
   });
 

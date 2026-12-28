@@ -5,12 +5,16 @@ class AppUserModel {
   final String? photo;
   final bool isEmailVerified;
 
+  /// False for people who only sign in with Google.
+  final bool hasPassword;
+
   const AppUserModel({
     required this.uid,
     this.email,
     this.name,
     this.photo,
     this.isEmailVerified = false,
+    this.hasPassword = true,
   });
 
   // convert app user -> json
