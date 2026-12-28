@@ -83,6 +83,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('PROF-12 a changed email says to sign in again', (tester) async {
+    await pumpApp(tester);
+    await tapLink(tester, _link('verifyAndChangeEmail'));
+    expect(find.textContaining('Sign in with your new email'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
   testWidgets('PROF-12 a link also works when it starts the app', (
     tester,
   ) async {

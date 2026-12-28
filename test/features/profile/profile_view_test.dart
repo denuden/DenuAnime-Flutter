@@ -269,6 +269,29 @@ void main() {
     }
   });
 
+  testWidgets('PROF-8 the keyboard never covers the password field', (
+    tester,
+  ) async {
+    for (final size in const [Size(320, 569), Size(800, 360)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpProfile(tester);
+      await openRow(tester, 'Delete account');
+      final keyboard = size.height * .5;
+      await tester.showKeyboard(find.byType(TextFormField));
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byType(EditableText)).bottom,
+        lessThanOrEqualTo(size.height - keyboard),
+        reason: '$size',
+      );
+      tester.view.resetViewInsets();
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('PROF-11 PLAY-4 PLAY-5 the drawer: guests have no profile', (
     tester,
   ) async {

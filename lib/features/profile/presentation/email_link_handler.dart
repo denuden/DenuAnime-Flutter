@@ -4,6 +4,7 @@ import 'package:denuanime/features/auth/domain/entities/auth_failure.dart';
 import 'package:denuanime/features/common/presentation/dialog/show_loading_dialog.dart';
 import 'package:denuanime/features/profile/domain/entities/email_link.dart';
 import 'package:denuanime/features/profile/domain/repositories/profile_repo.dart';
+import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 
 /// Finishes verify and change-email links that open the app. It goes above
@@ -63,28 +64,55 @@ class _EmailLinkHandlerState extends State<EmailLinkHandler>
       context,
       message: 'Checking your link...',
     );
-    final String message;
+    final link = EmailLink.parse(uri);
+    final AuthFailure? failure;
     try {
-      message = await _finish(uri);
+      failure = await _finish(link);
     } finally {
       hideLoadingDialog(loading);
       _isOpening = false;
     }
-    widget.messengerKey.currentState
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+
+    if (failure == null && link!.isEmailChange) {
+      // the session has ended, so every page closes, a dialog too
+      widget.messengerKey.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Email changed. Sign in with your new email.'),
+          ),
+        );
+      return;
+    }
+    // a dialog, because a snackbar would be hidden behind an open sheet
+    final page = widget.navigatorKey.currentContext;
+    if (page == null || !page.mounted) return;
+    unawaited(
+      showDialog<void>(
+        context: page,
+        builder: (context) => AlertDialog(
+          backgroundColor: secondary,
+          content: Text(failure?.message ?? 'Email verified'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Future<String> _finish(Uri uri) async {
-    final link = EmailLink.parse(uri);
-    if (link == null) return "Couldn't open this link. Please try again.";
+  Future<AuthFailure?> _finish(EmailLink? link) async {
+    if (link == null) {
+      return const AuthFailure("Couldn't open this link. Please try again.");
+    }
     try {
       await widget.profileRepo.openEmailLink(link);
-      return link.isEmailChange
-          ? 'Email changed. Sign in with your new email.'
-          : 'Email verified';
+      return null;
     } on AuthFailure catch (e) {
-      return e.message;
+      return e;
     }
   }
 

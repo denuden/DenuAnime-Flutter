@@ -23,7 +23,16 @@ abstract final class EmailAuthErrorText {
 /// Known codes get the same friendly line everywhere. Anything else is raw in
 /// debug only.
 String emailAuthErrorMessage(Object error, {bool showDetails = kDebugMode}) {
-  final code = error is FirebaseAuthException ? error.code : null;
+  var code = error is FirebaseAuthException ? error.code : null;
+  // a connection that drops halfway arrives without a code of its own
+  final lostConnection = RegExp(
+    'failed to connect|i/o error|connection abort|unable to resolve host',
+    caseSensitive: false,
+  );
+  if (error is FirebaseAuthException &&
+      lostConnection.hasMatch(error.message ?? '')) {
+    code = 'network-request-failed';
+  }
 
   return switch (code) {
     'invalid-credential' ||

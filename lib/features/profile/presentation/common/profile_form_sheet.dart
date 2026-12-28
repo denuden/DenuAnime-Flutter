@@ -37,46 +37,50 @@ class ProfileSheetBody extends StatelessWidget {
     final isBusy = context.watch<ProfileCubit>().state;
     return PopScope(
       canPop: !isBusy,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          // above the keyboard and the system bar
-          AppSpacing.lg +
-              MediaQuery.viewInsetsOf(context).bottom +
-              MediaQuery.paddingOf(context).bottom,
+      // outside the scroll view, so it gets shorter and brings the field being
+      // typed in above the keyboard
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleMedium,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: isBusy ? null : () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, color: textSecondary),
-                ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: isBusy ? null : () => Navigator.pop(context),
+                    icon: const Icon(Icons.close, color: textSecondary),
+                  ),
+                ],
+              ),
+              if (text != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(text!, style: Theme.of(context).textTheme.bodyMedium),
               ],
-            ),
-            if (text != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(text!, style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.md),
+              ...children,
             ],
-            const SizedBox(height: AppSpacing.md),
-            ...children,
-          ],
+          ),
         ),
       ),
     );
