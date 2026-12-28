@@ -64,19 +64,9 @@ class DropdownMenuFilter extends StatelessWidget {
     'PG - Children',
     'PG-13 - Teens 13 or older',
     'R - 17+ (violence & profanity)',
-    'R+ - Mild Nudity',
-    'Rx - Hentai',
   ];
 
-  static const List<String> ratingApiValues = [
-    '',
-    'g',
-    'pg',
-    'pg13',
-    'r17',
-    'r',
-    'rx',
-  ];
+  static const List<String> ratingApiValues = ['', 'g', 'pg', 'pg13', 'r17'];
 
   static const List<String> statusLabels = [
     'All',

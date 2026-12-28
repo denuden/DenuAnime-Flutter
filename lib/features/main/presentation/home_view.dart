@@ -185,7 +185,7 @@ class _HomeViewState extends State<HomeView> {
 
   Future<String?> _loadRecommendations({bool refresh = false}) =>
       context.read<AnimeCubit>().getAllRecommendations(
-        const GetRecommendationsRequest(limit: "2", sfw: "true"),
+        const GetRecommendationsRequest(limit: "2"),
         refresh: refresh,
       );
 

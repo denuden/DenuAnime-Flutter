@@ -1,3 +1,4 @@
+import 'package:denuanime/features/anime/domain/entities/exception/unavailable_anime_exception.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -16,6 +17,9 @@ abstract final class ErrorText {
 /// Debug shows the raw error for diagnosis; release maps Dio failures to a
 /// short line by type so URLs, query params and stack text never reach users.
 String errorMessage(Object error, {bool showDetails = kDebugMode}) {
+  if (error is UnavailableAnimeException) {
+    return UnavailableAnimeException.message;
+  }
   if (showDetails) return error.toString();
   if (error is! DioException) return ErrorText.generic;
 

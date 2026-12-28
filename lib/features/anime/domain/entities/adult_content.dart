@@ -1,0 +1,16 @@
+import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
+import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
+
+const _hentaiId = 12;
+const _eroticaId = 49;
+
+extension AdultAnime on AnimeDetailsModel {
+  /// The API marks these by rating, by genre, or by both.
+  bool get isAdult =>
+      (rating ?? '').startsWith('Rx') ||
+      (genres ?? const <GenreModel>[]).any((genre) => genre.isAdult);
+}
+
+extension AdultGenre on GenreModel {
+  bool get isAdult => mal_id == _hentaiId || mal_id == _eroticaId;
+}

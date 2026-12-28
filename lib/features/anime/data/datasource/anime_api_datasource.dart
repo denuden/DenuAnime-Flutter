@@ -16,6 +16,10 @@ class AnimeApiDatasource {
 
   AnimeApiDatasource(this.dio);
 
+  // PLAY-1: no list may return adult anime (rated R+ or Rx), so every list
+  // request asks the API's safe filter, whatever the screen's own filters say.
+  static const _safeOnly = {'sfw': 'true'};
+
   Future<GetAllGenreResponse> getAllGenre({bool refresh = false}) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/genres/anime",
@@ -31,7 +35,7 @@ class AnimeApiDatasource {
   }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/anime",
-      queryParameters: request.toQueryParameters(),
+      queryParameters: {...request.toQueryParameters(), ..._safeOnly},
       options: ApiCache.options(refresh: refresh),
     );
 
@@ -44,7 +48,7 @@ class AnimeApiDatasource {
   }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/recommendations/anime",
-      queryParameters: request.toQueryParameters(),
+      queryParameters: {...request.toQueryParameters(), ..._safeOnly},
       options: ApiCache.options(refresh: refresh),
     );
 
@@ -86,6 +90,7 @@ class AnimeApiDatasource {
   }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/schedules",
+      queryParameters: _safeOnly,
       options: ApiCache.options(refresh: refresh),
     );
 
@@ -100,6 +105,7 @@ class AnimeApiDatasource {
   }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/seasons/now",
+      queryParameters: _safeOnly,
       options: ApiCache.options(refresh: refresh),
     );
 
@@ -113,6 +119,7 @@ class AnimeApiDatasource {
   }) async {
     final response = await dio.get<Map<String, dynamic>>(
       "/seasons/upcoming",
+      queryParameters: _safeOnly,
       options: ApiCache.options(refresh: refresh),
     );
 

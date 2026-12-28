@@ -19,7 +19,6 @@ class AnimeFilterBottomSheet extends StatefulWidget {
 }
 
 class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
-  bool _sfw = false;
   bool _sfwStrict = false;
   bool _excludeUnapproved = false;
 
@@ -104,7 +103,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
     _status = widget.request.status ?? '';
     _rating = widget.request.rating ?? '';
 
-    _sfw = widget.request.sfw == "true" ? true : false;
     _sfwStrict = widget.request.sfw_strict == "true" ? true : false;
     _excludeUnapproved = widget.request.unapproved == "false" ? true : false;
 
@@ -161,7 +159,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
       rating: _rating.isEmpty ? null : _rating,
 
-      sfw: _sfw ? 'true' : null,
       sfw_strict: _sfwStrict ? 'true' : null,
       unapproved: _excludeUnapproved ? 'false' : null,
 
@@ -191,7 +188,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   }
 
   void resetValues() {
-    _sfw = false;
     _sfwStrict = false;
     _excludeUnapproved = false;
 
@@ -401,64 +397,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
-                                  // Safe for work
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: BoxBorder.all(
-                                        color: textHint,
-                                        width: 1.5,
-                                      ),
-                                      color: _sfw ? primaryDark : null,
-                                    ),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(16),
-                                      onTap: () {
-                                        setState(() {
-                                          _sfw = !_sfw;
-                                          if (_sfw) {
-                                            _sfwStrict = false;
-                                            _excludeUnapproved = false;
-                                          }
-                                        });
-                                      },
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 4,
-                                          horizontal: 12,
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Icon(
-                                              _sfw
-                                                  ? Icons.check
-                                                  : Icons.shield_outlined,
-                                              color: _sfw
-                                                  ? inversePrimary
-                                                  : null,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Flexible(
-                                              child: Text(
-                                                "Safe for Work",
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyMedium
-                                                    ?.copyWith(
-                                                      color: _sfw
-                                                          ? inversePrimary
-                                                          : null,
-                                                    ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
                                   // sfw strict
                                   Container(
                                     decoration: BoxDecoration(
@@ -475,7 +413,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                         setState(() {
                                           _sfwStrict = !_sfwStrict;
                                           if (_sfwStrict) {
-                                            _sfw = false;
                                             _excludeUnapproved = false;
                                           }
                                         });
@@ -536,7 +473,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                               !_excludeUnapproved;
                                           if (_excludeUnapproved) {
                                             _sfwStrict = false;
-                                            _sfw = false;
                                           }
                                         });
                                       },

@@ -8,6 +8,7 @@ import 'package:denuanime/features/anime/domain/cubits/anime_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/anime_state.dart';
 import 'package:denuanime/features/anime/domain/cubits/favorite_cubit.dart';
 import 'package:denuanime/features/anime/domain/cubits/recents_cubit.dart';
+import 'package:denuanime/features/anime/domain/entities/exception/unavailable_anime_exception.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
@@ -161,7 +162,13 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
               child: AnimeDetailsViewSkeleton(isLoading: true),
             ),
             AsyncFailure(:final message) => ErrorWithBackButton(
-              child: ErrorRetry(message: message, onRetry: _load),
+              child: ErrorRetry(
+                message: message,
+                // trying again can't make an adult title available
+                onRetry: message == UnavailableAnimeException.message
+                    ? null
+                    : _load,
+              ),
             ),
             AsyncData(:final value) => _buildContent(context, value),
           };
