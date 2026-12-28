@@ -186,6 +186,7 @@ class _VerifyEmailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isBusy = context.watch<ProfileCubit>().state;
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(

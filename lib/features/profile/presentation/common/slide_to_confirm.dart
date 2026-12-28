@@ -4,15 +4,19 @@ import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 
 /// Dragging the handle to the end confirms, so it can't happen by accident.
-/// Screen readers get a normal button instead.
+/// Screen readers get a button that asks once more instead.
 class SlideToConfirm extends StatefulWidget {
   final String label;
+
+  /// What the button is called for screen readers, e.g. "Delete account".
+  final String action;
   final VoidCallback onConfirmed;
   final bool isBusy;
 
   const SlideToConfirm({
     super.key,
     required this.label,
+    required this.action,
     required this.onConfirmed,
     this.isBusy = false,
   });
@@ -25,14 +29,36 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
   static const _size = 56.0;
   double _offset = 0;
 
+  Future<void> _askOnceMore() async {
+    final isSure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: secondary,
+        title: Text('${widget.action}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(widget.action),
+          ),
+        ],
+      ),
+    );
+    if (isSure == true && mounted) widget.onConfirmed();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isBusy = widget.isBusy;
     return Semantics(
       button: true,
       enabled: !isBusy,
-      label: widget.label,
-      onTap: isBusy ? null : widget.onConfirmed,
+      liveRegion: isBusy,
+      label: isBusy ? 'Please wait' : widget.action,
+      onTap: isBusy ? null : _askOnceMore,
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {

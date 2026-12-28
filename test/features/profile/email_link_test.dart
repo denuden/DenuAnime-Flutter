@@ -27,6 +27,12 @@ void main() {
       isNull,
     );
     expect(
+      EmailLink.parse(
+        Uri.parse('https://${EmailLink.host}/__/auth/links?link=%FF'),
+      ),
+      isNull,
+    );
+    expect(
       EmailLink.parse(_link('verifyEmail').replace(host: 'evil.example')),
       isNull,
     );

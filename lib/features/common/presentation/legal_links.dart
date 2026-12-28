@@ -1,3 +1,4 @@
+import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -30,7 +31,10 @@ class LegalLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall;
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+      decoration: TextDecoration.underline,
+      decorationColor: textSecondary,
+    );
     return Wrap(
       alignment: WrapAlignment.center,
       children: [

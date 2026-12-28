@@ -51,7 +51,25 @@ class ProfileSheetBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: isBusy ? null : () => Navigator.pop(context),
+                  icon: const Icon(Icons.close, color: textSecondary),
+                ),
+              ],
+            ),
             if (text != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(text!, style: Theme.of(context).textTheme.bodyMedium),
@@ -70,7 +88,9 @@ class ProfileSheetBody extends StatelessWidget {
 class ProfileFormSheet extends StatefulWidget {
   final String title;
   final String? text;
-  final List<Widget> fields;
+
+  /// Builds the fields. The last one calls [save] from the keyboard.
+  final List<Widget> Function(VoidCallback save) fields;
   final String buttonLabel;
   final Future<ProfileResult> Function() onSave;
 
@@ -128,20 +148,22 @@ class _ProfileFormSheetState extends State<ProfileFormSheet> {
     final isBusy = context.watch<ProfileCubit>().state;
     return Form(
       key: _formKey,
-      child: ProfileSheetBody(
-        title: widget.title,
-        text: widget.text,
-        children: [
-          ...widget.fields,
-          if (_error != null) ProfileError(_error!),
-          const SizedBox(height: AppSpacing.lg),
-          ElevatedButton(
-            onPressed: isBusy ? null : _save,
-            child: isBusy
-                ? const ButtonSpinner()
-                : Text(widget.buttonLabel, textAlign: TextAlign.center),
-          ),
-        ],
+      child: AutofillGroup(
+        child: ProfileSheetBody(
+          title: widget.title,
+          text: widget.text,
+          children: [
+            ...widget.fields(_save),
+            if (_error != null) ProfileError(_error!),
+            const SizedBox(height: AppSpacing.lg),
+            ElevatedButton(
+              onPressed: isBusy ? null : _save,
+              child: isBusy
+                  ? const ButtonSpinner()
+                  : Text(widget.buttonLabel, textAlign: TextAlign.center),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -169,6 +191,9 @@ class ButtonSpinner extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(
     height: 20,
     width: 20,
-    child: CircularProgressIndicator(strokeWidth: 2),
+    child: CircularProgressIndicator(
+      strokeWidth: 2,
+      semanticsLabel: 'Please wait',
+    ),
   );
 }

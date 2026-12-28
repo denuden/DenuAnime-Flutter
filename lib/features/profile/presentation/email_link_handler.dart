@@ -63,9 +63,13 @@ class _EmailLinkHandlerState extends State<EmailLinkHandler>
       context,
       message: 'Checking your link...',
     );
-    final message = await _finish(uri);
-    hideLoadingDialog(loading);
-    _isOpening = false;
+    final String message;
+    try {
+      message = await _finish(uri);
+    } finally {
+      hideLoadingDialog(loading);
+      _isOpening = false;
+    }
     widget.messengerKey.currentState
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));

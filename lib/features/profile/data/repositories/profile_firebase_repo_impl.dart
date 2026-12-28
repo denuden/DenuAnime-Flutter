@@ -95,9 +95,25 @@ class ProfileFirebaseRepoImpl implements ProfileRepo {
       _guard(() => _user.updatePassword(password));
 
   @override
-  Future<void> reauthenticate(String password) => _guard(() async {
-    await _user.reauthenticateWithCredential(_passwordCredential(password));
-  });
+  Future<void> reauthenticate(String password) =>
+      _guard(() => _confirmUser(_passwordCredential(password)));
+
+  Future<void> _confirmUser(AuthCredential credential) async {
+    try {
+      await _user.reauthenticateWithCredential(credential).timeout(_timeout);
+    } on FirebaseAuthException catch (e) {
+      // no email was typed here, so don't say "Wrong email or password"
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        throw AuthFailure(
+          credential.providerId == GoogleAuthProvider.PROVIDER_ID
+              ? GoogleSignInErrorText.generic
+              : EmailAuthErrorText.wrongPassword,
+          code: e.code,
+        );
+      }
+      throw AuthFailure(emailAuthErrorMessage(e), code: e.code);
+    }
+  }
 
   AuthCredential _passwordCredential(String password) =>
       EmailAuthProvider.credential(
@@ -107,6 +123,11 @@ class ProfileFirebaseRepoImpl implements ProfileRepo {
 
   @override
   Future<bool> deleteAccount({String? password}) async {
+    final uid = _user.uid;
+    final usesGoogle = _user.providerData.any(
+      (info) => info.providerId == GoogleAuthProvider.PROVIDER_ID,
+    );
+
     final AuthCredential credential;
     if (password != null) {
       credential = _passwordCredential(password);
@@ -116,22 +137,49 @@ class ProfileFirebaseRepoImpl implements ProfileRepo {
       } on GoogleSignInException catch (e) {
         if (e.code == GoogleSignInExceptionCode.canceled) return false;
         throw AuthFailure(googleSignInErrorMessage(e), code: e.code.name);
+      } catch (e) {
+        throw AuthFailure(googleSignInErrorMessage(e));
       }
     }
 
     await _guard(() async {
-      final user = _user;
       // Firebase wants a recent sign-in, so this is also the password or
       // Google account check: nothing is deleted before it passes
-      await user.reauthenticateWithCredential(credential).timeout(_timeout);
-      await _deleteData(user.uid);
-      await user.delete().timeout(_timeout);
-
-      await photos.deleteAll(uid: user.uid);
-      await offlineData.clearOnNextStart();
-      if (password == null) await datasource.disconnectGoogle();
+      try {
+        await _confirmUser(credential);
+      } on AuthFailure {
+        // an earlier try can have worked although its answer never came back
+        if (!await _isAlreadyDeleted()) rethrow;
+        await _cleanPhone(uid, usesGoogle: usesGoogle);
+        await datasource.signOut();
+        return;
+      }
+      await _deleteData(uid);
+      // cleans up even when the answer comes after the timeout
+      final deletion = _user.delete().then(
+        (_) => _cleanPhone(uid, usesGoogle: usesGoogle),
+      );
+      await deletion.timeout(_timeout);
     });
     return true;
+  }
+
+  Future<bool> _isAlreadyDeleted() async {
+    try {
+      await _user.reload().timeout(_timeout);
+      return false;
+    } on FirebaseAuthException catch (e) {
+      return e.code == 'user-not-found';
+    } on TimeoutException {
+      return false;
+    }
+  }
+
+  // Each step is best effort: the account is already gone.
+  Future<void> _cleanPhone(String uid, {required bool usesGoogle}) async {
+    await photos.deleteAll(uid: uid);
+    await offlineData.clearOnNextStart();
+    if (usesGoogle) await datasource.disconnectGoogle();
   }
 
   // Read from the server: offline, the phone's copy could miss some, and

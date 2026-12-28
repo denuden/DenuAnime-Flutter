@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:denuanime/features/auth/domain/entities/app_user_model.dart';
 import 'package:denuanime/features/profile/domain/cubits/profile_cubit.dart';
 import 'package:denuanime/features/profile/presentation/common/password_field.dart';
@@ -74,10 +76,20 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
         ],
         if (_error != null) ProfileError(_error!),
         const SizedBox(height: AppSpacing.lg),
-        SlideToConfirm(
-          label: 'Slide to delete',
-          isBusy: context.watch<ProfileCubit>().state,
-          onConfirmed: _delete,
+        Padding(
+          // clear of Android's back gesture, which starts at the screen's edge
+          padding: EdgeInsets.symmetric(
+            horizontal: math.max(
+              0,
+              MediaQuery.systemGestureInsetsOf(context).left - AppSpacing.md,
+            ),
+          ),
+          child: SlideToConfirm(
+            label: 'Slide to delete',
+            action: 'Delete account',
+            isBusy: context.watch<ProfileCubit>().state,
+            onConfirmed: _delete,
+          ),
         ),
       ],
     );

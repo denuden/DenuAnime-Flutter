@@ -35,29 +35,32 @@ class UserAvatar extends StatelessWidget {
       ),
     );
 
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: primary, width: 3),
+    // the name is always written next to it
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: primary, width: 3),
+        ),
+        child: url.isEmpty
+            ? letter
+            : ClipOval(
+                child: url.startsWith('/')
+                    ? Image.file(
+                        File(url),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => letter,
+                      )
+                    : CachedNetworkImage(
+                        imageUrl: url,
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) => letter,
+                        errorWidget: (_, _, _) => letter,
+                      ),
+              ),
       ),
-      child: url.isEmpty
-          ? letter
-          : ClipOval(
-              child: url.startsWith('/')
-                  ? Image.file(
-                      File(url),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => letter,
-                    )
-                  : CachedNetworkImage(
-                      imageUrl: url,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => letter,
-                      errorWidget: (_, _, _) => letter,
-                    ),
-            ),
     );
   }
 }

@@ -30,7 +30,7 @@ class _UpdatePasswordSheetState extends State<UpdatePasswordSheet> {
     buttonLabel: 'Update password',
     onSave: () => context.read<ProfileCubit>().updatePassword(_password.text),
     doneMessage: () => 'Password updated',
-    fields: [
+    fields: (save) => [
       PasswordField(
         controller: _password,
         label: 'New password',
@@ -51,6 +51,7 @@ class _UpdatePasswordSheetState extends State<UpdatePasswordSheet> {
       PasswordField(
         controller: _again,
         label: 'New password again',
+        onSubmitted: save,
         isNew: true,
         validator: (value) =>
             value == _password.text ? null : "The passwords don't match.",

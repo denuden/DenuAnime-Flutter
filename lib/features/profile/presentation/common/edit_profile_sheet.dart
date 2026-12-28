@@ -21,6 +21,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   final _picker = ImagePicker();
   late final _name = TextEditingController(text: widget.user.name);
   String? _pickedPhoto;
+  String? _photoError;
 
   @override
   void dispose() {
@@ -31,7 +32,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   // The gallery needs no permission: the phone's own picker hands over only
   // the chosen photo.
   Future<void> _pick(ImageSource source) async {
-    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _photoError = null);
     try {
       final photo = await _picker.pickImage(
         source: source,
@@ -42,17 +43,13 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       if (photo == null || !mounted) return;
       setState(() => _pickedPhoto = photo.path);
     } on PlatformException catch (e) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              e.code.startsWith('camera_access')
-                  ? 'Allow the camera in Settings to take a photo.'
-                  : "Couldn't use that photo. Try another one.",
-            ),
-          ),
-        );
+      if (!mounted) return;
+      // in the sheet: a snackbar would be hidden behind it
+      setState(
+        () => _photoError = e.code.startsWith('camera_access')
+            ? 'Allow the camera in Settings to take a photo.'
+            : "Couldn't use that photo. Try another one.",
+      );
     }
   }
 
@@ -65,7 +62,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       pickedPhoto: _pickedPhoto,
     ),
     doneMessage: () => 'Profile updated',
-    fields: [
+    fields: (save) => [
       Center(
         child: UserAvatar(
           name: _name.text,
@@ -89,14 +86,16 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
             ),
         ],
       ),
+      if (_photoError != null) ProfileError(_photoError!),
       const SizedBox(height: AppSpacing.md),
       TextFormField(
         controller: _name,
         maxLength: 50,
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.done,
-        autofillHints: const [AutofillHints.name],
-        decoration: const InputDecoration(labelText: 'Name'),
+        autofillHints: const [AutofillHints.nickname],
+        onFieldSubmitted: (_) => save(),
+        decoration: const InputDecoration(labelText: 'Nickname'),
         validator: (value) =>
             (value ?? '').trim().isEmpty ? 'Please enter your name.' : null,
       ),

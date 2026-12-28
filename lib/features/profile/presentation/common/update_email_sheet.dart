@@ -30,12 +30,13 @@ class _UpdateEmailSheetState extends State<UpdateEmailSheet> {
     onSave: () => context.read<ProfileCubit>().updateEmail(_email.text),
     doneMessage: () =>
         'Check ${_email.text.trim()} and open the link to finish. Look in spam too.',
-    fields: [
+    fields: (save) => [
       TextFormField(
         controller: _email,
         keyboardType: TextInputType.emailAddress,
         textInputAction: TextInputAction.done,
         autofillHints: const [AutofillHints.email],
+        onFieldSubmitted: (_) => save(),
         autocorrect: false,
         decoration: const InputDecoration(labelText: 'New email'),
         validator: (value) {

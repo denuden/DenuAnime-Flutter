@@ -11,7 +11,13 @@ class ProfilePhotoStore {
   /// Where the photos folder goes. Tests pass a temporary one.
   final Future<Directory> Function() parentFolder;
 
-  const ProfilePhotoStore({this.parentFolder = getApplicationSupportDirectory});
+  /// Where the photo picker leaves its own copies.
+  final Future<Directory> Function() temporaryFolder;
+
+  const ProfilePhotoStore({
+    this.parentFolder = getApplicationSupportDirectory,
+    this.temporaryFolder = getTemporaryDirectory,
+  });
 
   static bool isReference(String? photo) => photo?.startsWith(_scheme) ?? false;
 
@@ -39,8 +45,10 @@ class ProfilePhotoStore {
     }
   }
 
-  /// Deletes this user's photos, except [keep]. Best effort.
+  /// Deletes this user's photos, except [keep], and the picker's temporary
+  /// copies. Best effort.
   Future<void> deleteAll({required String uid, String? keep}) async {
+    await _deletePickerCopies();
     try {
       final folder = await _folder();
       if (!await folder.exists()) return;
@@ -52,6 +60,25 @@ class ProfilePhotoStore {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Profile photos not deleted: $e');
+    }
+  }
+
+  Future<void> _deletePickerCopies() async {
+    // on a computer this can be the folder every program shares
+    const phones = {TargetPlatform.android, TargetPlatform.iOS};
+    if (!phones.contains(defaultTargetPlatform)) return;
+    final image = RegExp(r'\.(jpe?g|png|webp|heic|gif)$', caseSensitive: false);
+    try {
+      final folder = await temporaryFolder();
+      await for (final entry in folder.list(recursive: true)) {
+        // cached_network_image keeps the posters in here
+        final isPoster = entry.path.contains('libCachedImageData');
+        if (entry is File && !isPoster && image.hasMatch(entry.path)) {
+          await entry.delete();
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Picked photos not deleted: $e');
     }
   }
 

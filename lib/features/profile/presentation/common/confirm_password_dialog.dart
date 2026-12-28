@@ -53,34 +53,37 @@ class _ConfirmPasswordState extends State<_ConfirmPassword> {
   @override
   Widget build(BuildContext context) {
     final isBusy = context.watch<ProfileCubit>().state;
-    return AlertDialog(
-      backgroundColor: secondary,
-      scrollable: true,
-      title: const Text("Confirm it's you"),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text('For your security, enter your password to continue.'),
-          const SizedBox(height: AppSpacing.md),
-          PasswordField(
-            controller: _password,
-            label: 'Password',
-            onSubmitted: _confirm,
+    return PopScope(
+      canPop: !isBusy,
+      child: AlertDialog(
+        backgroundColor: secondary,
+        scrollable: true,
+        title: const Text("Confirm it's you"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('For your security, enter your password to continue.'),
+            const SizedBox(height: AppSpacing.md),
+            PasswordField(
+              controller: _password,
+              label: 'Password',
+              onSubmitted: _confirm,
+            ),
+            if (_error != null) ProfileError(_error!),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: isBusy ? null : () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
           ),
-          if (_error != null) ProfileError(_error!),
+          TextButton(
+            onPressed: isBusy ? null : _confirm,
+            child: isBusy ? const ButtonSpinner() : const Text('Continue'),
+          ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: isBusy ? null : () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: isBusy ? null : _confirm,
-          child: isBusy ? const ButtonSpinner() : const Text('Continue'),
-        ),
-      ],
     );
   }
 }

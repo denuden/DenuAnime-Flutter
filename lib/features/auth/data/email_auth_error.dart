@@ -10,6 +10,7 @@ abstract final class EmailAuthErrorText {
   static const weakPassword = "Use a stronger password.";
   static const invalidEmail = "That email address doesn't look right.";
   static const disabled = "This account has been disabled.";
+  static const wrongPassword = "Wrong password.";
   static const recentSignIn = "Enter your password again to continue.";
   static const oldLink =
       "This link is old or was already used. Ask for a new one in the app.";

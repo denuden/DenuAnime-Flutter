@@ -166,13 +166,6 @@ class HomeDrawer extends StatelessWidget {
 
                         const Spacer(),
 
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20),
-                          child: FanAppNotice(),
-                        ),
-                        const LegalLinks(),
-                        const SizedBox(height: 8),
-
                         Container(
                           margin: const EdgeInsets.symmetric(horizontal: 12),
                           padding: const EdgeInsets.all(12),
@@ -247,9 +240,16 @@ class HomeDrawer extends StatelessWidget {
                           ),
                         ),
 
+                        const SizedBox(height: 8),
+                        const LegalLinks(),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20),
+                          child: FanAppNotice(),
+                        ),
+
                         // clear of the system navigation bar
                         SizedBox(
-                          height: 24 + MediaQuery.paddingOf(context).bottom,
+                          height: 16 + MediaQuery.paddingOf(context).bottom,
                         ),
                       ],
                     ),

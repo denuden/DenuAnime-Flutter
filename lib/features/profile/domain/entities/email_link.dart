@@ -16,9 +16,15 @@ class EmailLink {
   /// Null when it isn't a link the app can finish.
   static EmailLink? parse(Uri uri) {
     if (!isEmailLink(uri)) return null;
-    final action = Uri.tryParse(uri.queryParameters['link'] ?? '');
-    final code = action?.queryParameters['oobCode'] ?? '';
-    final mode = action?.queryParameters['mode'];
+    final String code;
+    final String? mode;
+    try {
+      final action = Uri.parse(uri.queryParameters['link'] ?? '');
+      code = action.queryParameters['oobCode'] ?? '';
+      mode = action.queryParameters['mode'];
+    } on FormatException {
+      return null; // broken encoding, e.g. "%FF"
+    }
     if (code.isEmpty) return null;
     return switch (mode) {
       'verifyEmail' => EmailLink(code: code, isEmailChange: false),

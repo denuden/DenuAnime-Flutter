@@ -9,8 +9,16 @@ void main() {
     () async {
       final parent = await Directory.systemTemp.createTemp('denuanime_photos');
       addTearDown(() => parent.delete(recursive: true));
-      final store = ProfilePhotoStore(parentFolder: () async => parent);
-      final picked = File('${parent.path}/picked.jpg')..writeAsStringSync('x');
+      final cache = await Directory(
+        '${parent.path}/cache/id',
+      ).create(recursive: true);
+      final store = ProfilePhotoStore(
+        parentFolder: () async => parent,
+        temporaryFolder: () async => Directory('${parent.path}/cache'),
+      );
+      final poster = File('${parent.path}/cache/libCachedImageData/a.jpg');
+      await poster.create(recursive: true);
+      final picked = File('${cache.path}/picked.jpg')..writeAsStringSync('x');
 
       final other = await store.save(picked.path, uid: 'other');
       final old = await store.save(picked.path, uid: 'me');
@@ -26,6 +34,8 @@ void main() {
       await store.deleteAll(uid: 'me');
       expect(await store.pathOf(latest), isNull);
       expect(await store.pathOf(other), isNotNull);
+      expect(picked.existsSync(), isFalse);
+      expect(poster.existsSync(), isTrue);
     },
   );
 }
