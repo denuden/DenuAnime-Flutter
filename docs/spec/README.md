@@ -5,3 +5,4 @@
 - [network.md](network.md): Tenrai API rate limit, 429 retry, response cache, duplicate requests (NET)
 - [recents.md](recents.md): visited anime history in Firestore, paging, grid/list, guests and offline (REC)
 - [navigation.md](navigation.md): drawer pages, back behaviour, sign-out dialog, guest drawer, drawer swipe (NAV)
+- [play-store.md](play-store.md): adult content, policy links, fan app notice, backups (PLAY)

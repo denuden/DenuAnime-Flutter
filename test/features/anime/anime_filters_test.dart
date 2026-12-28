@@ -58,8 +58,6 @@ void main() {
     expect(status('Upcoming'), 'upcoming');
     expect(status('Airing'), 'airing');
     expect(rating('R - 17+'), 'r17');
-    expect(rating('R+'), 'r');
-    expect(rating('Rx'), 'rx');
   });
 
   Future<AnimeCubit> pumpSheet(WidgetTester tester, {double scale = 1}) async {
@@ -117,6 +115,7 @@ void main() {
         await tester.dragFrom(const Offset(160, 480), const Offset(0, -300));
         await tester.pumpAndSettle();
       }
+      expect(find.text('Safe for Work'), findsNothing); // PLAY-2
       // also a Sort option, so there are two
       expect(find.text('End Date'), findsWidgets);
       expect(tester.takeException(), isNull);

@@ -6,8 +6,7 @@ class SearchAnimeRequest {
   final String? limit; // min 1 max 50
   final String? type; // tv, movie, ova, special, ona, music, cm, pv, tv_special
   final String? status; //airing, complete, upcoming
-  final String? rating; //g, pg, pg13, rx17, r, rx
-  final String? sfw; // true, false
+  final String? rating; //g, pg, pg13, r17
   final String? sfw_strict; //true, false
   final String? unapproved; //true, false
   final String? score; // min 1 max 9.99
@@ -32,7 +31,6 @@ class SearchAnimeRequest {
     this.type,
     this.status,
     this.rating,
-    this.sfw,
     this.sfw_strict,
     this.unapproved,
     this.score,
@@ -58,7 +56,6 @@ class SearchAnimeRequest {
       if (type != null) "type": type,
       if (status != null) "status": status,
       if (rating != null) "rating": rating,
-      if (sfw != null) "sfw": sfw,
       if (sfw_strict != null) "sfw-strict": sfw_strict,
       if (unapproved != null) "unapproved": unapproved,
       if (score != null) "score": score,
@@ -82,7 +79,6 @@ class SearchAnimeRequest {
     ValueGetter<String?>? type,
     ValueGetter<String?>? status,
     ValueGetter<String?>? rating,
-    ValueGetter<String?>? sfw,
     ValueGetter<String?>? sfw_strict,
     ValueGetter<String?>? unapproved,
     ValueGetter<String?>? score,
@@ -105,7 +101,6 @@ class SearchAnimeRequest {
       type: type != null ? type() : this.type,
       status: status != null ? status() : this.status,
       rating: rating != null ? rating() : this.rating,
-      sfw: sfw != null ? sfw() : this.sfw,
       sfw_strict: sfw_strict != null ? sfw_strict() : this.sfw_strict,
       unapproved: unapproved != null ? unapproved() : this.unapproved,
       score: score != null ? score() : this.score,

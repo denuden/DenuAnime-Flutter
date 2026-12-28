@@ -8,9 +8,11 @@ import 'package:denuanime/features/anime/data/request/get_anime_details_full_req
 import 'package:denuanime/features/anime/data/request/get_recommendations_request.dart';
 import 'package:denuanime/features/anime/data/request/search_anime_request.dart';
 import 'package:denuanime/features/anime/data/request/toggle_watch_state_request.dart';
+import 'package:denuanime/features/anime/domain/entities/adult_content.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_characters_model.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/list_exception.dart';
+import 'package:denuanime/features/anime/domain/entities/exception/unavailable_anime_exception.dart';
 import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recommendation_model.dart';
@@ -28,7 +30,10 @@ class AnimeRepoImpl implements AnimeRepo {
     final response = await api.getAllGenre(refresh: refresh);
 
     if (response.data?.isNotEmpty == true && response.data != null) {
-      return response.data ?? [];
+      return [
+        for (final genre in response.data ?? <GenreModel>[])
+          if (!genre.isAdult) genre,
+      ];
     } else if (!refresh) {
       // genres are cached for a day, so make sure this isn't a bad old answer
       return getAllGenres(refresh: true);
@@ -74,7 +79,11 @@ class AnimeRepoImpl implements AnimeRepo {
     final response = await api.getAnimeDetailsFull(request, refresh: refresh);
 
     if (response.data != null) {
-      return response.data ?? const AnimeDetailsModel();
+      final anime = response.data ?? const AnimeDetailsModel();
+      // the lists are filtered, but a related title, a recommendation or an
+      // old favorite can still lead here
+      if (anime.isAdult) throw const UnavailableAnimeException();
+      return anime;
     } else {
       throw HttpException("Cannot find anime with id of ${request.id}");
     }
