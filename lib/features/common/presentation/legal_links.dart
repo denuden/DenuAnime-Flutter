@@ -51,14 +51,32 @@ class LegalLinks extends StatelessWidget {
   }
 }
 
-/// Says the app isn't an official one.
+/// Recommends an age, since the ratings come from the API and can be wrong.
+class AgeNotice extends StatelessWidget {
+  const AgeNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    'Some titles have mature themes. Recommended for ages 18 and over.',
+    textAlign: TextAlign.center,
+    style: Theme.of(context).textTheme.bodySmall,
+  );
+}
+
+/// Says the app isn't an official one, and recommends an age.
 class FanAppNotice extends StatelessWidget {
   const FanAppNotice({super.key});
 
   @override
-  Widget build(BuildContext context) => Text(
-    'Unofficial fan app. Not affiliated with MyAnimeList, Tenrai or any anime studio.',
-    textAlign: TextAlign.center,
-    style: Theme.of(context).textTheme.bodySmall,
+  Widget build(BuildContext context) => Column(
+    spacing: 8,
+    children: [
+      Text(
+        'Unofficial fan app. Not affiliated with MyAnimeList, Tenrai or any anime studio.',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      const AgeNotice(),
+    ],
   );
 }

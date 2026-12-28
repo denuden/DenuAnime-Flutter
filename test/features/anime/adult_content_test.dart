@@ -65,6 +65,7 @@ void main() {
   test('PLAY-3 an adult title says it is not available', () async {
     const adult = [
       {'mal_id': 5, 'rating': 'Rx - Hentai'},
+      {'mal_id': 5, 'rating': 'R+ - Mild Nudity'},
       {
         'mal_id': 5,
         'genres': [

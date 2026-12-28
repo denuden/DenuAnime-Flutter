@@ -1,5 +1,6 @@
 import 'package:denuanime/features/auth/presentation/views/login_view.dart';
 import 'package:denuanime/features/auth/presentation/views/register_view.dart';
+import 'package:denuanime/features/common/presentation/legal_links.dart';
 import 'package:denuanime/features/main/presentation/main_shell.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +54,8 @@ class _LandingViewState extends State<LandingView> {
                         borderRadius: BorderRadiusGeometry.circular(300),
                         child: Image.asset(
                           "assets/full_transparent.png",
-                          height: 224,
+                          // smaller on shorter phones, so the age line shows without scrolling
+                          height: constraints.maxHeight < 800 ? 160 : 224,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -172,6 +174,8 @@ class _LandingViewState extends State<LandingView> {
                           child: const Text("Register"),
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      const AgeNotice(),
                     ],
                   ),
                 ),

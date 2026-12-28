@@ -81,16 +81,24 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('PROF-1 shows the name, email and verified state', (
-    tester,
-  ) async {
-    await pumpProfile(tester, user: _verified);
-    expect(find.text('Ken'), findsOneWidget);
-    expect(find.text('ken@test.com'), findsOneWidget);
-    expect(find.text('Email verified'), findsOneWidget);
-    expect(find.text('Send link'), findsNothing);
-    expect(repo.calls, ['refresh']); // PROF-3
-  });
+  testWidgets(
+    'PROF-1 PLAY-7 shows the name, email, verified state and age line',
+    (tester) async {
+      await pumpProfile(tester, user: _verified);
+      expect(find.text('Ken'), findsOneWidget);
+      expect(find.text('ken@test.com'), findsOneWidget);
+      expect(find.text('Email verified'), findsOneWidget);
+      expect(find.text('Send link'), findsNothing);
+      expect(repo.calls, ['refresh']); // PROF-3
+      final notice = find.textContaining('ages 18 and over');
+      await tester.scrollUntilVisible(
+        notice,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(notice, findsOneWidget);
+    },
+  );
 
   testWidgets('PROF-2 a new name is saved, a blank one is refused', (
     tester,
@@ -319,6 +327,7 @@ void main() {
     expect(find.text('Privacy Policy'), findsOneWidget);
     expect(find.text('Terms'), findsOneWidget);
     expect(find.textContaining('Unofficial fan app'), findsOneWidget);
+    expect(find.textContaining('ages 18 and over'), findsOneWidget); // PLAY-7
 
     await pumpDrawer(() => opened++);
     await tester.tap(find.text('Ken'));
