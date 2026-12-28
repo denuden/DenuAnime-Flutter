@@ -4,6 +4,7 @@ import 'package:denuanime/features/auth/domain/cubits/auth_state.dart';
 import 'package:denuanime/features/auth/presentation/common/background.dart';
 import 'package:denuanime/features/auth/presentation/common/google_sign_in_button.dart';
 import 'package:denuanime/features/auth/presentation/views/register_view.dart';
+import 'package:denuanime/features/common/presentation/legal_links.dart';
 import 'package:denuanime/utils/core/async_value.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -300,6 +301,8 @@ class _LoginViewState extends State<LoginView> {
                       GoogleSignInButton(),
                     ],
                   ),
+                  const SizedBox(height: 8),
+                  const LegalLinks(),
                 ],
               ),
             ),

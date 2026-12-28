@@ -1,4 +1,5 @@
 import 'package:denuanime/features/auth/presentation/common/background_glow.dart';
+import 'package:denuanime/features/common/presentation/legal_links.dart';
 import 'package:denuanime/features/main/presentation/common/user_avatar.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,9 @@ class HomeDrawer extends StatelessWidget {
   final void Function(int) onSelect;
   final void Function() onSignOut;
 
+  /// Null for guests, who have no profile.
+  final VoidCallback? onOpenProfile;
+
   /// Set for guests: replaces the sign-out button with a sign-in one.
   final VoidCallback? onSignIn;
 
@@ -24,6 +28,7 @@ class HomeDrawer extends StatelessWidget {
     required this.onSelect,
     required this.onSignOut,
     this.onSignIn,
+    this.onOpenProfile,
   });
 
   @override
@@ -174,32 +179,35 @@ class HomeDrawer extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              UserAvatar(name: name, photo: photo),
-
-                              const SizedBox(width: 16),
-                              //*names
                               Expanded(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      name,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(fontSize: 14),
-                                    ),
-                                    Text(
-                                      email,
-                                      overflow: TextOverflow.ellipsis,
+                                child: Semantics(
+                                  button: onOpenProfile != null,
+                                  hint: onOpenProfile == null
+                                      ? null
+                                      : 'Opens your profile',
+                                  child: InkWell(
+                                    onTap: onOpenProfile,
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        minHeight: 48,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          UserAvatar(name: name, photo: photo),
 
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
+                                          const SizedBox(width: 16),
+                                          //*names
+                                          Expanded(
+                                            child: _UserNames(
+                                              name: name,
+                                              email: email,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
 
@@ -213,7 +221,11 @@ class HomeDrawer extends StatelessWidget {
                               else
                                 IconButton(
                                   tooltip: 'Sign out',
-                                  onPressed: () => _confirmSignOut(context),
+                                  onPressed: () async {
+                                    if (await confirmSignOut(context)) {
+                                      onSignOut();
+                                    }
+                                  },
                                   icon: SvgPicture.asset(
                                     'assets/icons/ic_signout.svg',
                                     colorFilter: const ColorFilter.mode(
@@ -228,9 +240,16 @@ class HomeDrawer extends StatelessWidget {
                           ),
                         ),
 
+                        const SizedBox(height: 8),
+                        const LegalLinks(),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20),
+                          child: FanAppNotice(),
+                        ),
+
                         // clear of the system navigation bar
                         SizedBox(
-                          height: 24 + MediaQuery.paddingOf(context).bottom,
+                          height: 16 + MediaQuery.paddingOf(context).bottom,
                         ),
                       ],
                     ),
@@ -243,28 +262,54 @@ class HomeDrawer extends StatelessWidget {
       ),
     );
   }
+}
 
-  Future<void> _confirmSignOut(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: secondary,
-        title: const Text('Sign out?'),
-        content: const Text('You can sign back in anytime.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign out'),
-          ),
-        ],
+class _UserNames extends StatelessWidget {
+  final String name;
+  final String email;
+
+  const _UserNames({required this.name, required this.email});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        name,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 14),
       ),
-    );
-    if (confirmed == true) onSignOut();
-  }
+      Text(
+        email,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
+  );
+}
+
+/// Shared by the drawer and Profile. Returns true when the user agreed.
+Future<bool> confirmSignOut(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: secondary,
+      title: const Text('Sign out?'),
+      content: const Text('You can sign back in anytime.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Sign out'),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }
 
 /// Very large text shrinks instead of breaking the word.

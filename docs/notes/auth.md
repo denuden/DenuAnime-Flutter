@@ -7,6 +7,6 @@
 - **Errors:** `googleSignInErrorMessage` (raw in debug, friendly in release). `account-exists-with-different-credential` always shows "Sign in with your password instead".
 - **Sign-out** signs out of Google first, best effort, then Firebase, so a Google error can't keep the user signed in. A Firebase failure after picking an account also signs out of Google, so the next try starts from the picker.
 - **Same email = same account is Firebase's own behaviour** ("one account per email address"); there is no linking code. Expected: a verified email keeps its password and gains Google; an unverified one is taken over by Google and loses the password. The Firebase docs only say the provider changes to Google automatically, so AUTH-7 to AUTH-9 are checked by hand. Firebase fully trusts Google only for @gmail.com addresses.
-- **Email verification:** Google sign-in needs no verification email. The app never calls `sendEmailVerification`, and no screen shows `AppUserModel.isEmailVerified` yet.
+- **Email verification:** Google sign-in needs no verification email. Email accounts verify from Profile (`profile.md`).
 - **Spinner:** `submission` disables both buttons; `AuthState.isGoogleLoading` says which one shows the spinner.
-- **Photo:** `_photoOf` uses the account's own photo, else the Google provider's (an older email account can have none of its own). `UserAvatar` shows the letter while loading, on error, or with no photo.
+- **Photo:** `toAppUser` uses the account's own photo, else the Google provider's (an older email account can have none of its own). `UserAvatar` shows the letter while loading, on error, or with no photo.
