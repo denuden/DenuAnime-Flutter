@@ -161,14 +161,13 @@ class _AnimeDetailsViewState extends State<AnimeDetailsView> {
             AsyncIdle() || AsyncLoading() => ErrorWithBackButton(
               child: AnimeDetailsViewSkeleton(isLoading: true),
             ),
-            AsyncFailure(:final message) => ErrorWithBackButton(
-              child: ErrorRetry(
-                message: message,
-                // trying again can't make an adult title available
-                onRetry: message == UnavailableAnimeException.message
-                    ? null
-                    : _load,
+            // not a loading problem, so no "Couldn't load this" or Try again
+            AsyncFailure(message: UnavailableAnimeException.message) =>
+              const ErrorWithBackButton(
+                child: EmptyMessage(message: UnavailableAnimeException.message),
               ),
+            AsyncFailure(:final message) => ErrorWithBackButton(
+              child: ErrorRetry(message: message, onRetry: _load),
             ),
             AsyncData(:final value) => _buildContent(context, value),
           };

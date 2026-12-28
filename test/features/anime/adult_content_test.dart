@@ -71,6 +71,12 @@ void main() {
           {'mal_id': 12, 'name': 'Hentai'},
         ],
       },
+      {
+        'mal_id': 5,
+        'explicit_genres': [
+          {'mal_id': 49, 'name': 'Erotica'},
+        ],
+      },
     ];
     for (final anime in adult) {
       final (repo, _) = build(anime);

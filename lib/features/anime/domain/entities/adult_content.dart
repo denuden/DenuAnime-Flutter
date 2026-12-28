@@ -8,7 +8,11 @@ extension AdultAnime on AnimeDetailsModel {
   /// The API marks these by rating, by genre, or by both.
   bool get isAdult =>
       (rating ?? '').startsWith('Rx') ||
-      (genres ?? const <GenreModel>[]).any((genre) => genre.isAdult);
+      (genres ?? const <GenreModel>[]).any((genre) => genre.isAdult) ||
+      (explicit_genres ?? const <dynamic>[]).any(
+        (genre) =>
+            genre is Map<String, dynamic> && GenreModel.fromJson(genre).isAdult,
+      );
 }
 
 extension AdultGenre on GenreModel {

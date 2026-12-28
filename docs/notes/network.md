@@ -11,4 +11,8 @@
 - **Recents is "latest wins"** (`AnimeCubit._loadRecents`, `_recentsId`): the old "already loading" guard dropped pull-to-refresh while Recents waited in the queue, so every call now runs and older answers are dropped; the Home tab control stays enabled.
 - **Not covered:** Firestore (favorites) and images (`cached_network_image`, image CDN) don't go through this Dio.
 - **Adult anime never comes back in a list (PLAY-1):** `AnimeApiDatasource` adds `sfw=true` to search, recommendations, schedules and seasons, after the screen's own filters, so none can turn it off. It drops R+ and Rx. `anime/{id}/full` has no such filter, so the repo throws `UnavailableAnimeException` for an Rx or Hentai/Erotica title (`adult_content.dart`), and the genre list leaves those two out.
-  - **Known gap:** a person's roles, a character's anime and an anime's related titles come without a rating, so an adult title's name or small poster can still show there. Opening it says "This title isn't available". Checking each one would cost a request per title.
+  - **Known gaps:**
+    - Related titles come without a rating, so an adult title's name or poster can still show there. Opening it says "This title isn't available". Checking each one would cost a request per title.
+    - Favorites and recents saved before this have no rating either, so an old one keeps its poster until it is removed.
+    - Only Rx, Hentai and Erotica are blocked when opened. An R+ title is left out of every list but still opens from an old favorite.
+    - Related manga opens MyAnimeList's own page, which the app can't filter.
