@@ -10,6 +10,12 @@ abstract final class EmailAuthErrorText {
   static const weakPassword = "Use a stronger password.";
   static const invalidEmail = "That email address doesn't look right.";
   static const disabled = "This account has been disabled.";
+  static const recentSignIn = "Enter your password again to continue.";
+  static const oldLink =
+      "This link is old or was already used. Ask for a new one in the app.";
+  static const signInAgain = "Please sign in again.";
+  static const otherGoogleAccount =
+      "That's a different Google account. Choose the one you signed in with.";
   static const generic = "Something went wrong. Please try again.";
 }
 
@@ -23,7 +29,14 @@ String emailAuthErrorMessage(Object error, {bool showDetails = kDebugMode}) {
     'wrong-password' ||
     'user-not-found' => EmailAuthErrorText.wrongCredentials,
     'email-already-in-use' => EmailAuthErrorText.emailInUse,
-    'weak-password' => EmailAuthErrorText.weakPassword,
+    'weak-password' ||
+    'password-does-not-meet-requirements' => EmailAuthErrorText.weakPassword,
+    'requires-recent-login' => EmailAuthErrorText.recentSignIn,
+    'expired-action-code' ||
+    'invalid-action-code' => EmailAuthErrorText.oldLink,
+    'user-token-expired' ||
+    'invalid-user-token' => EmailAuthErrorText.signInAgain,
+    'user-mismatch' => EmailAuthErrorText.otherGoogleAccount,
     'invalid-email' => EmailAuthErrorText.invalidEmail,
     'user-disabled' => EmailAuthErrorText.disabled,
     'network-request-failed' => ErrorText.offline,

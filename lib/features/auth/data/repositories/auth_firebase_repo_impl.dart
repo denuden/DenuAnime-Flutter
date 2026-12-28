@@ -1,3 +1,4 @@
+import 'package:denuanime/features/auth/data/app_user_mapper.dart';
 import 'package:denuanime/features/auth/data/email_auth_error.dart';
 import 'package:denuanime/features/auth/data/datasource/auth_firbase_datasource.dart';
 import 'package:denuanime/features/auth/data/google_sign_in_error.dart';
@@ -6,37 +7,32 @@ import 'package:denuanime/features/auth/data/request/sign_in_request.dart';
 import 'package:denuanime/features/auth/domain/entities/app_user_model.dart';
 import 'package:denuanime/features/auth/domain/entities/auth_failure.dart';
 import 'package:denuanime/features/auth/domain/repositories/auth_repo.dart';
+import 'package:denuanime/features/profile/data/profile_photo_store.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthFirebaseRepoImpl implements AuthRepo {
   final AuthFirebaseDatasource datasource;
+  final ProfilePhotoStore photos;
 
-  AuthFirebaseRepoImpl(this.datasource);
+  AuthFirebaseRepoImpl(
+    this.datasource, [
+    this.photos = const ProfilePhotoStore(),
+  ]);
 
   @override
   Stream<AppUserModel?> authStateChanges() {
-    return datasource.authStateChanges().map((user) {
-      return user == null ? null : _toAppUser(user);
-    });
+    return datasource.authStateChanges().asyncMap(
+      (user) async => user == null ? null : await toAppUser(user, photos),
+    );
   }
 
   @override
   Future<AppUserModel?> getCurrentUser() async {
     final currentUser = datasource.auth.currentUser;
 
-    if (currentUser == null) {
-      return null;
-    } else {
-      return AppUserModel(
-        uid: currentUser.uid,
-        name: currentUser.displayName,
-        email: currentUser.email,
-        photo: _photoOf(currentUser),
-        isEmailVerified: currentUser.emailVerified,
-      );
-    }
+    return currentUser == null ? null : await toAppUser(currentUser, photos);
   }
 
   @override
@@ -58,7 +54,7 @@ class AuthFirebaseRepoImpl implements AuthRepo {
         throw AuthFailure(emailAuthErrorMessage(e));
       }
 
-      return _toAppUser(user);
+      return await toAppUser(user, photos);
     } on FirebaseAuthException catch (e) {
       _log(e);
       throw AuthFailure(emailAuthErrorMessage(e), code: e.code);
@@ -81,7 +77,7 @@ class AuthFirebaseRepoImpl implements AuthRepo {
         throw const AuthFailure(EmailAuthErrorText.generic);
       }
 
-      return _toAppUser(user);
+      return await toAppUser(user, photos);
     } on FirebaseAuthException catch (e) {
       _log(e);
       throw AuthFailure(emailAuthErrorMessage(e), code: e.code);
@@ -115,7 +111,7 @@ class AuthFirebaseRepoImpl implements AuthRepo {
         throw const AuthFailure(GoogleSignInErrorText.generic);
       }
 
-      return _toAppUser(user);
+      return await toAppUser(user, photos);
     } on AuthFailure {
       rethrow;
     } on GoogleSignInException catch (e) {
@@ -141,28 +137,6 @@ class AuthFirebaseRepoImpl implements AuthRepo {
   }
 
   //? ============ helpers
-  AppUserModel _toAppUser(User user) {
-    return AppUserModel(
-      uid: user.uid,
-      email: user.email,
-      name: user.displayName,
-      photo: _photoOf(user),
-      isEmailVerified: user.emailVerified,
-    );
-  }
-
-  // An email account that Google was added to later can have no photo of its
-  // own, so use the one on its Google provider entry.
-  String? _photoOf(User user) {
-    if (user.photoURL != null) return user.photoURL;
-    for (final info in user.providerData) {
-      if (info.providerId == GoogleAuthProvider.PROVIDER_ID) {
-        return info.photoURL;
-      }
-    }
-    return null;
-  }
-
   void _log(FirebaseAuthException e) {
     if (kDebugMode) {
       debugPrint('FirebaseAuthException: ${e.code} — ${e.message}');

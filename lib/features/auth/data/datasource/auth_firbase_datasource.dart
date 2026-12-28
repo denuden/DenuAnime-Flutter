@@ -36,16 +36,34 @@ class AuthFirebaseDatasource {
   /// Opens the Google account picker, then signs in to Firebase with the
   /// chosen account. Throws [GoogleSignInException] when the picker is closed.
   Future<UserCredential> signInWithGoogle() async {
-    await _initGoogle();
-    final account = await google.authenticate();
+    final credential = await pickGoogleAccount();
     try {
-      return await auth.signInWithCredential(
-        GoogleAuthProvider.credential(idToken: account.authentication.idToken),
-      );
+      return await auth.signInWithCredential(credential);
     } catch (_) {
       // Forget the picked account, so the next try starts from the picker.
       await _signOutGoogle();
       rethrow;
+    }
+  }
+
+  /// Opens the Google account picker. Throws [GoogleSignInException] when it
+  /// is closed.
+  Future<AuthCredential> pickGoogleAccount() async {
+    await _initGoogle();
+    final account = await google.authenticate();
+    return GoogleAuthProvider.credential(
+      idToken: account.authentication.idToken,
+    );
+  }
+
+  /// Takes back the access this app got from Google. Best effort: the account
+  /// is already deleted when this runs.
+  Future<void> disconnectGoogle() async {
+    try {
+      await _initGoogle();
+      await google.disconnect();
+    } catch (e) {
+      if (kDebugMode) debugPrint('Google disconnect failed: $e');
     }
   }
 
