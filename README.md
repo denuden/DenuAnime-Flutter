@@ -52,7 +52,7 @@ The app leaves out anime rated for adults or nudity. Some titles still have matu
 [Privacy Policy](https://denu-anime.web.app/privacy) · [Terms](https://denu-anime.web.app/terms)
 
 ## How it was built
-I built DenuAnime myself, starting in June 2026: the app structure, the Cubit and feature-folder patterns, the API layer, the screens, and Firebase sign-in and favorites. Claude Code guided me through releasing the APK and writing this README, and helped find UI/UX issues with screen responsiveness.
+I built the first version of DenuAnime myself, starting in June 2026: the app structure, the Cubit and feature-folder patterns, the API layer, the screens, and Firebase email sign-in and favorites. From December 2026, later features such as Google sign-in, Recents and the Profile page were built with Claude Code as a coding partner, using my spec-first workflow: I decided what each feature should do, and checked every change before merging it. Claude Code also helped with UI fixes, releases and this README.
 
 ## License
 Copyright (c) 2026 Von Denuelle L. Tandoc (denuden). All rights reserved.
