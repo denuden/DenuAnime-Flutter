@@ -11,7 +11,9 @@
 - **Recents is "latest wins"** (`AnimeCubit._loadRecents`, `_recentsId`): the old "already loading" guard dropped pull-to-refresh while Recents waited in the queue, so every call now runs and older answers are dropped; the Home tab control stays enabled.
 - **Not covered:** Firestore (favorites) and images (`cached_network_image`, image CDN) don't go through this Dio.
 - **Adult anime never comes back in a list (PLAY-1):** `AnimeApiDatasource` adds `sfw=true` to search, recommendations, schedules and seasons, after the screen's own filters, so none can turn it off. It drops R+ and Rx. `anime/{id}/full` has no such filter, so the repo throws `UnavailableAnimeException` for an Rx, R+ or Hentai/Erotica title (`adult_content.dart`), and the genre list leaves those two out.
+  - **Adult-only studios:** `producers` doesn't say which studios are adult, so `adult_producers.dart` lists 202 ids whose titles are all, or at least 95%, adult (worked out on 2027-01-02 by comparing every adult title's companies with each producer's `count`). The repo leaves them out of the producer picker.
   - **Known gaps:**
     - Related titles come without a rating, so an adult title's name or poster can still show there. Opening it says "This title isn't available". Checking each one would cost a request per title.
     - Favorites and recents saved before this have no rating either, so an old one keeps its poster. A favorite can be removed with the heart; recents have no remove button. Opening either is blocked.
     - Related manga opens MyAnimeList's own page, which the app can't filter.
+- **Producers** (`getProducers`): `q` also matches other names ("KyoAni"), the names come in `titles` (there is no `name`), and `limit` is at most 100. `anime?producers=2,4` returns titles from ANY of the ids, as studio, producer or licensor.
