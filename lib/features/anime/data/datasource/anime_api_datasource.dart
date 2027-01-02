@@ -6,6 +6,7 @@ import 'package:denuanime/features/anime/data/response/get_all_genre_response.da
 import 'package:denuanime/features/anime/data/response/get_anime_characters_response.dart';
 import 'package:denuanime/features/anime/data/response/get_anime_details_full_response.dart';
 import 'package:denuanime/features/anime/data/response/get_latest_schedules_response.dart';
+import 'package:denuanime/features/anime/data/response/get_producers_response.dart';
 import 'package:denuanime/features/anime/data/response/get_recommendations_response.dart';
 import 'package:denuanime/features/anime/data/response/get_seasonal_anime_response.dart';
 import 'package:denuanime/features/anime/data/response/search_anime_response.dart';
@@ -27,6 +28,24 @@ class AnimeApiDatasource {
     );
 
     return GetAllGenreResponse.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// Most popular first. An empty [query] lists them all.
+  Future<GetProducersResponse> getProducers({
+    required String query,
+    required int limit,
+  }) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      "/producers",
+      queryParameters: {
+        if (query.isNotEmpty) 'q': query,
+        'order_by': 'favorites',
+        'sort': 'desc',
+        'limit': limit,
+      },
+    );
+
+    return GetProducersResponse.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<SearchAnimeResponse> searchAnime(

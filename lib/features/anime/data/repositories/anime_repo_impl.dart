@@ -14,6 +14,7 @@ import 'package:denuanime/features/anime/domain/entities/anime_details_model.dar
 import 'package:denuanime/features/anime/domain/entities/exception/list_exception.dart';
 import 'package:denuanime/features/anime/domain/entities/exception/unavailable_anime_exception.dart';
 import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
+import 'package:denuanime/features/anime/domain/entities/producer_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recommendation_model.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
@@ -40,6 +41,26 @@ class AnimeRepoImpl implements AnimeRepo {
     } else {
       throw const HttpException("No genres found.");
     }
+  }
+
+  @override
+  Future<List<ProducerModel>> getProducers({String query = ''}) async {
+    // asks for more than it returns: the adult ones are left out, and a short
+    // name like "ING" is part of many more popular ones (100 is the API's most)
+    final response = await api.getProducers(
+      query: query,
+      limit: query.isEmpty ? 60 : 100,
+    );
+    final producers = (response.data ?? []).where((e) => !e.isAdult).toList();
+
+    final name = query.toLowerCase();
+    bool isExact(ProducerModel e) =>
+        e.titles?.any((title) => title.title?.toLowerCase() == name) ?? false;
+
+    return [
+      ...producers.where(isExact),
+      ...producers.where((e) => !isExact(e)),
+    ].take(50).toList();
   }
 
   @override

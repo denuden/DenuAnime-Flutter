@@ -210,4 +210,28 @@ void main() {
     await openAndApply(shouldTap: true);
     expect(applied?.unapproved, isNull);
   });
+
+  testWidgets('APP-40 APP-42 the genre picker works in landscape and asks', (
+    tester,
+  ) async {
+    await pumpSheet(tester);
+    await tester.ensureVisible(find.text('Select genres'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select genres'));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(640, 360);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Drama'));
+    await tester.tap(find.text('Drama'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard your changes?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Drama'), findsNothing);
+  });
 }

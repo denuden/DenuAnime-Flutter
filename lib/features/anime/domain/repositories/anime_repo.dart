@@ -6,6 +6,7 @@ import 'package:denuanime/features/anime/data/request/toggle_watch_state_request
 import 'package:denuanime/features/anime/domain/entities/anime_characters_model.dart';
 import 'package:denuanime/features/anime/domain/entities/anime_details_model.dart';
 import 'package:denuanime/features/anime/domain/entities/genre_model.dart';
+import 'package:denuanime/features/anime/domain/entities/producer_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recent_anime_model.dart';
 import 'package:denuanime/features/anime/domain/entities/recommendation_model.dart';
 import 'package:denuanime/features/common/entities/paginated_result_model.dart';
@@ -16,6 +17,10 @@ abstract class AnimeRepo {
     bool refresh = false,
   });
   Future<List<GenreModel>> getAllGenres({bool refresh = false});
+
+  /// At most 50 producers and studios, most popular first. [query] searches
+  /// their names, also their other names; an exact match comes first.
+  Future<List<ProducerModel>> getProducers({String query = ''});
   Future<List<RecommendationModel>> getRecommendations(
     GetRecommendationsRequest request, {
     bool refresh = false,

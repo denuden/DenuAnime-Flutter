@@ -1,3 +1,4 @@
+import 'package:denuanime/features/anime/domain/entities/producer_model.dart';
 import 'package:flutter/widgets.dart';
 
 class SearchAnimeRequest {
@@ -21,6 +22,8 @@ class SearchAnimeRequest {
   final String? sort; //asc, desc
   final String? letter; //one letter
   final String? producers; //comma sepearated id's
+  final List<ProducerModel>?
+  selectedProducers; // id and name holder === not needed for API
   final String? start_date; // 2017-07-21 yyyy-MM-dd
   final String? end_date; // 2017-07-21 yyyy-MM-dd
 
@@ -44,6 +47,7 @@ class SearchAnimeRequest {
     this.sort,
     this.letter,
     this.producers,
+    this.selectedProducers,
     this.start_date,
     this.end_date,
   });
@@ -91,6 +95,7 @@ class SearchAnimeRequest {
     ValueGetter<String?>? sort,
     ValueGetter<String?>? letter,
     ValueGetter<String?>? producers,
+    ValueGetter<List<ProducerModel>?>? selectedProducers,
     ValueGetter<String?>? start_date,
     ValueGetter<String?>? end_date,
   }) {
@@ -114,6 +119,9 @@ class SearchAnimeRequest {
       sort: sort != null ? sort() : this.sort,
       letter: letter != null ? letter() : this.letter,
       producers: producers != null ? producers() : this.producers,
+      selectedProducers: selectedProducers != null
+          ? selectedProducers()
+          : this.selectedProducers,
       start_date: start_date != null ? start_date() : this.start_date,
       end_date: end_date != null ? end_date() : this.end_date,
     );

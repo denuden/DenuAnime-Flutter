@@ -1,9 +1,11 @@
 import 'package:denuanime/features/main/presentation/common/dropdown_menu_filter.dart';
+import 'package:denuanime/features/anime/domain/entities/producer_model.dart';
 import 'package:denuanime/features/anime/domain/repositories/anime_repo.dart';
 import 'package:denuanime/features/anime/data/request/search_anime_request.dart';
 import 'package:denuanime/features/common/entities/genre_filter_item_model.dart';
 import 'package:denuanime/features/common/presentation/dialog/show_loading_dialog.dart';
 import 'package:denuanime/features/common/presentation/genre_multi_select_dialog.dart';
+import 'package:denuanime/features/common/presentation/producer_multi_select_dialog.dart';
 import 'package:denuanime/theme/dark_mode.dart';
 import 'package:denuanime/utils/core/error_message.dart';
 import 'package:flutter/material.dart';
@@ -41,7 +43,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
   String _excludeGenres = '';
   String _excludeGenresName = '';
 
-  String _producers = '';
+  List<ProducerModel> _producers = [];
 
   DateTime? _selectedStartDate;
   DateTime? _selectedEndDate;
@@ -119,7 +121,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
     _orderBy = widget.request.order_by ?? '';
     _sort = widget.request.sort ?? '';
 
-    _producers = widget.request.producers ?? '';
+    _producers = widget.request.selectedProducers ?? [];
 
     _selectedStartDate = _parseDate(widget.request.start_date);
     _selectedEndDate = _parseDate(widget.request.end_date);
@@ -179,7 +181,10 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
       sort: _sort.isEmpty ? null : _sort,
 
-      producers: _producers.isEmpty ? null : _producers,
+      producers: _producers.isEmpty
+          ? null
+          : _producers.map((e) => e.mal_id).join(','),
+      selectedProducers: _producers.isEmpty ? null : _producers,
 
       start_date: _formatDate(_selectedStartDate),
 
@@ -208,7 +213,7 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
     _excludeGenres = '';
     _excludeGenresName = '';
 
-    _producers = '';
+    _producers = [];
 
     _selectedStartDate = null;
     _selectedEndDate = null;
@@ -227,21 +232,8 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
     return DateFormat('yyyy-MM-dd').parse(date);
   }
 
-  String _formatSelectedItems(List<GenreFilterItemModel> items) {
-    if (items.isEmpty) {
-      return 'Select genres';
-    }
-
-    if (items.length <= 3) {
-      return items.map((item) => item.name).join(', ');
-    }
-
-    final visible = items.take(3).map((item) => item.name).join(', ');
-
-    final remaining = items.length - 3;
-
-    return '$visible, +$remaining';
-  }
+  List<String> _names(String joined) =>
+      joined.isEmpty ? const [] : joined.split(', ');
 
   //* ========== WIDGET
   Future<List<GenreFilterItemModel>?> _showGenreDialog({
@@ -307,6 +299,18 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
       return null;
     }
+  }
+
+  Future<List<ProducerModel>?> _showProducerDialog() {
+    // or closing the dialog reopens the keyboard and scrolls to the title
+    _titleFocus.unfocus();
+    final repo = context.read<AnimeRepo>();
+
+    return showDialog<List<ProducerModel>>(
+      context: context,
+      builder: (_) =>
+          ProducerMultiSelectDialog(repo: repo, selected: _producers),
+    );
   }
 
   @override
@@ -700,8 +704,10 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                             Column(
                               children: [
                                 //* ========= Generes
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(16),
+                                _PickerField(
+                                  label: 'Genres',
+                                  names: _names(_genresName),
+                                  hint: 'Select genres',
                                   onTap: () async {
                                     final result = await _showGenreDialog(
                                       title: 'Genres',
@@ -710,9 +716,9 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
                                     if (result != null && mounted) {
                                       setState(() {
-                                        _genresName = _formatSelectedItems(
-                                          result,
-                                        );
+                                        _genresName = result
+                                            .map((e) => e.name ?? '---')
+                                            .join(', ');
                                         _genres = result
                                             .map(
                                               (e) => (e.malId ?? 0).toString(),
@@ -721,38 +727,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                       });
                                     }
                                   },
-                                  child: Container(
-                                    height: 46,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: textHint),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            _genresName.isEmpty
-                                                ? 'Select genres'
-                                                : _genresName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: inversePrimary,
-                                                ),
-                                          ),
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_down_rounded,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
                                 ),
 
                                 //*================ excluded genres
@@ -776,8 +750,10 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                 ),
                                 const SizedBox(height: 8),
 
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(16),
+                                _PickerField(
+                                  label: 'Exclude Genres',
+                                  names: _names(_excludeGenresName),
+                                  hint: 'Select genres to exclude',
                                   onTap: () async {
                                     final result = await _showGenreDialog(
                                       title: 'Exclude Genres',
@@ -786,8 +762,9 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
 
                                     if (result != null && mounted) {
                                       setState(() {
-                                        _excludeGenresName =
-                                            _formatSelectedItems(result);
+                                        _excludeGenresName = result
+                                            .map((e) => e.name ?? '---')
+                                            .join(', ');
                                         _excludeGenres = result
                                             .map(
                                               (e) => (e.malId ?? 0).toString(),
@@ -796,38 +773,6 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                                       });
                                     }
                                   },
-                                  child: Container(
-                                    height: 46,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: textHint),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            _excludeGenresName.isEmpty
-                                                ? 'Select genres to exclude'
-                                                : _excludeGenresName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: inversePrimary,
-                                                ),
-                                          ),
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_down_rounded,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
                                 ),
                               ],
                             ),
@@ -837,26 +782,20 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
                           _ContainerWithHeader(
                             context,
                             Icons.apartment,
-                            "Producers",
-                            _DropdownFilter(
-                              context,
-                              "",
-                              const [
-                                DropdownMenuEntry(
-                                  value: '',
-                                  label: 'Select producers',
-                                ),
-                                DropdownMenuEntry(
-                                  value: 'Airing',
-                                  label: 'Airing',
-                                ),
-                                DropdownMenuEntry(
-                                  value: 'Finished',
-                                  label: 'Finished',
-                                ),
-                              ],
-                              // placeholder dropdown: producers filter isn't wired yet
-                              (_) {},
+                            "Producers & Studios",
+                            _PickerField(
+                              label: 'Producers & Studios',
+                              names: _producers
+                                  .map((e) => e.name ?? '---')
+                                  .toList(),
+                              hint: 'Select producers or studios',
+                              onTap: () async {
+                                final result = await _showProducerDialog();
+
+                                if (result != null && mounted) {
+                                  setState(() => _producers = result);
+                                }
+                              },
                             ),
                           ),
 
@@ -1109,6 +1048,63 @@ class _AnimeFilterBottomSheetState extends State<AnimeFilterBottomSheet> {
       onSelected: (value) {
         onSelected(value ?? '');
       },
+    );
+  }
+}
+
+/// A field that opens a picker and shows what was chosen there.
+class _PickerField extends StatelessWidget {
+  final String label;
+  final List<String> names;
+  final String hint;
+  final VoidCallback onTap;
+
+  const _PickerField({
+    required this.label,
+    required this.names,
+    required this.hint,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: inversePrimary);
+
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: textHint),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    names.isEmpty ? hint : names.take(3).join(', '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                ),
+                // on its own, or long names would cut it off
+                if (names.length > 3)
+                  Text(' +${names.length - 3}', style: style),
+                const Icon(Icons.keyboard_arrow_down_rounded),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

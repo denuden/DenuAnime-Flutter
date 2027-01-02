@@ -29,14 +29,19 @@ class ProducerModel {
   });
 
   factory ProducerModel.fromJson(Map<String, dynamic> json) {
+    final titles = (json['titles'] as List?)
+        ?.map((e) => TitleModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+
     return ProducerModel(
       mal_id: json['mal_id'] as int?,
       type: json['type'] as String?,
-      name: json['name'] as String?,
+      // the producers endpoint sends no name, only titles
+      name:
+          json['name'] as String? ??
+          titles?.where((e) => e.type == 'Default').firstOrNull?.title,
       url: json['url'] as String?,
-      titles: (json['titles'] as List?)
-          ?.map((e) => TitleModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      titles: titles,
       images: json['images'] != null
           ? ImageTypeModel.fromJson(json['images'] as Map<String, dynamic>)
           : null,
